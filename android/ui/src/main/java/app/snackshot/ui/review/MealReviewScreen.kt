@@ -34,7 +34,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -213,7 +212,7 @@ fun MealReviewScreen(state: ReviewState, zone: ZoneId, actions: ReviewActions, m
             if (draft != null) {
                 TitleBlock(draft, state, zone)
                 Hint(state, onQuickAdd = actions.onQuickAdd)
-                Values(draft, state, actions, onEdit = { editing = true })
+                Values(draft, state, actions)
                 MacroSplit(draft, state, actions.onMissingValue)
             }
         }
@@ -403,7 +402,7 @@ private fun missingNames(fields: Set<NutrientField>): String = NutrientField.ent
 }.joinToString(", ")
 
 @Composable
-private fun Values(draft: MealDraft, state: ReviewState, actions: ReviewActions, onEdit: () -> Unit) {
+private fun Values(draft: MealDraft, state: ReviewState, actions: ReviewActions) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
         ValueRow(R.string.review_portion) {
             GramsStepper(state, actions)
@@ -435,11 +434,8 @@ private fun Values(draft: MealDraft, state: ReviewState, actions: ReviewActions,
                 maxLines = 1,
             )
         }
+        // The S-07 sheet opens from the pencil in the top bar only.
         ValueRow(R.string.review_meal) { MealTypeMenu(draft.mealType, actions.onMealType) }
-        OutlinedButton(onClick = onEdit, modifier = Modifier.heightIn(min = Size.minTouchTarget)) {
-            Icon(painterResource(R.drawable.ic_tune), contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(stringResource(R.string.review_edit_values), modifier = Modifier.padding(start = Spacing.small))
-        }
     }
 }
 
