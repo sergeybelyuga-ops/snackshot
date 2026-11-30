@@ -23,6 +23,9 @@ interface MealDao {
     @Query("SELECT grams FROM meals WHERE name = :name COLLATE NOCASE AND grams IS NOT NULL ORDER BY updated_at DESC LIMIT 1")
     suspend fun lastGrams(name: String): Double?
 
+    @Query("SELECT MIN(eaten_at) FROM meals")
+    suspend fun oldestEatenAt(): Long?
+
     @Upsert
     suspend fun upsert(meal: MealEntity)
 

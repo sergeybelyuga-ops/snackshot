@@ -1,7 +1,10 @@
 package app.snackshot.ui.review
 
+import androidx.lifecycle.SavedStateHandle
 import app.snackshot.domain.meal.MealDraft
 import app.snackshot.domain.meal.MealEdit
+import app.snackshot.domain.meal.MealEntry
+import app.snackshot.domain.meal.MealId
 import app.snackshot.domain.meal.MealSource
 import app.snackshot.domain.meal.MealType
 import app.snackshot.domain.meal.NutritionEstimate
@@ -14,6 +17,7 @@ import app.snackshot.ui.FakePendingMeals
 import app.snackshot.ui.MutableClock
 import app.snackshot.ui.TEST_NOW
 import app.snackshot.ui.TEST_ZONE
+import app.snackshot.ui.meal.MealDeleter
 import app.snackshot.ui.meal.MealSaver
 import java.time.LocalTime
 import kotlinx.coroutines.Dispatchers
@@ -57,8 +61,10 @@ class MealReviewViewModelTest {
             imageRef = "meal-images/x.jpg",
         )
 
-    private fun TestScope.viewModel(pending: FakePendingMeals): MealReviewViewModel {
-        val vm = MealReviewViewModel(pending, FakeImages(tmp.root), MealSaver(meals, clock), clock) { TEST_ZONE }
+    private fun TestScope.viewModel(pending: FakePendingMeals, handle: SavedStateHandle = SavedStateHandle()): MealReviewViewModel {
+        val vm = MealReviewViewModel(handle, meals, MealDeleter(meals), pending, FakeImages(tmp.root), MealSaver(meals, clock), clock) {
+            TEST_ZONE
+        }
         advanceUntilIdle()
         return vm
     }
@@ -183,5 +189,120 @@ class MealReviewViewModelTest {
         val vm = viewModel(FakePendingMeals())
 
         assertTrue(vm.state.value.closed)
+    }
+
+    // ---------------------------------------------------------------- Saved mode (History, Home)
+
+    private fun saved(): MealEntry = draft().withGrams(250.0).toEntry(TEST_NOW) {
+        MealId("saved-1")
+    }.also { meals.meals.value = listOf(it) }
+
+    private fun TestScope.savedViewModel(id: String = "saved-1", pending: FakePendingMeals = FakePendingMeals()) =
+        viewModel(pending, SavedStateHandle(mapOf(MealReviewViewModel.ARG_MEAL_ID to id)))
+
+    @Test
+    fun `a saved meal opens with its own values, and edits stay off the pending draft`() = runTest(dispatcher) {
+        val entry = saved()
+        val pending = FakePendingMeals()
+        val vm = savedViewModel(pending = pending)
+
+        assertTrue(vm.state.value.savedMode)
+        assertEquals(250.0, vm.state.value.draft!!.grams)
+        assertEquals(500.0, vm.state.value.draft!!.values.energyKcal!!, 0.001)
+        assertFalse(vm.state.value.canReset)
+
+        vm.onGrams("125")
+        advanceUntilIdle()
+        assertEquals(250.0, vm.state.value.draft!!.values.energyKcal!!, 0.001)
+        assertTrue(vm.state.value.changed)
+        assertNull("saved mode never writes a pending draft", pending.state.value)
+
+        vm.reset()
+        assertEquals(entry.grams, vm.state.value.draft!!.grams)
+        assertFalse(vm.state.value.changed)
+    }
+
+    @Test
+    fun `Save changes updates the same meal and keeps its first-save classification`() = runTest(dispatcher) {
+        val entry = saved()
+        val vm = savedViewModel()
+
+        vm.onGrams("300")
+        vm.save()
+        vm.state.first { it.saved != null }
+
+        val updated = meals.meals.value.single()
+        assertEquals(entry.id, updated.id)
+        assertEquals(300.0, updated.grams)
+        assertEquals("Zero-Edit counts first saves only", entry.edit, updated.edit)
+        assertEquals(entry.createdAt, updated.createdAt)
+    }
+
+    @Test
+    fun `Save changes without changes writes nothing`() = runTest(dispatcher) {
+        val entry = saved()
+        val vm = savedViewModel()
+
+        vm.save()
+        advanceUntilIdle()
+
+        assertEquals(entry.id, vm.state.value.saved)
+        assertEquals(entry, meals.meals.value.single())
+    }
+
+    @Test
+    fun `Delete removes the meal and leaves Undo to the previous screen`() = runTest(dispatcher) {
+        val entry = saved()
+        val deleter = MealDeleter(meals)
+        val vm = MealReviewViewModel(
+            SavedStateHandle(mapOf(MealReviewViewModel.ARG_MEAL_ID to entry.id.value)),
+            meals,
+            deleter,
+            FakePendingMeals(),
+            FakeImages(tmp.root),
+            MealSaver(meals, clock),
+            clock,
+        ) { TEST_ZONE }
+        advanceUntilIdle()
+
+        vm.delete()
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.deleted)
+        assertTrue(meals.meals.value.isEmpty())
+        assertEquals(entry, deleter.deleted.value)
+    }
+
+    @Test
+    fun `a meal that no longer exists shows as unavailable`() = runTest(dispatcher) {
+        val vm = savedViewModel(id = "gone")
+
+        assertTrue(vm.state.value.unavailable)
+        assertTrue(vm.state.value.savedMode)
+        assertNull(vm.state.value.draft)
+        assertFalse(vm.state.value.closed)
+    }
+
+    @Test
+    fun `a Quick add meal may have no serving size`() = runTest(dispatcher) {
+        val quick = MealDraft.quickAdd(TEST_NOW, TEST_ZONE.rules.getOffset(TEST_NOW), MealType.SNACK)
+            .withOverrides(NutritionValues(energyKcal = 250.0))
+            .toEntry(TEST_NOW) { MealId("quick-1") }
+        meals.meals.value = listOf(quick)
+        val vm = savedViewModel(id = "quick-1")
+
+        assertTrue(vm.state.value.missingFields.isEmpty())
+        vm.onGrams("")
+        assertFalse(vm.state.value.gramsInvalid)
+
+        val ok = vm.applyEdit(NutritionEdit("Granola bar", MealType.SNACK, LocalTime.of(12, 0), "", "260", "", "", ""))
+        assertTrue(ok)
+        vm.save()
+        vm.state.first { it.saved != null }
+
+        val updated = meals.meals.value.single()
+        assertEquals("Granola bar", updated.name)
+        assertNull(updated.grams)
+        assertEquals(260.0, updated.energyKcal, 0.0)
     }
 }

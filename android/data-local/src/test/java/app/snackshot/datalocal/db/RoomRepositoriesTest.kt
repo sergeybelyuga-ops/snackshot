@@ -176,8 +176,11 @@ class RoomRepositoriesTest {
         listOf(older, corrected, noGrams).forEach { meals.save(it) }
 
         assertEquals(170.0, meals.lastGramsFor(" apple ")!!, 0.0)
+        assertEquals(Instant.parse("2026-11-20T12:00:00Z"), meals.oldestEatenAt())
         assertNull(meals.lastGramsFor("Banana"))
         assertNull(meals.lastGramsFor(""))
+        listOf("a", "b", "c").forEach { meals.delete(MealId(it)) }
+        assertNull(meals.oldestEatenAt())
     }
 
     @Test

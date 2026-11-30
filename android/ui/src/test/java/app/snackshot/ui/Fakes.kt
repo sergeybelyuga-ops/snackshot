@@ -55,6 +55,8 @@ class FakeMealRepository(initial: List<MealEntry> = emptyList()) : MealRepositor
 
     override suspend fun getMeal(id: MealId): MealEntry? = meals.value.firstOrNull { it.id == id }
 
+    override suspend fun oldestEatenAt(): Instant? = meals.value.minOfOrNull { it.eatenAt }
+
     override suspend fun lastGramsFor(name: String): Double? =
         meals.value.filter { it.name.equals(name.trim(), ignoreCase = true) && it.grams != null }.maxByOrNull { it.updatedAt }?.grams
 
@@ -191,3 +193,6 @@ class FakeImages(private val dir: java.io.File) : MealImageStore {
         java.io.File(dir, ref).delete()
     }
 }
+
+/** A fresh empty directory for [FakeImages] in tests without a TemporaryFolder rule. */
+fun tmpDir(): java.io.File = kotlin.io.path.createTempDirectory("snackshot-test").toFile().apply { deleteOnExit() }

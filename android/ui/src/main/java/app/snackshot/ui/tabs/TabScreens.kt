@@ -20,17 +20,12 @@ import androidx.compose.ui.semantics.semantics
 import app.snackshot.ui.R
 import app.snackshot.ui.theme.Spacing
 
-// Tab screens. Dashboard and History are placeholders until their increments (I-5, I-2);
-// Home is home/HomeScreen.kt and Settings settings/SettingsScreen.kt.
+// Tab screens. Dashboard is a placeholder until its increment (I-5); Home is home/HomeScreen.kt,
+// History history/HistoryScreen.kt and Settings settings/SettingsScreen.kt.
 
 @Composable
 fun DashboardScreen(modifier: Modifier = Modifier) = TabScreen(stringResource(R.string.nav_dashboard), modifier) {
     PlaceholderText(stringResource(R.string.dashboard_placeholder))
-}
-
-@Composable
-fun HistoryScreen(modifier: Modifier = Modifier) = TabScreen(stringResource(R.string.nav_history), modifier) {
-    PlaceholderText(stringResource(R.string.history_placeholder))
 }
 
 /** A tab screen above the NavigationBar, which handles the bottom inset itself. */

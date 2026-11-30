@@ -10,11 +10,14 @@ import app.snackshot.domain.nutrition.NutritionGoals
 import app.snackshot.domain.nutrition.NutritionTotals
 import app.snackshot.ui.FakeAccess
 import app.snackshot.ui.FakeGoals
+import app.snackshot.ui.FakeImages
 import app.snackshot.ui.FakeMealRepository
 import app.snackshot.ui.MutableClock
 import app.snackshot.ui.TEST_ZONE
+import app.snackshot.ui.meal.MealDeleter
 import app.snackshot.ui.quickAddMeal
 import app.snackshot.ui.state.UiState
+import app.snackshot.ui.tmpDir
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -51,7 +54,7 @@ class HomeViewModelTest {
     @After fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.viewModel(): HomeViewModel {
-        val vm = HomeViewModel(meals, goals, access, clock) { TEST_ZONE }
+        val vm = HomeViewModel(meals, goals, access, clock, FakeImages(tmpDir()), MealDeleter(meals)) { TEST_ZONE }
         backgroundScope.launch { vm.state.collect() }
         backgroundScope.launch { vm.picturesLeft.collect() }
         runCurrent()

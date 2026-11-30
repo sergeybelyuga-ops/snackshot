@@ -189,7 +189,6 @@
 
     <!-- Placeholder tabs until their increments (I-2, I-5) -->
     <string name="dashboard_placeholder">Daily, weekly, monthly and yearly totals will appear here.</string>
-    <string name="history_placeholder">Your logged meals will appear here.</string>
     <!-- S-16 Settings hub (prototype s16_settings.html, view-settings) -->
     <string name="settings_privacy_support">Where your data is stored and shared</string>
     <string name="settings_storage_note">Your meals are stored on this device. Snackshot keeps no health data on its servers; only an anonymous AI-picture counter.</string>
@@ -320,4 +319,54 @@
     <string name="edit_nutrition">Nutrition</string>
     <string name="edit_invalid">Check the highlighted values: weight 1 to 5,000 g, numbers only</string>
     <string name="edit_apply">Apply</string>
+
+    <!-- Shared meal list, delete and undo (S-14, S-17, S-18) -->
+    <string name="action_undo">Undo</string>
+    <string name="meal_open">Open meal</string>
+    <string name="meal_menu_edit">Edit meal</string>
+    <string name="meal_menu_delete">Delete</string>
+    <string name="meal_menu_more">More options for %1$s</string>
+    <string name="meal_meta_grams">%1$s · %2$s · %3$s g</string>
+    <string name="meal_deleted">“%1$s” deleted</string>
+    <string name="meal_changes_saved">Changes saved</string>
+    <string name="meal_delete_title">Delete this meal?</string>
+    <string name="meal_delete_text">It will be removed from this device and from Health Connect if connected. Your daily totals will update.</string>
+
+    <!-- S-15 saved mode -->
+    <string name="review_from_quick_add">Entered manually</string>
+    <string name="review_low_text_saved">This meal was saved from a less certain estimate. Adjust the grams or edit the values if needed.</string>
+    <string name="review_reset_saved">Undo changes</string>
+    <string name="review_save_changes">Save changes</string>
+    <string name="review_unavailable_title">This meal isn’t available</string>
+    <string name="review_unavailable_text">It may have been deleted. Your other meals are still in History.</string>
+    <string name="review_back_to_history">Back to History</string>
+
+    <!-- S-14 History -->
+    <string name="history_date_filter">Filter by date</string>
+    <string name="history_date_change">Date filter: %1$s. Change date</string>
+    <string name="history_date_clear">Clear date filter, show all days</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_showing">Showing</string>
+    <string name="history_empty_title">No meals yet</string>
+    <string name="history_empty_text">Meals you save appear here, newest first, with their calories and macros. Take a photo of your plate on Home, or use Quick add, to log your first meal.</string>
+    <string name="history_error">Couldn’t load your meals</string>
+    <string name="history_start">That’s the start of your history</string>
+    <string name="history_loading">Loading meal history</string>
+    <string name="history_loading_older">Loading older meals</string>
+    <plurals name="history_meal_count">
+        <item quantity="one">%d meal</item>
+        <item quantity="other">%d meals</item>
+    </plurals>
+    <string name="history_day_total_a11y">Day total %1$s kilocalories</string>
+    <string name="history_day_total_partial_a11y">%1$s of %2$s kilocalories for the day</string>
+    <string name="history_of">of</string>
+    <string name="history_filtered_type_day">Nothing was logged as %1$s %2$s. Change the filters to see other meals.</string>
+    <string name="history_filtered_type">Nothing was logged as %1$s. Change the filters to see other meals.</string>
+    <string name="history_filtered_day">No meals were logged %1$s. Change the filters to see other meals.</string>
+    <string name="history_filtered_none">No meals match these filters.</string>
+    <string name="history_clear_filters">Clear filters</string>
+    <string name="history_phrase_today">today</string>
+    <string name="history_phrase_yesterday">yesterday</string>
+    <string name="history_phrase_on">on %1$s</string>
+    <string name="history_delete_summary">%1$s · %2$s, %3$s · %4$s kcal</string>
 </resources>

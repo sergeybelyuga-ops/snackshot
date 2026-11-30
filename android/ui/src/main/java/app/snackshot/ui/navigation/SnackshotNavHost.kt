@@ -27,6 +27,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import app.snackshot.domain.meal.MealId
 import app.snackshot.domain.meal.MealSource
 import app.snackshot.ui.R
@@ -34,13 +35,13 @@ import app.snackshot.ui.capture.CameraRoute as CameraScreenRoute
 import app.snackshot.ui.capture.RecognitionRoute as RecognitionScreenRoute
 import app.snackshot.ui.goals.GoalDetailRoute as GoalDetailScreenRoute
 import app.snackshot.ui.goals.NutritionPreferencesRoute as NutritionPreferencesScreenRoute
+import app.snackshot.ui.history.HistoryRoute as HistoryScreenRoute
 import app.snackshot.ui.home.HomeRoute
 import app.snackshot.ui.privacy.PrivacyDetailsScreen
 import app.snackshot.ui.quickadd.QuickAddRoute as QuickAddScreenRoute
 import app.snackshot.ui.review.MealReviewRoute as MealReviewScreenRoute
 import app.snackshot.ui.settings.SettingsScreen
 import app.snackshot.ui.tabs.DashboardScreen
-import app.snackshot.ui.tabs.HistoryScreen
 import app.snackshot.ui.welcome.WelcomeScreen
 import kotlin.reflect.KClass
 
@@ -100,10 +101,16 @@ fun SnackshotNavHost(
             composable<PrivacyDetailsRoute> { PrivacyDetailsScreen(onBack = { navController.popBackStack() }) }
             composable<HomeRoute> { entry ->
                 val saved by entry.savedStateHandle.getStateFlow<String?>(SAVED_MEAL_ID, null).collectAsStateWithLifecycle()
+                val edited by entry.savedStateHandle.getStateFlow<String?>(EDITED_MEAL_ID, null).collectAsStateWithLifecycle()
                 HomeRoute(
                     viewModel = viewModels.home(),
                     savedMealId = saved?.let(::MealId),
-                    onSavedMealConsumed = { entry.savedStateHandle[SAVED_MEAL_ID] = null },
+                    editedMealId = edited?.let(::MealId),
+                    onSavedMealConsumed = {
+                        entry.savedStateHandle[SAVED_MEAL_ID] = null
+                        entry.savedStateHandle[EDITED_MEAL_ID] = null
+                    },
+                    onOpenMeal = { id -> navController.navigate(MealReviewRoute(id.value)) },
                     onManualAdd = { navController.navigate(QuickAddRoute()) },
                     onTakePhoto = { navController.navigate(CameraRoute) },
                     onPicked = { uri -> navController.navigate(RecognitionRoute(MealSource.GALLERY.name, pickedUri = uri.toString())) },
@@ -159,7 +166,7 @@ fun SnackshotNavHost(
                 RecognitionScreenRoute(
                     viewModel = viewModel,
                     onRecognized = {
-                        navController.navigate(MealReviewRoute) { popUpTo<RecognitionRoute> { inclusive = true } }
+                        navController.navigate(MealReviewRoute()) { popUpTo<RecognitionRoute> { inclusive = true } }
                     },
                     // "Cancel and keep draft": the pending photo stays on the device.
                     onClose = { navController.popBackStack<HomeRoute>(inclusive = false) },
@@ -172,17 +179,35 @@ fun SnackshotNavHost(
                     onGallery = { viewModel.discard(gallery) },
                 )
             }
-            composable<MealReviewRoute> {
+            composable<MealReviewRoute> { entry ->
+                // Saved mode returns to where the meal was opened (History or Home); a new result returns Home.
+                val savedMode = entry.toRoute<MealReviewRoute>().mealId != null
                 MealReviewScreenRoute(
                     viewModel = viewModels.review(),
                     onSaved = { id -> navController.backToHomeWith(id) },
-                    onClosed = { navController.popBackStack<HomeRoute>(inclusive = false) },
+                    onEdited = { id ->
+                        navController.previousBackStackEntry?.savedStateHandle?.set(EDITED_MEAL_ID, id.value)
+                        navController.popBackStack()
+                    },
+                    onDeleted = { navController.popBackStack() },
+                    onClosed = {
+                        if (savedMode) navController.popBackStack() else navController.popBackStack<HomeRoute>(inclusive = false)
+                    },
                     onRetake = { navController.navigate(CameraRoute) { popUpTo<HomeRoute> { inclusive = false } } },
                     onQuickAdd = { navController.navigate(QuickAddRoute(fromDraft = true)) },
                 )
             }
             composable<DashboardRoute> { DashboardScreen() }
-            composable<HistoryRoute> { HistoryScreen() }
+            composable<HistoryRoute> { entry ->
+                val edited by entry.savedStateHandle.getStateFlow<String?>(EDITED_MEAL_ID, null).collectAsStateWithLifecycle()
+                HistoryScreenRoute(
+                    viewModel = viewModels.history(),
+                    editedMealId = edited?.let(::MealId),
+                    onEditedMealConsumed = { entry.savedStateHandle[EDITED_MEAL_ID] = null },
+                    onOpenMeal = { id -> navController.navigate(MealReviewRoute(id.value)) },
+                    onQuickAdd = { navController.navigate(QuickAddRoute()) },
+                )
+            }
             composable<SettingsRoute> {
                 val goals by viewModels.nutritionPreferences().goals.collectAsStateWithLifecycle()
                 SettingsScreen(
@@ -211,6 +236,9 @@ fun SnackshotNavHost(
 
 /** Set on Home's back stack entry by a screen that saved a meal, so Home can highlight it. */
 internal const val SAVED_MEAL_ID = "saved_meal_id"
+
+/** Set on the previous entry (History or Home) by S-15 saved mode after "Save changes". */
+internal const val EDITED_MEAL_ID = "edited_meal_id"
 
 /** Back to Home, which highlights the meal just saved (doc 10 §4.4). */
 private fun NavHostController.backToHomeWith(id: MealId) {

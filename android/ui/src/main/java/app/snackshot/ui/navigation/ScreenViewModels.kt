@@ -6,6 +6,7 @@ import app.snackshot.ui.capture.CameraViewModel
 import app.snackshot.ui.capture.RecognitionViewModel
 import app.snackshot.ui.goals.GoalDetailViewModel
 import app.snackshot.ui.goals.NutritionPreferencesViewModel
+import app.snackshot.ui.history.HistoryViewModel
 import app.snackshot.ui.home.HomeViewModel
 import app.snackshot.ui.quickadd.QuickAddViewModel
 import app.snackshot.ui.review.MealReviewViewModel
@@ -35,6 +36,9 @@ interface ScreenViewModels {
 
     @Composable
     fun review(): MealReviewViewModel
+
+    @Composable
+    fun history(): HistoryViewModel
 }
 
 object HiltScreenViewModels : ScreenViewModels {
@@ -58,4 +62,7 @@ object HiltScreenViewModels : ScreenViewModels {
 
     @Composable
     override fun review(): MealReviewViewModel = hiltViewModel()
+
+    @Composable
+    override fun history(): HistoryViewModel = hiltViewModel()
 }

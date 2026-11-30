@@ -28,8 +28,8 @@ import kotlinx.serialization.Serializable
  */
 @Serializable data class RecognitionRoute(val source: String, val capturePath: String? = null, val pickedUri: String? = null)
 
-/** S-15 meal review of the pending draft. */
-@Serializable data object MealReviewRoute
+/** S-15 meal review: the pending draft, or a saved meal when [mealId] is set (saved mode, F-23). */
+@Serializable data class MealReviewRoute(val mealId: String? = null)
 
 @Serializable data object NutritionPreferencesRoute
 
