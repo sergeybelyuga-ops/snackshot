@@ -8,20 +8,21 @@ import app.snackshot.domain.access.AiAccessRepository
 import app.snackshot.domain.access.AiAccessStatus
 import app.snackshot.domain.meal.MealEntry
 import app.snackshot.domain.meal.MealId
+import app.snackshot.domain.meal.MealImageStore
 import app.snackshot.domain.meal.MealRepository
 import app.snackshot.domain.meal.MealSource
-import app.snackshot.domain.meal.MealType
 import app.snackshot.domain.nutrition.GoalsRepository
 import app.snackshot.domain.nutrition.NutritionGoals
 import app.snackshot.domain.nutrition.NutritionTotals
-import app.snackshot.domain.nutrition.NutritionValues
 import app.snackshot.domain.nutrition.total
+import app.snackshot.ui.meal.MealDeleter
+import app.snackshot.ui.meal.MealListItem
+import app.snackshot.ui.meal.toListItem
 import app.snackshot.ui.state.UiError
 import app.snackshot.ui.state.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Provider
@@ -41,23 +42,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** One row of Recent meals. [name] is blank for a Quick add saved without a name. */
-data class HomeMeal(
-    val id: MealId,
-    val name: String,
-    val source: MealSource,
-    val mealType: MealType,
-    val time: LocalTime,
-    val energyKcal: Double,
-    val values: NutritionValues,
-)
-
 /** S-02 Home content: today's totals against the optional goals, and today's and yesterday's meals. */
 data class HomeContent(
     val day: LocalDate,
     val totals: NutritionTotals,
     val goals: NutritionGoals,
-    val today: List<HomeMeal>,
-    val yesterday: List<HomeMeal>,
+    val today: List<MealListItem>,
+    val yesterday: List<MealListItem>,
 ) {
     val isEmpty: Boolean get() = today.isEmpty() && yesterday.isEmpty()
 }
@@ -65,6 +56,9 @@ data class HomeContent(
 /** A one-off message for the snackbar. */
 sealed interface HomeMessage {
     data class MealSaved(val id: MealId) : HomeMessage
+
+    /** "Save changes" on a saved meal (S-15 saved mode). */
+    data class MealEdited(val id: MealId) : HomeMessage
 
     data object TrialEnded : HomeMessage
 
@@ -94,6 +88,8 @@ class HomeViewModel @Inject constructor(
     private val goals: GoalsRepository,
     private val access: AiAccessRepository,
     private val clock: Clock,
+    private val images: MealImageStore,
+    private val deleter: MealDeleter,
     private val zone: Provider<ZoneId>,
 ) : ViewModel() {
     private val attempts = MutableStateFlow(0)
@@ -119,8 +115,8 @@ class HomeViewModel @Inject constructor(
                         day = today,
                         totals = todays.map { it.values }.total(),
                         goals = goals,
-                        today = todays.map { it.toHomeMeal(z) },
-                        yesterday = yesterdays.map { it.toHomeMeal(z) },
+                        today = todays.map { it.toListItem(z, it.imageRef?.let(images::fileFor)) },
+                        yesterday = yesterdays.map { it.toListItem(z, it.imageRef?.let(images::fileFor)) },
                     ),
                 ) as UiState<HomeContent>
             }
@@ -184,6 +180,20 @@ class HomeViewModel @Inject constructor(
         _message.value = HomeMessage.MealSaved(id)
     }
 
+    fun onMealEdited(id: MealId) {
+        _highlighted.value = id
+        _message.value = HomeMessage.MealEdited(id)
+    }
+
+    /** A meal deleted from S-15 opened from Home: S-18 offers Undo here. */
+    val deleted: StateFlow<MealEntry?> = deleter.deleted
+
+    fun undoDelete(entry: MealEntry) {
+        viewModelScope.launch { deleter.undo(entry) }
+    }
+
+    fun deleteDismissed(entry: MealEntry) = deleter.dismiss(entry)
+
     fun messageShown() {
         _message.value = null
     }
@@ -203,16 +213,6 @@ class HomeViewModel @Inject constructor(
             AccessError.SERVICE -> HomeMessage.ServiceError
         }
     }
-
-    private fun MealEntry.toHomeMeal(zone: ZoneId) = HomeMeal(
-        id = id,
-        name = name,
-        source = source,
-        mealType = mealType,
-        time = eatenAt.atZone(zone).toLocalTime(),
-        energyKcal = energyKcal,
-        values = values,
-    )
 
     private companion object {
         const val DAY_CHECK_MS = 60_000L

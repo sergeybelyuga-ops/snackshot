@@ -21,6 +21,7 @@ import app.snackshot.domain.nutrition.CalorieRange
 import app.snackshot.domain.nutrition.NutritionGoals
 import app.snackshot.domain.nutrition.NutritionTotals
 import app.snackshot.domain.nutrition.NutritionValues
+import app.snackshot.ui.meal.MealListItem
 import app.snackshot.ui.state.UiError
 import app.snackshot.ui.state.UiState
 import app.snackshot.ui.theme.SnackshotTheme
@@ -42,12 +43,13 @@ class HomeScreenTest {
     private val entries = mutableListOf<EntryAction>()
     private var opened = ""
 
-    private val lunch = HomeMeal(
+    private val lunch = MealListItem(
         id = MealId("lunch"),
         name = "Grilled chicken salad",
         source = MealSource.PHOTO,
         mealType = MealType.LUNCH,
         time = LocalTime.of(12, 30),
+        grams = 350.0,
         energyKcal = 450.0,
         values = NutritionValues(450.0, 38.0, 14.0, 26.0),
     )
@@ -55,8 +57,8 @@ class HomeScreenTest {
 
     private fun content(
         goals: NutritionGoals = NutritionGoals.NONE,
-        today: List<HomeMeal> = emptyList(),
-        yesterday: List<HomeMeal> = emptyList(),
+        today: List<MealListItem> = emptyList(),
+        yesterday: List<MealListItem> = emptyList(),
     ) = HomeContent(LocalDate.parse("2026-11-27"), NutritionTotals(750.0, 58.0, 54.0, 31.0), goals, today, yesterday)
 
     private fun show(state: UiState<HomeContent>, busy: Boolean = false, highlighted: MealId? = null) {

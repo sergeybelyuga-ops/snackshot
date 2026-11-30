@@ -21,6 +21,7 @@ import app.snackshot.domain.nutrition.CalorieRange
 import app.snackshot.domain.nutrition.NutritionGoals
 import app.snackshot.ui.FakeAccess
 import app.snackshot.ui.FakeGoals
+import app.snackshot.ui.FakeImages
 import app.snackshot.ui.FakeMealRepository
 import app.snackshot.ui.FakePendingMeals
 import app.snackshot.ui.MutableClock
@@ -29,11 +30,14 @@ import app.snackshot.ui.capture.CameraViewModel
 import app.snackshot.ui.capture.RecognitionViewModel
 import app.snackshot.ui.goals.GoalDetailViewModel
 import app.snackshot.ui.goals.NutritionPreferencesViewModel
+import app.snackshot.ui.history.HistoryViewModel
 import app.snackshot.ui.home.HomeViewModel
+import app.snackshot.ui.meal.MealDeleter
 import app.snackshot.ui.meal.MealSaver
 import app.snackshot.ui.quickadd.QuickAddViewModel
 import app.snackshot.ui.review.MealReviewViewModel
 import app.snackshot.ui.theme.SnackshotTheme
+import app.snackshot.ui.tmpDir
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -74,7 +78,9 @@ class NavigationTest {
 
     private val fakeViewModels = object : ScreenViewModels {
         @Composable
-        override fun home(): HomeViewModel = viewModel { HomeViewModel(meals, goals, FakeAccess(), clock) { TEST_ZONE } }
+        override fun home(): HomeViewModel = viewModel {
+            HomeViewModel(meals, goals, FakeAccess(), clock, FakeImages(tmpDir()), MealDeleter(meals)) { TEST_ZONE }
+        }
 
         @Composable
         override fun quickAdd(): QuickAddViewModel = viewModel {
@@ -96,6 +102,11 @@ class NavigationTest {
 
         @Composable
         override fun review(): MealReviewViewModel = error("not used")
+
+        @Composable
+        override fun history(): HistoryViewModel = viewModel {
+            HistoryViewModel(createSavedStateHandle(), meals, FakeImages(tmpDir()), MealDeleter(meals), clock) { TEST_ZONE }
+        }
     }
 
     private fun tab(label: String) = compose.onNode(hasText(label) and hasClickAction())

@@ -34,7 +34,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -77,6 +76,7 @@ import app.snackshot.domain.nutrition.NutritionValues
 import app.snackshot.ui.R
 import app.snackshot.ui.home.formatInt
 import app.snackshot.ui.home.mealTypeLabel
+import app.snackshot.ui.meal.DeleteMealDialog
 import app.snackshot.ui.meal.MealPhoto
 import app.snackshot.ui.theme.GoogleSansFontFamily
 import app.snackshot.ui.theme.Size
@@ -96,10 +96,13 @@ fun MealReviewRoute(
     onRetake: () -> Unit,
     onQuickAdd: () -> Unit,
     modifier: Modifier = Modifier,
+    onEdited: (MealId) -> Unit = onSaved,
+    onDeleted: () -> Unit = onClosed,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.saved) { state.saved?.let(onSaved) }
+    LaunchedEffect(state.saved) { state.saved?.let { if (state.savedMode) onEdited(it) else onSaved(it) } }
     LaunchedEffect(state.closed) { if (state.closed) onClosed() }
+    LaunchedEffect(state.deleted) { if (state.deleted) onDeleted() }
     MealReviewScreen(
         state = state,
         zone = viewModel.zoneId,
@@ -118,6 +121,7 @@ fun MealReviewRoute(
             },
             onQuickAdd = onQuickAdd,
             onBack = onClosed,
+            onDelete = viewModel::delete,
         ),
         modifier = modifier,
     )
@@ -135,14 +139,19 @@ class ReviewActions(
     val onRetake: () -> Unit = {},
     val onQuickAdd: () -> Unit = {},
     val onBack: () -> Unit = {},
+    val onDelete: () -> Unit = {},
 )
 
-/** S-15 Meal review (prototype `s15_meal_review.html`, doc 10 §4.7) for a new photo or gallery result. */
+/**
+ * S-15 Meal review (prototype `s15_meal_review.html`, doc 10 §4.7): a new photo or gallery result,
+ * or a saved meal opened from History or Home (`?mode=saved`).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MealReviewScreen(state: ReviewState, zone: ZoneId, actions: ReviewActions, modifier: Modifier = Modifier) {
     var editing by rememberSaveable { mutableStateOf(false) }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val draft = state.draft
 
     Scaffold(
@@ -157,16 +166,27 @@ fun MealReviewScreen(state: ReviewState, zone: ZoneId, actions: ReviewActions, m
                     }
                 },
                 actions = {
-                    IconButton(onClick = { editing = true }, enabled = draft != null) {
-                        Icon(painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.review_edit_values))
+                    if (!state.unavailable) {
+                        IconButton(onClick = { editing = true }, enabled = draft != null) {
+                            Icon(painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.review_edit_values))
+                        }
+                    }
+                    if (state.savedMode && !state.unavailable) {
+                        IconButton(onClick = { confirmDelete = true }, enabled = draft != null) {
+                            Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.meal_menu_delete))
+                        }
                     }
                 },
             )
         },
         bottomBar = {
-            BottomActions(state, onSave = actions.onSave, onRetake = actions.onRetake, onQuickAdd = actions.onQuickAdd, onDiscard = {
-                confirmDiscard = true
-            })
+            if (state.unavailable) {
+                UnavailableActions(onBack = actions.onBack)
+            } else {
+                BottomActions(state, onSave = actions.onSave, onRetake = actions.onRetake, onQuickAdd = actions.onQuickAdd, onDiscard = {
+                    confirmDiscard = true
+                })
+            }
         },
     ) { padding ->
         Column(
@@ -177,16 +197,22 @@ fun MealReviewScreen(state: ReviewState, zone: ZoneId, actions: ReviewActions, m
                 .padding(horizontal = Spacing.content, vertical = Spacing.small),
             verticalArrangement = Arrangement.spacedBy(Spacing.content),
         ) {
-            MealPhoto(
-                file = state.image,
-                contentDescription = stringResource(R.string.review_photo),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth().height(184.dp),
-            )
+            if (state.unavailable) {
+                Unavailable()
+            }
+            // A Quick add meal without a photo has nothing to show here.
+            if (draft != null && (draft.imageRef != null || draft.source.isAiRecognition)) {
+                MealPhoto(
+                    file = state.image,
+                    contentDescription = stringResource(R.string.review_photo),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth().height(184.dp),
+                )
+            }
             if (draft != null) {
                 TitleBlock(draft, state, zone)
                 Hint(state, onQuickAdd = actions.onQuickAdd)
-                Values(draft, state, actions, onEdit = { editing = true })
+                Values(draft, state, actions)
                 MacroSplit(draft, state, actions.onMissingValue)
             }
         }
@@ -215,6 +241,45 @@ fun MealReviewScreen(state: ReviewState, zone: ZoneId, actions: ReviewActions, m
             dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
+    if (confirmDelete && draft != null) {
+        DeleteMealDialog(
+            name = draft.name,
+            onConfirm = {
+                confirmDelete = false
+                actions.onDelete()
+            },
+            onDismiss = { confirmDelete = false },
+        )
+    }
+}
+
+/** Saved mode, when the meal is gone (prototype `?mode=saved&state=empty`). */
+@Composable
+private fun Unavailable() {
+    Column(Modifier.fillMaxWidth().padding(top = Spacing.section), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+        Text(
+            stringResource(R.string.review_unavailable_title),
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            stringResource(R.string.review_unavailable_text),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun UnavailableActions(onBack: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.background) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Spacing.content, vertical = Spacing.medium)) {
+            Button(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Icon(painterResource(R.drawable.ic_nav_history), contentDescription = null, modifier = Modifier.size(20.dp))
+                Text(stringResource(R.string.review_back_to_history), modifier = Modifier.padding(start = Spacing.small))
+            }
+        }
+    }
 }
 
 @Composable
@@ -222,7 +287,7 @@ private fun TitleBlock(draft: MealDraft, state: ReviewState, zone: ZoneId) {
     var info by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
         Text(
-            draft.name.ifBlank { draft.originalName },
+            draft.name.ifBlank { draft.originalName }.ifBlank { stringResource(R.string.quick_add_default_name) },
             style = MaterialTheme.typography.headlineMedium.copy(fontFamily = GoogleSansFontFamily),
             modifier = Modifier.semantics { heading() },
         )
@@ -273,7 +338,13 @@ private fun metaLine(draft: MealDraft, zone: ZoneId): String {
         else -> at.toLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
     }
     val time = at.toLocalTime().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
-    val from = stringResource(if (draft.source == MealSource.GALLERY) R.string.review_from_gallery else R.string.review_from_photo)
+    val from = stringResource(
+        when (draft.source) {
+            MealSource.PHOTO -> R.string.review_from_photo
+            MealSource.GALLERY -> R.string.review_from_gallery
+            MealSource.QUICK_ADD -> R.string.review_from_quick_add
+        },
+    )
     return stringResource(R.string.review_meta, day, time, from)
 }
 
@@ -303,12 +374,12 @@ private fun Hint(state: ReviewState, onQuickAdd: () -> Unit) {
                 if (partial) {
                     stringResource(R.string.review_partial_text, missingNames(state.missingFields))
                 } else {
-                    stringResource(R.string.review_low_text)
+                    stringResource(if (state.savedMode) R.string.review_low_text_saved else R.string.review_low_text)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = scheme.onSurfaceVariant,
             )
-            if (!partial) {
+            if (!partial && !state.savedMode) {
                 TextButton(onClick = onQuickAdd, modifier = Modifier.heightIn(min = Size.minTouchTarget)) {
                     Icon(painterResource(R.drawable.ic_bolt), contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(stringResource(R.string.recognition_quick_add), modifier = Modifier.padding(start = Spacing.small))
@@ -331,7 +402,7 @@ private fun missingNames(fields: Set<NutrientField>): String = NutrientField.ent
 }.joinToString(", ")
 
 @Composable
-private fun Values(draft: MealDraft, state: ReviewState, actions: ReviewActions, onEdit: () -> Unit) {
+private fun Values(draft: MealDraft, state: ReviewState, actions: ReviewActions) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
         ValueRow(R.string.review_portion) {
             GramsStepper(state, actions)
@@ -347,7 +418,11 @@ private fun Values(draft: MealDraft, state: ReviewState, actions: ReviewActions,
             TextButton(onClick = actions.onReset, modifier = Modifier.heightIn(min = Size.minTouchTarget)) {
                 Icon(painterResource(R.drawable.ic_undo), contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(
-                    stringResource(R.string.review_reset, formatInt((draft.basis?.grams ?: 0.0).roundToInt())),
+                    if (state.savedMode) {
+                        stringResource(R.string.review_reset_saved)
+                    } else {
+                        stringResource(R.string.review_reset, formatInt((draft.basis?.grams ?: 0.0).roundToInt()))
+                    },
                     modifier = Modifier.padding(start = Spacing.small),
                 )
             }
@@ -359,11 +434,8 @@ private fun Values(draft: MealDraft, state: ReviewState, actions: ReviewActions,
                 maxLines = 1,
             )
         }
+        // The S-07 sheet opens from the pencil in the top bar only.
         ValueRow(R.string.review_meal) { MealTypeMenu(draft.mealType, actions.onMealType) }
-        OutlinedButton(onClick = onEdit, modifier = Modifier.heightIn(min = Size.minTouchTarget)) {
-            Icon(painterResource(R.drawable.ic_tune), contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(stringResource(R.string.review_edit_values), modifier = Modifier.padding(start = Spacing.small))
-        }
     }
 }
 
@@ -388,12 +460,14 @@ private fun bigValue(value: String, unit: String) = buildAnnotatedString {
 
 @Composable
 private fun GramsStepper(state: ReviewState, actions: ReviewActions) {
+    // A Quick add meal without a serving size: the field is typed, the steppers wait for a number.
+    val known = state.draft?.grams != null
     val grams = state.draft?.grams ?: 0.0
     val portion = stringResource(R.string.review_portion_a11y)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
         FilledTonalIconButton(
             onClick = { actions.onStep(false) },
-            enabled = grams > MealDraft.MIN_GRAMS,
+            enabled = known && grams > MealDraft.MIN_GRAMS,
             modifier = Modifier.size(Size.minTouchTarget),
         ) {
             Icon(
@@ -413,7 +487,7 @@ private fun GramsStepper(state: ReviewState, actions: ReviewActions) {
         )
         FilledTonalIconButton(
             onClick = { actions.onStep(true) },
-            enabled = grams < MealDraft.MAX_GRAMS,
+            enabled = known && grams < MealDraft.MAX_GRAMS,
             modifier = Modifier.size(Size.minTouchTarget),
         ) {
             Icon(
@@ -554,7 +628,10 @@ private fun BottomActions(state: ReviewState, onSave: () -> Unit, onRetake: () -
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 ) {
                     Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(20.dp))
-                    Text(stringResource(R.string.action_save), modifier = Modifier.padding(start = Spacing.small))
+                    Text(
+                        stringResource(if (state.savedMode) R.string.review_save_changes else R.string.action_save),
+                        modifier = Modifier.padding(start = Spacing.small),
+                    )
                 }
                 if (state.draft != null && !state.draft.canSave) {
                     Text(
@@ -565,10 +642,13 @@ private fun BottomActions(state: ReviewState, onSave: () -> Unit, onRetake: () -
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    AltAction(R.drawable.ic_photo_camera, R.string.review_retake, onRetake)
-                    AltAction(R.drawable.ic_bolt, R.string.recognition_quick_add, onQuickAdd)
-                    AltAction(R.drawable.ic_close, R.string.review_discard, onDiscard)
+                // Other ways to log this meal: only for a new result, not a saved meal.
+                if (!state.savedMode) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        AltAction(R.drawable.ic_photo_camera, R.string.review_retake, onRetake)
+                        AltAction(R.drawable.ic_bolt, R.string.recognition_quick_add, onQuickAdd)
+                        AltAction(R.drawable.ic_close, R.string.review_discard, onDiscard)
+                    }
                 }
             }
         }

@@ -18,6 +18,9 @@ interface MealRepository {
      */
     suspend fun lastGramsFor(name: String): Double?
 
+    /** When the oldest saved meal was eaten, or null with no meals: S-14 stops loading older days there. */
+    suspend fun oldestEatenAt(): Instant?
+
     /**
      * Creates or replaces the meal and marks it for Health Connect upload in the same
      * transaction. Saving a deleted meal again (undo) brings it back with a newer version.

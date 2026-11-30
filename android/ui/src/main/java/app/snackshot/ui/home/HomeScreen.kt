@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,33 +46,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.snackshot.domain.meal.MealEntry
 import app.snackshot.domain.meal.MealId
 import app.snackshot.domain.meal.MealSource
 import app.snackshot.domain.meal.MealType
 import app.snackshot.ui.R
+import app.snackshot.ui.meal.DeletedMealSnackbar
+import app.snackshot.ui.meal.MealRow
+import app.snackshot.ui.meal.MealRowSkeleton
 import app.snackshot.ui.state.ErrorState
 import app.snackshot.ui.state.SnackshotSnackbarHost
 import app.snackshot.ui.state.UiError
 import app.snackshot.ui.state.UiState
-import app.snackshot.ui.theme.GoogleSansFontFamily
 import app.snackshot.ui.theme.Size
-import app.snackshot.ui.theme.SnackshotTheme
 import app.snackshot.ui.theme.Spacing
 import java.text.NumberFormat
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import kotlin.math.roundToInt
 
 /** S-02 Home: today's totals, Recent meals and the meal-entry carousel (doc 10 §4.4, WBS 5.1). */
 @Composable
@@ -86,7 +78,9 @@ fun HomeRoute(
     onPicked: (Uri) -> Unit,
     onOpenDashboard: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenMeal: (MealId) -> Unit,
     modifier: Modifier = Modifier,
+    editedMealId: MealId? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val capture by viewModel.capture.collectAsStateWithLifecycle()
@@ -103,12 +97,12 @@ fun HomeRoute(
     val message by viewModel.message.collectAsStateWithLifecycle()
     val checking by viewModel.checkingAccess.collectAsStateWithLifecycle()
     val highlighted by viewModel.highlighted.collectAsStateWithLifecycle()
+    val deleted by viewModel.deleted.collectAsStateWithLifecycle()
 
-    LaunchedEffect(savedMealId) {
-        if (savedMealId != null) {
-            viewModel.onMealSaved(savedMealId)
-            onSavedMealConsumed()
-        }
+    LaunchedEffect(savedMealId, editedMealId) {
+        if (savedMealId != null) viewModel.onMealSaved(savedMealId)
+        if (editedMealId != null) viewModel.onMealEdited(editedMealId)
+        if (savedMealId != null || editedMealId != null) onSavedMealConsumed()
     }
 
     HomeScreen(
@@ -128,6 +122,10 @@ fun HomeRoute(
         onManualAdd = onManualAdd,
         onOpenDashboard = onOpenDashboard,
         onOpenHistory = onOpenHistory,
+        onOpenMeal = onOpenMeal,
+        deleted = deleted,
+        onUndoDelete = viewModel::undoDelete,
+        onDeleteDismissed = viewModel::deleteDismissed,
         modifier = modifier,
     )
 }
@@ -146,13 +144,18 @@ fun HomeScreen(
     onOpenDashboard: () -> Unit,
     onOpenHistory: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenMeal: (MealId) -> Unit = {},
+    deleted: MealEntry? = null,
+    onUndoDelete: (MealEntry) -> Unit = {},
+    onDeleteDismissed: (MealEntry) -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
+    DeletedMealSnackbar(deleted, snackbar, onUndoDelete, onDeleteDismissed)
     val text = message?.let { messageText(it) }
     val quickAdd = stringResource(R.string.quick_add_title)
     LaunchedEffect(message) {
         if (message == null || text == null) return@LaunchedEffect
-        val offerQuickAdd = message !is HomeMessage.MealSaved
+        val offerQuickAdd = message !is HomeMessage.MealSaved && message !is HomeMessage.MealEdited
         val result = snackbar.showSnackbar(
             message = text,
             actionLabel = if (offerQuickAdd) quickAdd else null,
@@ -195,7 +198,7 @@ fun HomeScreen(
                         } else {
                             DailySummary(content.totals, content.goals, onClick = onOpenDashboard)
                         }
-                        RecentMeals(content, highlighted, onOpenHistory)
+                        RecentMeals(content, highlighted, onOpenHistory, onOpenMeal)
                         // Keeps the last row clear of the entry dock.
                         Spacer(Modifier.height(DOCK_HEIGHT + Spacing.content))
                     }
@@ -214,6 +217,7 @@ fun HomeScreen(
 @Composable
 private fun messageText(message: HomeMessage): String = when (message) {
     is HomeMessage.MealSaved -> stringResource(R.string.home_meal_saved)
+    is HomeMessage.MealEdited -> stringResource(R.string.meal_changes_saved)
     HomeMessage.TrialEnded -> stringResource(R.string.home_ai_trial_ended)
     HomeMessage.Waitlisted -> stringResource(R.string.home_ai_waitlisted)
     HomeMessage.AiPaused -> stringResource(R.string.home_ai_paused)
@@ -242,7 +246,7 @@ private fun SyncStatus(modifier: Modifier = Modifier) {
 // ---------------------------------------------------------------- Recent meals
 
 @Composable
-private fun RecentMeals(content: HomeContent?, highlighted: MealId?, onOpenHistory: () -> Unit) {
+private fun RecentMeals(content: HomeContent?, highlighted: MealId?, onOpenHistory: () -> Unit, onOpenMeal: (MealId) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -261,11 +265,11 @@ private fun RecentMeals(content: HomeContent?, highlighted: MealId?, onOpenHisto
             else -> {
                 if (content.today.isNotEmpty()) {
                     DayLabel(stringResource(R.string.home_today))
-                    content.today.forEach { MealRow(it, it.id == highlighted) }
+                    content.today.forEach { MealRow(it, it.id == highlighted, onOpen = { onOpenMeal(it.id) }) }
                 }
                 if (content.yesterday.isNotEmpty()) {
                     DayLabel(stringResource(R.string.home_yesterday))
-                    content.yesterday.forEach { MealRow(it, it.id == highlighted) }
+                    content.yesterday.forEach { MealRow(it, it.id == highlighted, onOpen = { onOpenMeal(it.id) }) }
                 }
             }
         }
@@ -300,95 +304,6 @@ private fun EmptyMeals() {
     }
 }
 
-@Composable
-private fun MealRow(meal: HomeMeal, highlighted: Boolean) {
-    val name = meal.name.ifBlank { stringResource(R.string.quick_add_default_name) }
-    val type = stringResource(mealTypeLabel(meal.mealType))
-    val time = meal.time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
-    val kcal = meal.energyKcal.roundToInt()
-    val carbs = meal.values.carbsGrams?.roundToInt()
-    val fat = meal.values.fatGrams?.roundToInt()
-    val protein = meal.values.proteinGrams?.roundToInt()
-    val description = stringResource(R.string.home_a11y_meal, name, type, time, kcal, protein ?: 0, carbs ?: 0, fat ?: 0)
-    val container = if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer
-    val outline = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 72.dp)
-            .clip(MaterialTheme.shapes.medium)
-            .background(container)
-            .border(1.dp, outline, MaterialTheme.shapes.medium)
-            .clearAndSetSemantics { contentDescription = description }
-            .padding(horizontal = Spacing.medium, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
-    ) {
-        Box(
-            Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(sourceIcon(meal.source)), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                stringResource(R.string.home_meal_meta, type, time),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            MacroDots(carbs, fat, protein)
-        }
-        // Prototype `.meal-kcal`: an 18 sp display number with a small "kcal", centered vertically in the row.
-        Text(
-            buildAnnotatedString {
-                append(formatInt(kcal))
-                withStyle(
-                    SpanStyle(
-                        fontFamily = MaterialTheme.typography.bodySmall.fontFamily,
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-                ) { append(" " + stringResource(R.string.unit_kcal)) }
-            },
-            style = MaterialTheme.typography.titleMedium.copy(fontFamily = GoogleSansFontFamily, fontSize = 18.sp, lineHeight = 24.sp),
-            maxLines = 1,
-        )
-    }
-}
-
-@Composable
-private fun MacroDots(carbs: Int?, fat: Int?, protein: Int?) {
-    val colors = SnackshotTheme.colors
-    val dash = stringResource(R.string.value_unknown)
-    val unit = stringResource(R.string.unit_g)
-    Text(
-        buildAnnotatedString {
-            // The dot's color names the macro (carbs, fat, protein); the row's description says it in words.
-            listOf(carbs to colors.macroCarbs, fat to colors.macroFat, protein to colors.macroProtein).forEachIndexed { i, (grams, color) ->
-                if (i > 0) append("   ")
-                withStyle(SpanStyle(color = color)) { append("● ") }
-                append(if (grams == null) dash else "$grams $unit")
-            }
-        },
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
-}
-
-@Composable
-private fun MealRowSkeleton() {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(72.dp)
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-    )
-}
-
 // ---------------------------------------------------------------- Shared helpers
 
 @StringRes
@@ -397,13 +312,6 @@ fun mealTypeLabel(type: MealType): Int = when (type) {
     MealType.LUNCH -> R.string.meal_type_lunch
     MealType.DINNER -> R.string.meal_type_dinner
     MealType.SNACK -> R.string.meal_type_snack
-}
-
-@DrawableRes
-private fun sourceIcon(source: MealSource): Int = when (source) {
-    MealSource.PHOTO -> R.drawable.ic_photo_camera
-    MealSource.GALLERY -> R.drawable.ic_photo_library
-    MealSource.QUICK_ADD -> R.drawable.ic_edit_note
 }
 
 internal fun formatInt(value: Int): String = NumberFormat.getIntegerInstance().format(value)
