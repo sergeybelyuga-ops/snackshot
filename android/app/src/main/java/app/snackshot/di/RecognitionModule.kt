@@ -1,5 +1,6 @@
 package app.snackshot.di
 
+import android.util.Log
 import app.snackshot.domain.EnvironmentConfig
 import app.snackshot.domain.access.LogMealCredentialProvider
 import app.snackshot.domain.meal.FoodRecognizer
@@ -34,6 +35,8 @@ object RecognitionModule {
                 .build(),
         ),
         credentials,
+        // The I-4 latency split, next to the totals RecognitionViewModel logs.
+        trace = { Log.i("Snackshot", it) },
     )
 
     /** WBS 6.5: the user's last grams for the food, then LogMeal's, then reference weights. */
