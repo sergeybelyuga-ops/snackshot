@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import app.snackshot.ui.capture.CameraViewModel
 import app.snackshot.ui.capture.RecognitionViewModel
+import app.snackshot.ui.dashboard.DashboardViewModel
 import app.snackshot.ui.goals.GoalDetailViewModel
 import app.snackshot.ui.goals.NutritionPreferencesViewModel
 import app.snackshot.ui.history.HistoryViewModel
@@ -39,6 +40,9 @@ interface ScreenViewModels {
 
     @Composable
     fun history(): HistoryViewModel
+
+    @Composable
+    fun dashboard(): DashboardViewModel
 }
 
 object HiltScreenViewModels : ScreenViewModels {
@@ -65,4 +69,7 @@ object HiltScreenViewModels : ScreenViewModels {
 
     @Composable
     override fun history(): HistoryViewModel = hiltViewModel()
+
+    @Composable
+    override fun dashboard(): DashboardViewModel = hiltViewModel()
 }
