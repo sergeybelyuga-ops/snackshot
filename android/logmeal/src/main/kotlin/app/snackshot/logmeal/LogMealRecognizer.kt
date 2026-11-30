@@ -20,13 +20,21 @@ import okhttp3.Headers
  * Every call is retried once after a network or server error, and after LogMeal rejects the token
  * (401, 403/116) the broker is asked once for a new one ([LogMealCredentialProvider]). The token
  * never appears in results, exceptions or logs.
+ *
+ * [trace] receives one line per step with its duration and whether it worked, for the I-4 latency
+ * split on a device: never the token, the photo or the food.
  */
-class LogMealRecognizer(private val api: LogMealApi, private val credentials: LogMealCredentialProvider) : FoodRecognizer {
+class LogMealRecognizer(
+    private val api: LogMealApi,
+    private val credentials: LogMealCredentialProvider,
+    private val trace: (String) -> Unit = {},
+) : FoodRecognizer {
 
     override suspend fun recognize(jpeg: ByteArray): RecognitionOutcome {
-        val session = Session(credentials.token() ?: return RecognitionOutcome.Failure(RecognitionFailure.NO_ACCESS))
+        val token = timed("token", { it != null }) { credentials.token() }
+        val session = Session(token ?: return RecognitionOutcome.Failure(RecognitionFailure.NO_ACCESS))
 
-        val segmented = when (val step = session.call { api.segment(it, jpeg) }) {
+        val segmented = when (val step = timed("segmentation", { it is Step.Ok }) { session.call { api.segment(it, jpeg) } }) {
             is Step.Failed -> return step.outcome(clientError = RecognitionFailure.INVALID_IMAGE)
             is Step.Ok -> step
         }
@@ -39,7 +47,7 @@ class LogMealRecognizer(private val api: LogMealApi, private val credentials: Lo
         val (item, best) = ranked.firstOrNull() ?: return RecognitionOutcome.Failure(RecognitionFailure.NO_FOOD)
 
         // A failed nutrition call still returns the recognized food: the review asks for the values (doc 10 §4.7).
-        val nutrition = (session.call { api.nutrition(it, segmentation.imageId) } as? Step.Ok)
+        val nutrition = (timed("nutrition", { it is Step.Ok }) { session.call { api.nutrition(it, segmentation.imageId) } } as? Step.Ok)
             ?.let { decode(NutritionDto.serializer(), it.body) }
         val portion = nutrition?.portionFor(item.position, onlyItem = segmentation.items.size == 1)
 
@@ -104,6 +112,14 @@ class LogMealRecognizer(private val api: LogMealApi, private val credentials: Lo
             /** [reason], or [clientError] for a 4xx LogMeal didn't explain further. */
             fun outcome(clientError: RecognitionFailure) = RecognitionOutcome.Failure(reason ?: clientError, retryAfter)
         }
+    }
+
+    /** Runs [block] and traces how long it took; retries and a token refresh count toward the step. */
+    private inline fun <T> timed(step: String, ok: (T) -> Boolean, block: () -> T): T {
+        val started = System.nanoTime()
+        val result = block()
+        trace("logmeal $step: ${(System.nanoTime() - started) / 1_000_000} ms, ${if (ok(result)) "ok" else "failed"}")
+        return result
     }
 
     /** One recognition's token: refreshed through the broker at most once across all its calls. */

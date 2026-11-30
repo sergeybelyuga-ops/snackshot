@@ -108,6 +108,19 @@ class LogMealRecognizerTest {
     }
 
     @Test
+    fun `each step is traced with its duration, never the token or the food`() = runTest {
+        val lines = mutableListOf<String>()
+        val traced = LogMealRecognizer(LogMealApi(server.url("/").toString(), OkHttpClient()), credentials, trace = { lines += it })
+        enqueueDish("apple")
+
+        traced.recognize(jpeg)
+
+        assertEquals(listOf("token", "segmentation", "nutrition"), lines.map { it.substringAfter("logmeal ").substringBefore(':') })
+        assertTrue(lines.all { Regex("^logmeal \\w+: \\d+ ms, ok$").matches(it) }, lines.toString())
+        assertTrue(lines.none { "token-1" in it || "apple" in it })
+    }
+
+    @Test
     fun `no token means no request`() = runTest {
         credentials.token = null
 
