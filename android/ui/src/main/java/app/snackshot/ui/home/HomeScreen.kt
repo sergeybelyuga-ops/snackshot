@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +38,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
+import androidx.compose.material3.pulltorefresh.pullToRefresh
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +49,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -209,44 +215,77 @@ fun HomeScreen(
         },
         snackbarHost = { SnackshotSnackbarHost(snackbar) },
     ) { padding ->
-        // Pull down to sync with Health Connect now (when connected).
-        PullToRefreshBox(isRefreshing = refreshing, onRefresh = onRefresh, modifier = Modifier.padding(padding).fillMaxSize()) {
-            when (state) {
-                is UiState.Error -> ErrorState(
-                    error = UiError(stringResource(R.string.home_error), stringResource(R.string.home_error_detail)),
-                    onRetry = onRetry,
-                    fallbackLabel = quickAdd,
-                    onFallback = onManualAdd,
-                )
-                else -> {
-                    val content = (state as? UiState.Success)?.data
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = Spacing.content),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.section),
-                    ) {
-                        if (content == null) {
-                            SummarySkeleton()
-                        } else {
-                            DailySummary(content.totals, content.goals, onClick = onOpenDashboard)
-                        }
-                        RecentMeals(content, highlighted, onOpenHistory, onOpenMeal)
-                        // Keeps the last row clear of the entry dock.
-                        Spacer(Modifier.height(DOCK_HEIGHT + Spacing.content))
-                    }
-                    EntryDock(
-                        enabled = content != null,
-                        busy = checkingAccess,
-                        onAction = onEntry,
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(Spacing.content),
+        // Pull down to sync with Health Connect now (when connected). The whole screen follows the
+        // finger down and the spinner shows in the space that opens above it.
+        val pull = rememberPullToRefreshState()
+        val reveal = with(LocalDensity.current) { PULL_REVEAL.toPx() }
+        Box(
+            Modifier
+                .padding(padding)
+                .fillMaxSize()
+                .pullToRefresh(isRefreshing = refreshing, state = pull, onRefresh = onRefresh, threshold = PULL_REVEAL),
+        ) {
+            PullIndicator(pull, refreshing, Modifier.align(Alignment.TopCenter))
+            Box(Modifier.fillMaxSize().graphicsLayer { translationY = pull.distanceFraction.coerceIn(0f, MAX_PULL) * reveal }) {
+                when (state) {
+                    is UiState.Error -> ErrorState(
+                        error = UiError(stringResource(R.string.home_error), stringResource(R.string.home_error_detail)),
+                        onRetry = onRetry,
+                        fallbackLabel = quickAdd,
+                        onFallback = onManualAdd,
                     )
+                    else -> {
+                        val content = (state as? UiState.Success)?.data
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = Spacing.content),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.section),
+                        ) {
+                            if (content == null) {
+                                SummarySkeleton()
+                            } else {
+                                DailySummary(content.totals, content.goals, onClick = onOpenDashboard)
+                            }
+                            RecentMeals(content, highlighted, onOpenHistory, onOpenMeal)
+                            // Keeps the last row clear of the entry dock.
+                            Spacer(Modifier.height(DOCK_HEIGHT + Spacing.content))
+                        }
+                        EntryDock(
+                            enabled = content != null,
+                            busy = checkingAccess,
+                            onAction = onEntry,
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(Spacing.content),
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+/** The pull-to-refresh spinner in the space above the lowered screen: fills while pulling, turns while syncing. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PullIndicator(state: PullToRefreshState, refreshing: Boolean, modifier: Modifier = Modifier) {
+    Box(
+        modifier.fillMaxWidth().height(PULL_REVEAL).graphicsLayer { alpha = state.distanceFraction.coerceIn(0f, 1f) },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (refreshing) {
+            CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp)
+        } else {
+            CircularProgressIndicator(progress = {
+                state.distanceFraction.coerceIn(0f, 1f)
+            }, modifier = Modifier.size(28.dp), strokeWidth = 3.dp)
+        }
+    }
+}
+
+/** How far the screen moves down to start a sync, and how much further it may be pulled. */
+private val PULL_REVEAL = 72.dp
+private const val MAX_PULL = 1.4f
 
 @Composable
 private fun messageText(message: HomeMessage): String = when (message) {
