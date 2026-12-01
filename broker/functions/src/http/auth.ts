@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import { logger } from "firebase-functions";
 import type { Deps } from "../app.ts";
 import { forbidden, unauthenticated } from "./errors.ts";
 
@@ -66,7 +67,9 @@ export function requireAdmin(deps: Deps) {
   return async (req: Request, _res: Response, next: NextFunction) => {
     try {
       await verifyAppCheck(deps, req);
-      const decoded = await deps.auth.verifyIdToken(bearer(req), true).catch(() => {
+      const decoded = await deps.auth.verifyIdToken(bearer(req), true).catch((error: { code?: string }) => {
+        // The code only, never the token: tells an expired token from a missing IAM role.
+        logger.warn("Admin ID token rejected", { code: error.code ?? "unknown" });
         throw unauthenticated("Invalid, expired or revoked Firebase ID token");
       });
       if (decoded.firebase?.sign_in_provider === "anonymous" || decoded.admin !== true) throw forbidden("admin_only", "Only Snackshot admins may call this function");
