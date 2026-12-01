@@ -116,8 +116,35 @@
     <string name="home_entry_switch_to">Switch to %1$s</string>
 
     <!-- AI access from Home until the camera and gallery arrive (WBS 6.1) -->
-    <string name="home_ai_trial_ended">You\'ve used your 90 free AI pictures. Quick add is always free.</string>
-    <string name="home_ai_waitlisted">AI recognition is in a closed pilot and all places are taken. You\'re on the waitlist; meanwhile, use Quick add.</string>
+    <plurals name="home_ai_few_left">
+        <item quantity="one">Only %d free AI picture left. Quick add is always free.</item>
+        <item quantity="other">Only %d free AI pictures left. Quick add is always free.</item>
+    </plurals>
+    <string name="home_trial_low">Only %1$d of %2$d free pictures left</string>
+
+    <!-- S-19 AI paywall, S-20 AI waitlist (doc 10 §4.13) -->
+    <string name="ai_paywall_title">You\'ve used your %1$d free AI pictures</string>
+    <string name="ai_paywall_body">Thanks for trying Snackshot AI. Subscriptions are coming soon. You can keep logging meals with Quick add — your history, dashboards, goals, and Google Health Connect sync stay free.</string>
+    <string name="ai_paywall_used">%1$d of %2$d free pictures used</string>
+    <string name="ai_waitlist_title">AI recognition is in a closed pilot</string>
+    <string name="ai_waitlist_body">All pilot places are taken right now. You\'re on the waitlist and AI will turn on automatically when a place frees up. Meanwhile, log meals with Quick add.</string>
+    <string name="ai_waitlist_pill">On the waitlist</string>
+    <string name="ai_free_quick_add">Quick add</string>
+    <string name="ai_free_history">History, dashboards and goals</string>
+    <string name="ai_free_health_connect">Google Health Connect sync</string>
+    <string name="ai_checking">Checking AI access…</string>
+    <string name="ai_check_failed">Couldn\'t check AI access</string>
+    <string name="ai_check_failed_text">Check your connection and try again. You can still log meals with Quick add.</string>
+    <string name="ai_close">Close</string>
+
+    <!-- S-16 AI recognition row (doc 10 §4.12) -->
+    <string name="ai_settings_title">AI recognition</string>
+    <string name="ai_settings_not_started">Your first 90 AI pictures are free · no registration needed</string>
+    <string name="ai_settings_trial">%1$d of %2$d free pictures left · no registration needed</string>
+    <string name="ai_settings_active">On</string>
+    <string name="ai_settings_trial_ended">Free pictures used — subscriptions coming soon</string>
+    <string name="ai_settings_waitlisted">On the waitlist</string>
+    <string name="ai_settings_paused">AI paused</string>
     <string name="home_ai_paused">AI recognition is paused right now. Quick add keeps working.</string>
     <string name="home_ai_unavailable">AI recognition isn\'t available on this device right now. Quick add keeps working.</string>
     <string name="home_ai_offline">Couldn\'t check AI access. Check your connection and try again.</string>

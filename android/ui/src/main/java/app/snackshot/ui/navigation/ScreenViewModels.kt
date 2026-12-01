@@ -2,6 +2,7 @@ package app.snackshot.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import app.snackshot.ui.access.AiStatusViewModel
 import app.snackshot.ui.capture.CameraViewModel
 import app.snackshot.ui.capture.RecognitionViewModel
 import app.snackshot.ui.dashboard.DashboardViewModel
@@ -47,6 +48,9 @@ interface ScreenViewModels {
 
     @Composable
     fun healthConnect(): HealthConnectViewModel
+
+    @Composable
+    fun aiStatus(): AiStatusViewModel
 }
 
 object HiltScreenViewModels : ScreenViewModels {
@@ -79,4 +83,7 @@ object HiltScreenViewModels : ScreenViewModels {
 
     @Composable
     override fun healthConnect(): HealthConnectViewModel = hiltViewModel()
+
+    @Composable
+    override fun aiStatus(): AiStatusViewModel = hiltViewModel()
 }

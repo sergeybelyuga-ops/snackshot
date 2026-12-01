@@ -32,6 +32,7 @@ import androidx.navigation.toRoute
 import app.snackshot.domain.meal.MealId
 import app.snackshot.domain.meal.MealSource
 import app.snackshot.ui.R
+import app.snackshot.ui.access.AiAccessSheet
 import app.snackshot.ui.capture.CameraRoute as CameraScreenRoute
 import app.snackshot.ui.capture.RecognitionRoute as RecognitionScreenRoute
 import app.snackshot.ui.dashboard.DashboardRoute as DashboardScreenRoute
@@ -234,10 +235,26 @@ fun SnackshotNavHost(
             composable<SettingsRoute> {
                 val goals by viewModels.nutritionPreferences().goals.collectAsStateWithLifecycle()
                 val healthConnect by viewModels.healthConnect().state.collectAsStateWithLifecycle()
+                val ai = viewModels.aiStatus()
+                val aiStatus by ai.status.collectAsStateWithLifecycle()
+                val aiSheet by ai.sheet.collectAsStateWithLifecycle()
+                aiSheet?.let { sheet ->
+                    AiAccessSheet(
+                        sheet = sheet,
+                        onQuickAdd = {
+                            ai.close()
+                            navController.navigate(QuickAddRoute())
+                        },
+                        onRetry = ai::open,
+                        onClose = ai::close,
+                    )
+                }
                 SettingsScreen(
                     goals = goals,
                     healthConnect = healthConnect,
                     onHealthConnect = { navController.navigate(HealthConnectRoute()) },
+                    aiStatus = aiStatus,
+                    onAiStatus = ai::open,
                     environmentName = environmentName,
                     onPrivacyDetails = { navController.navigate(PrivacyDetailsRoute) },
                     onNutritionPreferences = { navController.navigate(NutritionPreferencesRoute) },

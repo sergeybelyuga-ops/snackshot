@@ -26,6 +26,21 @@ data class PictureAllowance(val used: Int, val limit: Int) {
     }
 
     val left: Int get() = (limit - used).coerceAtLeast(0)
+
+    /** [LOW_AT] or fewer left: the counter turns to the warning colour and the heads-up is shown once. */
+    val isLow: Boolean get() = left <= LOW_AT
+
+    companion object {
+        const val LOW_AT = 10
+    }
+}
+
+/** One-time notices about the free trial, kept on the device (doc 10 §2.3). */
+interface TrialNotices {
+    /** The "only 10 free pictures left" heads-up was shown. */
+    val headsUpShown: Flow<Boolean>
+
+    suspend fun markHeadsUpShown()
 }
 
 /**

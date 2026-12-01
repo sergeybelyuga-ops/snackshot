@@ -29,8 +29,10 @@ import app.snackshot.ui.FakeMealRepository
 import app.snackshot.ui.FakePendingMeals
 import app.snackshot.ui.FakeSyncProgress
 import app.snackshot.ui.FakeSyncStates
+import app.snackshot.ui.FakeTrialNotices
 import app.snackshot.ui.MutableClock
 import app.snackshot.ui.TEST_ZONE
+import app.snackshot.ui.access.AiStatusViewModel
 import app.snackshot.ui.capture.CameraViewModel
 import app.snackshot.ui.capture.RecognitionViewModel
 import app.snackshot.ui.dashboard.DashboardViewModel
@@ -88,7 +90,13 @@ class NavigationTest {
     private val fakeViewModels = object : ScreenViewModels {
         @Composable
         override fun home(): HomeViewModel = viewModel {
-            HomeViewModel(meals, goals, FakeAccess(), clock, FakeImages(tmpDir()), MealDeleter(meals), hcStore, FakeSyncProgress()) {
+            HomeViewModel(
+                meals, goals, FakeAccess(), clock,
+                FakeImages(
+                    tmpDir(),
+                ),
+                MealDeleter(meals), hcStore, FakeSyncProgress(), FakeTrialNotices(),
+            ) {
                 TEST_ZONE
             }
         }
@@ -125,6 +133,9 @@ class NavigationTest {
             val sync = HealthConnectSync(gateway, meals, FakeSyncStates(), hcStore, clock) { TEST_ZONE }
             HealthConnectViewModel(gateway, hcStore, HealthConnectSyncCoordinator(sync))
         }
+
+        @Composable
+        override fun aiStatus(): AiStatusViewModel = viewModel { AiStatusViewModel(FakeAccess()) }
 
         @Composable
         override fun history(): HistoryViewModel = viewModel {
