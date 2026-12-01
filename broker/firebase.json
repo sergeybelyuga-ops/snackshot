@@ -31,7 +31,7 @@
     ],
     "predeploy": [
       "npm --prefix \"$PROJECT_DIR/../admin\" ci",
-      "npm --prefix \"$PROJECT_DIR/../admin\" run build"
+      "npm --prefix \"$PROJECT_DIR/../admin\" run build -- --mode \"$GCLOUD_PROJECT\""
     ],
     "rewrites": [
       {
