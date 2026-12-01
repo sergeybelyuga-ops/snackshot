@@ -20,9 +20,11 @@ import kotlinx.coroutines.sync.withLock
 /** What Home's chip and Settings show about Google Health Connect sync (doc 02 §4.6). */
 data class SyncProgress(val running: Boolean = false, val last: SyncOutcome? = null)
 
-/** Read-only sync progress, for screens that only show it. */
+/** Sync progress, and a sync on demand (pull to refresh on Home). */
 interface SyncProgressSource {
     val progress: StateFlow<SyncProgress>
+
+    suspend fun syncNow(): SyncOutcome
 }
 
 /**
@@ -49,7 +51,7 @@ class HealthConnectSyncCoordinator @Inject constructor(private val sync: HealthC
     }
 
     /** "Sync now" and the first sync on S-11: waits for the run and returns how it ended. */
-    suspend fun syncNow(): SyncOutcome = run()
+    override suspend fun syncNow(): SyncOutcome = run()
 
     private suspend fun run(): SyncOutcome = mutex.withLock {
         var outcome: SyncOutcome

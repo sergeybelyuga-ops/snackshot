@@ -475,6 +475,8 @@
     <string name="home_sync_syncing">Syncing…</string>
     <string name="home_sync_synced">Health Connect</string>
     <string name="home_sync_not_synced">Not synced</string>
+    <string name="home_sync_synced_at">Synced at %1$s</string>
+    <string name="home_sync_open">Open Google Health Connect settings</string>
 
     <string name="hc_prompt_title">Also share with Google Health Connect?</string>
     <string name="hc_prompt_local_title">Your meals stay on this phone</string>

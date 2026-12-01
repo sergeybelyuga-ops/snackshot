@@ -66,7 +66,7 @@ data class HomeContent(
 
 /** A one-off message for the snackbar. */
 /** Home's sync chip (doc 10 §4.4): where the meals are kept and whether sync is working. */
-enum class SyncChip { ON_DEVICE, SYNCING, SYNCED, NOT_SYNCED }
+enum class SyncChip { ON_DEVICE, SYNCING, SYNCED, NOT_SYNCED, JUST_SYNCED }
 
 sealed interface HomeMessage {
     data class MealSaved(val id: MealId) : HomeMessage
@@ -105,7 +105,7 @@ class HomeViewModel @Inject constructor(
     private val images: MealImageStore,
     private val deleter: MealDeleter,
     private val healthConnect: HealthConnectStateStore,
-    syncProgress: SyncProgressSource,
+    private val syncProgress: SyncProgressSource,
     private val zone: Provider<ZoneId>,
 ) : ViewModel() {
     private val attempts = MutableStateFlow(0)
@@ -226,11 +226,44 @@ class HomeViewModel @Inject constructor(
         _prompt.value = null
     }
 
+    private val _refreshing = MutableStateFlow(false)
+
+    /** Pull to refresh on Home: a Health Connect sync is running. */
+    val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
+
+    private val justSynced = MutableStateFlow(false)
+
+    /** Pull to refresh: syncs when connected; afterwards the chip reads "Synced at 15:42" for a moment. */
+    fun refresh() {
+        if (_refreshing.value) return
+        viewModelScope.launch {
+            _refreshing.value = true
+            try {
+                if (healthConnect.state.first().choice != HealthConnectChoice.CONNECTED) return@launch
+                val outcome = syncProgress.syncNow()
+                if (outcome is SyncOutcome.Done) {
+                    justSynced.value = true
+                    _refreshing.value = false
+                    delay(JUST_SYNCED_MS)
+                    justSynced.value = false
+                }
+            } finally {
+                _refreshing.value = false
+            }
+        }
+    }
+
+    /** "Synced at …": the time of the last sync, 24-hour. */
+    val lastSyncTime: StateFlow<String?> = healthConnect.state
+        .map { s -> s.lastSyncAt?.atZone(zone.get())?.toLocalTime()?.format(DateTimeFormatter.ofPattern("HH:mm")) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
     /** The "On device" chip: local-only, syncing, synced, or needing attention. */
-    val syncChip: StateFlow<SyncChip> = combine(healthConnect.state, syncProgress.progress) { hc, progress ->
+    val syncChip: StateFlow<SyncChip> = combine(healthConnect.state, syncProgress.progress, justSynced) { hc, progress, just ->
         when {
             hc.choice != HealthConnectChoice.CONNECTED -> SyncChip.ON_DEVICE
             progress.running -> SyncChip.SYNCING
+            just -> SyncChip.JUST_SYNCED
             progress.last is SyncOutcome.PermissionRevoked ||
                 progress.last is SyncOutcome.Failed ||
                 progress.last is SyncOutcome.Unavailable -> SyncChip.NOT_SYNCED
@@ -280,5 +313,6 @@ class HomeViewModel @Inject constructor(
     private companion object {
         const val DAY_CHECK_MS = 60_000L
         const val STOP_TIMEOUT_MS = 5_000L
+        const val JUST_SYNCED_MS = 2_000L
     }
 }

@@ -215,6 +215,13 @@ class FakeHealthConnectStore(initial: app.snackshot.domain.sync.HealthConnectSta
 /** Sync progress a test sets directly. */
 class FakeSyncProgress : app.snackshot.ui.healthconnect.SyncProgressSource {
     override val progress = MutableStateFlow(app.snackshot.ui.healthconnect.SyncProgress())
+    var syncs = 0
+    var outcome: app.snackshot.domain.sync.SyncOutcome = app.snackshot.domain.sync.SyncOutcome.Done(0, 0, 0, 0, readAllowed = true)
+
+    override suspend fun syncNow(): app.snackshot.domain.sync.SyncOutcome {
+        syncs++
+        return outcome
+    }
 }
 
 /** Health Connect that is available with nothing granted, and records nothing. */

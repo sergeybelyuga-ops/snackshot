@@ -7,8 +7,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -84,6 +86,7 @@ fun HomeRoute(
     editedMealId: MealId? = null,
     onConnectHealthConnect: () -> Unit = {},
     onPrivacyDetails: () -> Unit = {},
+    onHealthConnect: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val capture by viewModel.capture.collectAsStateWithLifecycle()
@@ -103,6 +106,8 @@ fun HomeRoute(
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
     val prompt by viewModel.prompt.collectAsStateWithLifecycle()
     val syncChip by viewModel.syncChip.collectAsStateWithLifecycle()
+    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
+    val lastSyncTime by viewModel.lastSyncTime.collectAsStateWithLifecycle()
     prompt?.let { p ->
         HealthConnectPromptSheet(
             prompt = p,
@@ -145,6 +150,10 @@ fun HomeRoute(
         onUndoDelete = viewModel::undoDelete,
         onDeleteDismissed = viewModel::deleteDismissed,
         syncChip = syncChip,
+        lastSyncTime = lastSyncTime,
+        onSyncChip = onHealthConnect,
+        refreshing = refreshing,
+        onRefresh = viewModel::refresh,
         modifier = modifier,
     )
 }
@@ -168,6 +177,10 @@ fun HomeScreen(
     onUndoDelete: (MealEntry) -> Unit = {},
     onDeleteDismissed: (MealEntry) -> Unit = {},
     syncChip: SyncChip = SyncChip.ON_DEVICE,
+    lastSyncTime: String? = null,
+    onSyncChip: () -> Unit = {},
+    refreshing: Boolean = false,
+    onRefresh: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     DeletedMealSnackbar(deleted, snackbar, onUndoDelete, onDeleteDismissed)
@@ -191,12 +204,13 @@ fun HomeScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.brand_mark)) },
-                actions = { SyncStatus(syncChip, Modifier.padding(end = Spacing.content)) },
+                actions = { SyncStatus(syncChip, lastSyncTime, onSyncChip, Modifier.padding(end = Spacing.content)) },
             )
         },
         snackbarHost = { SnackshotSnackbarHost(snackbar) },
     ) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize()) {
+        // Pull down to sync with Health Connect now (when connected).
+        PullToRefreshBox(isRefreshing = refreshing, onRefresh = onRefresh, modifier = Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 is UiState.Error -> ErrorState(
                     error = UiError(stringResource(R.string.home_error), stringResource(R.string.home_error_detail)),
@@ -249,23 +263,27 @@ private fun messageText(message: HomeMessage): String = when (message) {
 
 /** Where the meals are kept: on this device only, or also in Health Connect (syncing, synced, or not). */
 @Composable
-private fun SyncStatus(chip: SyncChip, modifier: Modifier = Modifier) {
+private fun SyncStatus(chip: SyncChip, lastSyncTime: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val (icon, label) = when (chip) {
-        SyncChip.ON_DEVICE -> R.drawable.ic_smartphone to R.string.home_sync_local
-        SyncChip.SYNCING -> R.drawable.ic_sync to R.string.home_sync_syncing
-        SyncChip.SYNCED -> R.drawable.ic_check_circle to R.string.home_sync_synced
-        SyncChip.NOT_SYNCED -> R.drawable.ic_cloud_off to R.string.home_sync_not_synced
+        SyncChip.ON_DEVICE -> R.drawable.ic_smartphone to stringResource(R.string.home_sync_local)
+        SyncChip.SYNCING -> R.drawable.ic_sync to stringResource(R.string.home_sync_syncing)
+        SyncChip.SYNCED -> R.drawable.ic_check_circle to stringResource(R.string.home_sync_synced)
+        SyncChip.NOT_SYNCED -> R.drawable.ic_cloud_off to stringResource(R.string.home_sync_not_synced)
+        SyncChip.JUST_SYNCED -> R.drawable.ic_check_circle to stringResource(R.string.home_sync_synced_at, lastSyncTime.orEmpty())
     }
+    val open = stringResource(R.string.home_sync_open)
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clickable(onClickLabel = open, role = Role.Button, onClick = onClick)
+            .heightIn(min = 32.dp)
             .padding(horizontal = Spacing.small, vertical = Spacing.grid),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.grid),
     ) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
-        Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
+        Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }
 

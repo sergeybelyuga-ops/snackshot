@@ -140,6 +140,30 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `pull to refresh syncs when connected and shows the sync time for two seconds`() = runTest(dispatcher) {
+        val progress = FakeSyncProgress()
+        val vm = HomeViewModel(meals, goals, access, clock, FakeImages(tmpDir()), MealDeleter(meals), healthConnect, progress) { TEST_ZONE }
+        backgroundScope.launch { vm.syncChip.collect {} }
+        runCurrent()
+
+        vm.refresh()
+        runCurrent()
+        assertEquals("not connected: nothing to sync", 0, progress.syncs)
+        assertFalse(vm.refreshing.value)
+
+        healthConnect.value.value = HealthConnectState(choice = HealthConnectChoice.CONNECTED)
+        vm.refresh()
+        runCurrent()
+        assertEquals(1, progress.syncs)
+        assertEquals(SyncChip.JUST_SYNCED, vm.syncChip.value)
+        assertFalse(vm.refreshing.value)
+
+        advanceTimeBy(2_001)
+        runCurrent()
+        assertEquals(SyncChip.SYNCED, vm.syncChip.value)
+    }
+
+    @Test
     fun `the sync chip follows the Health Connect choice and the last sync`() = runTest(dispatcher) {
         val progress = FakeSyncProgress()
         val vm = HomeViewModel(meals, goals, access, clock, FakeImages(tmpDir()), MealDeleter(meals), healthConnect, progress) { TEST_ZONE }

@@ -117,6 +117,7 @@ fun SnackshotNavHost(
                     },
                     onOpenMeal = { id -> navController.navigate(MealReviewRoute(id.value)) },
                     onConnectHealthConnect = { navController.navigate(HealthConnectRoute(request = true)) },
+                    onHealthConnect = { navController.navigate(HealthConnectRoute()) },
                     onPrivacyDetails = { navController.navigate(PrivacyDetailsRoute) },
                     onManualAdd = { navController.navigate(QuickAddRoute()) },
                     onTakePhoto = { navController.navigate(CameraRoute) },
