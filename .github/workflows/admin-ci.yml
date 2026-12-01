@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: admin-ci-${{ github.ref }}-${{ github.event_name }}
+  group: admin-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:

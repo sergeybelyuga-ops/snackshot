@@ -15,7 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: broker-ci-${{ github.ref }}-${{ github.event_name }}
+  # github.workflow is the caller when reused, so deploy-broker's tests never cancel broker-ci's run on the same push.
+  group: broker-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:

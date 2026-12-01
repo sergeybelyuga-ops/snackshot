@@ -29,16 +29,32 @@ Smart App Control blocks unsigned native modules, so `package.json` swaps esbuil
 
 ## One-time setup per Firebase project (owner)
 
-These steps happen in the Firebase console and nothing here does them automatically:
+| Step | `snackshot-dev-app` | `snackshot-prod` |
+| --- | --- | --- |
+| Web app "Snackshot admin" registered (Hosting's `/__/firebase/init.json` serves its config) | done 1 Dec 2026 | done 1 Dec 2026 |
+| Google sign-in provider, Hosting domains authorized | on | on |
+| reCAPTCHA Enterprise key (score, `*.web.app` and `*.firebaseapp.com`) registered in App Check; site key in `.env.<projectId>` | done | done |
+| Broker `api` function deployed | yes (CI on `main`) | **not yet:** run `deploy-broker` with `env: prod` |
+| Admin claim for the owner | after the first sign-in | after the first sign-in |
 
-1. **Register a web app**, so that Hosting's `/__/firebase/init.json` has the config. The console reads it at start, so no project config is in the repo.
-2. **Turn on the Google sign-in provider** in Authentication.
-3. **App Check for the web app:**
-   - Create a reCAPTCHA Enterprise key for the Hosting domain and register it in App Check.
-   - Put the key in `admin/.env.<projectId>` as `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY` (the site key is public).
-   - Build with `npx vite build --mode <projectId>`.
-   - The broker enforces App Check in the cloud projects, so admin calls fail without this.
-4. **Sign in to the console once** with your Google account. It will say the account isn't an admin.
-5. **Grant the claim:** `node broker/scripts/set-admin.ts --project <projectId> --email <address>`, then sign out and in again. `--revoke` takes the claim away and signs the account out everywhere.
+The site keys in `.env.snackshot-dev-app` and `.env.snackshot-prod` are public, like the rest of the web config. The broker enforces App Check in the cloud projects, so admin calls without a token fail.
 
-Deploy: `cd broker; npx firebase deploy --project dev --only hosting`. The Hosting predeploy builds the console. CI (`admin-ci`) type-checks and builds it on every change; it doesn't deploy it yet.
+**Grant the claim:**
+1. Sign in to the console once with your Google account. It will say the account isn't an admin.
+2. Run `node broker/scripts/set-admin.ts --project <projectId> --email <address>`.
+3. Click **Check again**, or sign out and in again.
+
+`--revoke` takes the claim away and signs the account out everywhere.
+
+## Deploy
+
+```powershell
+cd admin; npx vite build --mode snackshot-dev-app
+node broker/scripts/deploy-admin.ts --project snackshot-dev-app
+```
+
+`deploy-admin.ts` publishes `admin/dist` through the Hosting REST API, with the rewrites and headers from `broker/firebase.json`. It runs on the `snackshot` gcloud configuration, so the Firebase CLI needs no login of its own.
+
+`npx firebase deploy --only hosting` also works where the CLI is signed in. Its predeploy builds with `--mode <projectId>`.
+
+CI (`admin-ci`) type-checks and builds the console on every change; it doesn't deploy it yet.
