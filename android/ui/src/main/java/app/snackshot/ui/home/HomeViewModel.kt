@@ -15,6 +15,12 @@ import app.snackshot.domain.nutrition.GoalsRepository
 import app.snackshot.domain.nutrition.NutritionGoals
 import app.snackshot.domain.nutrition.NutritionTotals
 import app.snackshot.domain.nutrition.total
+import app.snackshot.domain.sync.HealthConnectChoice
+import app.snackshot.domain.sync.HealthConnectStateStore
+import app.snackshot.domain.sync.SyncOutcome
+import app.snackshot.ui.healthconnect.HealthConnectPrompt
+import app.snackshot.ui.healthconnect.PromptStep
+import app.snackshot.ui.healthconnect.SyncProgressSource
 import app.snackshot.ui.meal.MealDeleter
 import app.snackshot.ui.meal.MealListItem
 import app.snackshot.ui.meal.toListItem
@@ -24,8 +30,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import javax.inject.Inject
 import javax.inject.Provider
+import kotlin.math.roundToInt
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,10 +44,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** One row of Recent meals. [name] is blank for a Quick add saved without a name. */
@@ -54,6 +65,9 @@ data class HomeContent(
 }
 
 /** A one-off message for the snackbar. */
+/** Home's sync chip (doc 10 §4.4): where the meals are kept and whether sync is working. */
+enum class SyncChip { ON_DEVICE, SYNCING, SYNCED, NOT_SYNCED }
+
 sealed interface HomeMessage {
     data class MealSaved(val id: MealId) : HomeMessage
 
@@ -90,6 +104,8 @@ class HomeViewModel @Inject constructor(
     private val clock: Clock,
     private val images: MealImageStore,
     private val deleter: MealDeleter,
+    private val healthConnect: HealthConnectStateStore,
+    syncProgress: SyncProgressSource,
     private val zone: Provider<ZoneId>,
 ) : ViewModel() {
     private val attempts = MutableStateFlow(0)
@@ -177,7 +193,54 @@ class HomeViewModel @Inject constructor(
 
     fun onMealSaved(id: MealId) {
         _highlighted.value = id
-        _message.value = HomeMessage.MealSaved(id)
+        viewModelScope.launch {
+            // The first save offers Health Connect (S-10); its sheet confirms the save itself.
+            if (healthConnect.state.first().choice == HealthConnectChoice.UNDECIDED) {
+                val meal = meals.getMeal(id)
+                _prompt.value = HealthConnectPrompt(PromptStep.ASK, meal?.let { savedSummary(it) }.orEmpty())
+            } else {
+                _message.value = HomeMessage.MealSaved(id)
+            }
+        }
+    }
+
+    private val _prompt = MutableStateFlow<HealthConnectPrompt?>(null)
+
+    /** S-10, shown after the first save until the user decides. */
+    val prompt: StateFlow<HealthConnectPrompt?> = _prompt.asStateFlow()
+
+    /** Later: the sheet closes undecided and comes back at the next save. */
+    fun promptLater() {
+        _prompt.value = null
+    }
+
+    fun promptKeepLocal() {
+        viewModelScope.launch {
+            healthConnect.update { it.copy(choice = HealthConnectChoice.LOCAL_ONLY) }
+            _prompt.update { it?.copy(step = PromptStep.KEPT_LOCAL) }
+        }
+    }
+
+    /** Connect: S-11 takes over and opens the system dialog. */
+    fun promptConnect() {
+        _prompt.value = null
+    }
+
+    /** The "On device" chip: local-only, syncing, synced, or needing attention. */
+    val syncChip: StateFlow<SyncChip> = combine(healthConnect.state, syncProgress.progress) { hc, progress ->
+        when {
+            hc.choice != HealthConnectChoice.CONNECTED -> SyncChip.ON_DEVICE
+            progress.running -> SyncChip.SYNCING
+            progress.last is SyncOutcome.PermissionRevoked ||
+                progress.last is SyncOutcome.Failed ||
+                progress.last is SyncOutcome.Unavailable -> SyncChip.NOT_SYNCED
+            else -> SyncChip.SYNCED
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SyncChip.ON_DEVICE)
+
+    private fun savedSummary(meal: MealEntry): String {
+        val time = meal.eatenAt.atZone(zone.get()).toLocalTime().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+        return listOfNotNull(meal.name.ifBlank { null }, "${meal.energyKcal.roundToInt()} kcal", time).joinToString(" · ")
     }
 
     fun onMealEdited(id: MealId) {

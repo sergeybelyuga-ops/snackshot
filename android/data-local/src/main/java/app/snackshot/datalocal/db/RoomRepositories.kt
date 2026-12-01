@@ -42,6 +42,24 @@ class RoomMealRepository @Inject constructor(private val db: SnackshotDatabase, 
         sync.upsert(state.toEntity(clock.instant()))
     }
 
+    override suspend fun restoreFromHealthConnect(entry: MealEntry, clientRecordVersion: Long, healthConnectRecordId: String) =
+        db.withTransaction {
+            meals.upsert(entry.toEntity())
+            val state = SyncState(
+                mealId = entry.id,
+                clientRecordId = SyncState.clientRecordIdFor(entry.id),
+                clientRecordVersion = clientRecordVersion.coerceAtLeast(1),
+                status = SyncStatus.SYNCED,
+                healthConnectRecordId = healthConnectRecordId,
+            )
+            sync.upsert(state.toEntity(clock.instant()))
+        }
+
+    override suspend fun deleteRemovedInHealthConnect(id: MealId) = db.withTransaction {
+        meals.delete(id.value)
+        sync.delete(id.value)
+    }
+
     override suspend fun delete(id: MealId) = db.withTransaction {
         meals.delete(id.value)
         val state = sync.get(id.value)?.toDomain() ?: return@withTransaction
@@ -67,6 +85,9 @@ class RoomSyncStateRepository @Inject constructor(private val db: SnackshotDatab
         val state = sync.get(mealId.value)?.toDomain() ?: return@withTransaction
         if (state.status == SyncStatus.PENDING_DELETE) sync.delete(mealId.value)
     }
+
+    override suspend fun findByHealthConnectId(healthConnectRecordId: String): SyncState? =
+        sync.byHealthConnectId(healthConnectRecordId)?.toDomain()
 }
 
 class RoomGoalsRepository @Inject constructor(db: SnackshotDatabase) : GoalsRepository {

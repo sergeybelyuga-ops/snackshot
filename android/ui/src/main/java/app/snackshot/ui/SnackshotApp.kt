@@ -13,7 +13,12 @@ import app.snackshot.ui.welcome.StartLoadingScreen
 
 /** App root: waits for the start decision, then shows the navigation host. */
 @Composable
-fun SnackshotApp(environmentName: String, modifier: Modifier = Modifier, viewModel: AppStartViewModel = hiltViewModel()) {
+fun SnackshotApp(
+    environmentName: String,
+    modifier: Modifier = Modifier,
+    openPrivacyDetails: Boolean = false,
+    viewModel: AppStartViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     when (val s = state) {
         StartState.Loading -> StartLoadingScreen(modifier)
@@ -23,6 +28,7 @@ fun SnackshotApp(environmentName: String, modifier: Modifier = Modifier, viewMod
             onWelcomeCompleted = viewModel::completeWelcome,
             environmentName = environmentName,
             modifier = modifier,
+            openPrivacyDetails = openPrivacyDetails,
         )
     }
 }

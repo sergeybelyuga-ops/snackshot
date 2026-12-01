@@ -1,0 +1,64 @@
+package app.snackshot.ui.healthconnect
+
+import app.snackshot.domain.sync.HealthConnectSync
+import app.snackshot.domain.sync.SyncOutcome
+import app.snackshot.domain.sync.SyncRequester
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/** What Home's chip and Settings show about Google Health Connect sync (doc 02 §4.6). */
+data class SyncProgress(val running: Boolean = false, val last: SyncOutcome? = null)
+
+/** Read-only sync progress, for screens that only show it. */
+interface SyncProgressSource {
+    val progress: StateFlow<SyncProgress>
+}
+
+/**
+ * Runs Health Connect sync for the whole app, one run at a time: on app start and resume, after
+ * every save, edit and delete, and from "Sync now". Requests that arrive during a run are folded
+ * into one more run, so a burst of saves costs at most two syncs. Runs outlive the screens.
+ */
+@Singleton
+class HealthConnectSyncCoordinator @Inject constructor(private val sync: HealthConnectSync) :
+    SyncRequester,
+    SyncProgressSource {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val mutex = Mutex()
+    private val again = AtomicBoolean(false)
+    private val _progress = MutableStateFlow(SyncProgress())
+    override val progress: StateFlow<SyncProgress> = _progress.asStateFlow()
+
+    override fun requestSync() {
+        if (mutex.isLocked) {
+            again.set(true)
+            return
+        }
+        scope.launch { run() }
+    }
+
+    /** "Sync now" and the first sync on S-11: waits for the run and returns how it ended. */
+    suspend fun syncNow(): SyncOutcome = run()
+
+    private suspend fun run(): SyncOutcome = mutex.withLock {
+        var outcome: SyncOutcome
+        do {
+            again.set(false)
+            _progress.update { it.copy(running = true) }
+            outcome = sync.sync()
+            _progress.value = SyncProgress(running = false, last = outcome)
+        } while (again.get())
+        outcome
+    }
+}

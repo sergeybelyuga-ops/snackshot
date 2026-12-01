@@ -29,6 +29,15 @@ interface MealRepository {
 
     /** Deletes the meal; a meal already in Health Connect stays queued for a remote delete. */
     suspend fun delete(id: MealId)
+
+    /**
+     * Health Connect sync (WBS 8.3): a meal restored from Snackshot's own Health Connect record,
+     * saved as already synced at [clientRecordVersion], so it is not uploaded again.
+     */
+    suspend fun restoreFromHealthConnect(entry: MealEntry, clientRecordVersion: Long, healthConnectRecordId: String)
+
+    /** The meal's record was deleted in Health Connect: delete it here without queuing a remote delete. */
+    suspend fun deleteRemovedInHealthConnect(id: MealId)
 }
 
 /** Health Connect sync bookkeeping, used by the sync engine (WBS 8.2). */
@@ -43,4 +52,7 @@ interface SyncStateRepository {
 
     /** Forgets a meal whose remote delete finished, unless it was saved again meanwhile. */
     suspend fun markRemoteDeleted(mealId: MealId)
+
+    /** The meal whose Health Connect record has this id, for a deletion that came from Health Connect. */
+    suspend fun findByHealthConnectId(healthConnectRecordId: String): SyncState?
 }

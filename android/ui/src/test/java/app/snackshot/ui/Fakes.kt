@@ -67,6 +67,10 @@ class FakeMealRepository(initial: List<MealEntry> = emptyList()) : MealRepositor
     override suspend fun delete(id: MealId) {
         meals.value = meals.value.filterNot { it.id == id }
     }
+
+    override suspend fun restoreFromHealthConnect(entry: MealEntry, clientRecordVersion: Long, healthConnectRecordId: String) = save(entry)
+
+    override suspend fun deleteRemovedInHealthConnect(id: MealId) = delete(id)
 }
 
 class FakeGoals(initial: NutritionGoals = NutritionGoals.NONE) : GoalsRepository {
@@ -196,3 +200,57 @@ class FakeImages(private val dir: java.io.File) : MealImageStore {
 
 /** A fresh empty directory for [FakeImages] in tests without a TemporaryFolder rule. */
 fun tmpDir(): java.io.File = kotlin.io.path.createTempDirectory("snackshot-test").toFile().apply { deleteOnExit() }
+
+/** Health Connect state kept in memory. */
+class FakeHealthConnectStore(initial: app.snackshot.domain.sync.HealthConnectState = app.snackshot.domain.sync.HealthConnectState()) :
+    app.snackshot.domain.sync.HealthConnectStateStore {
+    val value = MutableStateFlow(initial)
+    override val state: Flow<app.snackshot.domain.sync.HealthConnectState> = value
+
+    override suspend fun update(transform: (app.snackshot.domain.sync.HealthConnectState) -> app.snackshot.domain.sync.HealthConnectState) {
+        value.value = transform(value.value)
+    }
+}
+
+/** Sync progress a test sets directly. */
+class FakeSyncProgress : app.snackshot.ui.healthconnect.SyncProgressSource {
+    override val progress = MutableStateFlow(app.snackshot.ui.healthconnect.SyncProgress())
+}
+
+/** Health Connect that is available with nothing granted, and records nothing. */
+class FakeHealthConnectGateway : app.snackshot.domain.sync.HealthConnectGateway {
+    var available = app.snackshot.domain.sync.HealthConnectAvailability.AVAILABLE
+    var permissions = emptySet<app.snackshot.domain.sync.HealthPermission>()
+
+    override fun availability() = available
+
+    override suspend fun granted() = permissions
+
+    override suspend fun upsert(records: List<app.snackshot.domain.sync.NutritionUpload>) = records.map { "hc-${it.clientRecordId}" }
+
+    override suspend fun delete(clientRecordIds: List<String>) = Unit
+
+    override suspend fun readOwn() = emptyList<app.snackshot.domain.sync.RemoteNutrition>()
+
+    override suspend fun changesToken() = "token"
+
+    override suspend fun changes(token: String) =
+        app.snackshot.domain.sync.RemoteChanges(emptyList(), emptyList(), token, hasMore = false, tokenExpired = false)
+
+    override suspend fun revokeAll() {
+        permissions = emptySet()
+    }
+}
+
+/** No meal waits for Health Connect. */
+class FakeSyncStates : app.snackshot.domain.meal.SyncStateRepository {
+    override suspend fun get(mealId: MealId) = null
+
+    override suspend fun pending() = emptyList<app.snackshot.domain.meal.SyncState>()
+
+    override suspend fun markUploaded(mealId: MealId, uploadedVersion: Long, healthConnectRecordId: String) = Unit
+
+    override suspend fun markRemoteDeleted(mealId: MealId) = Unit
+
+    override suspend fun findByHealthConnectId(healthConnectRecordId: String) = null
+}

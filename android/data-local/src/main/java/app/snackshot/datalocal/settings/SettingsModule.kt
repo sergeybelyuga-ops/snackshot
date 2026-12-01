@@ -12,6 +12,7 @@ import app.snackshot.domain.access.AiAccessCache
 import app.snackshot.domain.access.LogMealTokenStore
 import app.snackshot.domain.onboarding.OnboardingRepository
 import app.snackshot.domain.settings.SettingsRepository
+import app.snackshot.domain.sync.HealthConnectStateStore
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -46,6 +47,9 @@ abstract class SettingsModule {
 
     @Binds
     abstract fun aiAccessCache(impl: DataStoreAiAccessCache): AiAccessCache
+
+    @Binds
+    abstract fun healthConnectStateStore(impl: DataStoreHealthConnectStore): HealthConnectStateStore
 
     companion object {
         // Both files live in app-private storage and are excluded from backup (data_extraction_rules.xml).

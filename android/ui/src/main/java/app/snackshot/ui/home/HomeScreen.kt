@@ -56,6 +56,7 @@ import app.snackshot.domain.meal.MealId
 import app.snackshot.domain.meal.MealSource
 import app.snackshot.domain.meal.MealType
 import app.snackshot.ui.R
+import app.snackshot.ui.healthconnect.HealthConnectPromptSheet
 import app.snackshot.ui.meal.DeletedMealSnackbar
 import app.snackshot.ui.meal.MealRow
 import app.snackshot.ui.meal.MealRowSkeleton
@@ -81,6 +82,8 @@ fun HomeRoute(
     onOpenMeal: (MealId) -> Unit,
     modifier: Modifier = Modifier,
     editedMealId: MealId? = null,
+    onConnectHealthConnect: () -> Unit = {},
+    onPrivacyDetails: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val capture by viewModel.capture.collectAsStateWithLifecycle()
@@ -98,6 +101,21 @@ fun HomeRoute(
     val checking by viewModel.checkingAccess.collectAsStateWithLifecycle()
     val highlighted by viewModel.highlighted.collectAsStateWithLifecycle()
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
+    val prompt by viewModel.prompt.collectAsStateWithLifecycle()
+    val syncChip by viewModel.syncChip.collectAsStateWithLifecycle()
+    prompt?.let { p ->
+        HealthConnectPromptSheet(
+            prompt = p,
+            onConnect = {
+                viewModel.promptConnect()
+                onConnectHealthConnect()
+            },
+            onKeepLocal = viewModel::promptKeepLocal,
+            onLater = viewModel::promptLater,
+            onDone = viewModel::promptLater,
+            onPrivacyDetails = onPrivacyDetails,
+        )
+    }
 
     LaunchedEffect(savedMealId, editedMealId) {
         if (savedMealId != null) viewModel.onMealSaved(savedMealId)
@@ -126,6 +144,7 @@ fun HomeRoute(
         deleted = deleted,
         onUndoDelete = viewModel::undoDelete,
         onDeleteDismissed = viewModel::deleteDismissed,
+        syncChip = syncChip,
         modifier = modifier,
     )
 }
@@ -148,6 +167,7 @@ fun HomeScreen(
     deleted: MealEntry? = null,
     onUndoDelete: (MealEntry) -> Unit = {},
     onDeleteDismissed: (MealEntry) -> Unit = {},
+    syncChip: SyncChip = SyncChip.ON_DEVICE,
 ) {
     val snackbar = remember { SnackbarHostState() }
     DeletedMealSnackbar(deleted, snackbar, onUndoDelete, onDeleteDismissed)
@@ -171,7 +191,7 @@ fun HomeScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.brand_mark)) },
-                actions = { SyncStatus(Modifier.padding(end = Spacing.content)) },
+                actions = { SyncStatus(syncChip, Modifier.padding(end = Spacing.content)) },
             )
         },
         snackbarHost = { SnackshotSnackbarHost(snackbar) },
@@ -227,9 +247,15 @@ private fun messageText(message: HomeMessage): String = when (message) {
     HomeMessage.ServiceError -> stringResource(R.string.home_ai_error)
 }
 
-/** Health Connect sync arrives with WBS 8; until then every meal is stored on this device only. */
+/** Where the meals are kept: on this device only, or also in Health Connect (syncing, synced, or not). */
 @Composable
-private fun SyncStatus(modifier: Modifier = Modifier) {
+private fun SyncStatus(chip: SyncChip, modifier: Modifier = Modifier) {
+    val (icon, label) = when (chip) {
+        SyncChip.ON_DEVICE -> R.drawable.ic_smartphone to R.string.home_sync_local
+        SyncChip.SYNCING -> R.drawable.ic_sync to R.string.home_sync_syncing
+        SyncChip.SYNCED -> R.drawable.ic_check_circle to R.string.home_sync_synced
+        SyncChip.NOT_SYNCED -> R.drawable.ic_cloud_off to R.string.home_sync_not_synced
+    }
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
@@ -238,8 +264,8 @@ private fun SyncStatus(modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.grid),
     ) {
-        Icon(painterResource(R.drawable.ic_smartphone), contentDescription = null, modifier = Modifier.size(18.dp))
-        Text(stringResource(R.string.home_sync_local), style = MaterialTheme.typography.labelLarge)
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
+        Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
     }
 }
 

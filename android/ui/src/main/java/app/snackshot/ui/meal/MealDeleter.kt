@@ -3,6 +3,7 @@ package app.snackshot.ui.meal
 import app.snackshot.domain.meal.MealEntry
 import app.snackshot.domain.meal.MealId
 import app.snackshot.domain.meal.MealRepository
+import app.snackshot.domain.sync.SyncRequester
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +18,7 @@ import kotlinx.coroutines.flow.update
  * follows the user from S-15 back to History or Home.
  */
 @Singleton
-class MealDeleter @Inject constructor(private val meals: MealRepository) {
+class MealDeleter @Inject constructor(private val meals: MealRepository, private val sync: SyncRequester = SyncRequester.NONE) {
     private val _deleted = MutableStateFlow<MealEntry?>(null)
 
     /** The meal whose Undo is still offered; a later delete replaces it and makes it final. */
@@ -28,6 +29,7 @@ class MealDeleter @Inject constructor(private val meals: MealRepository) {
         val entry = meals.getMeal(id) ?: return null
         meals.delete(id)
         _deleted.value = entry
+        sync.requestSync()
         return entry
     }
 
@@ -35,6 +37,7 @@ class MealDeleter @Inject constructor(private val meals: MealRepository) {
         if (_deleted.value?.id != entry.id) return
         meals.save(entry)
         _deleted.update { if (it?.id == entry.id) null else it }
+        sync.requestSync()
     }
 
     /** The snackbar closed without Undo: the deletion is final. */

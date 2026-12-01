@@ -54,7 +54,10 @@ data class SyncState(
             status = SyncStatus.PENDING_UPSERT,
         )
 
+        /** Marks Snackshot's own records in Health Connect; the meal id follows it. */
+        const val CLIENT_RECORD_PREFIX = "snackshot-meal-"
+
         /** Stable and unique per meal, so re-uploading the same meal upserts instead of duplicating. */
-        fun clientRecordIdFor(mealId: MealId) = "snackshot-meal-${mealId.value}"
+        fun clientRecordIdFor(mealId: MealId) = "$CLIENT_RECORD_PREFIX${mealId.value}"
     }
 }
