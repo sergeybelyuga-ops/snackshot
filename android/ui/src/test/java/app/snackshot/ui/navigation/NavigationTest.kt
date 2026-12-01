@@ -19,11 +19,16 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import app.snackshot.domain.nutrition.CalorieRange
 import app.snackshot.domain.nutrition.NutritionGoals
+import app.snackshot.domain.sync.HealthConnectSync
 import app.snackshot.ui.FakeAccess
 import app.snackshot.ui.FakeGoals
+import app.snackshot.ui.FakeHealthConnectGateway
+import app.snackshot.ui.FakeHealthConnectStore
 import app.snackshot.ui.FakeImages
 import app.snackshot.ui.FakeMealRepository
 import app.snackshot.ui.FakePendingMeals
+import app.snackshot.ui.FakeSyncProgress
+import app.snackshot.ui.FakeSyncStates
 import app.snackshot.ui.MutableClock
 import app.snackshot.ui.TEST_ZONE
 import app.snackshot.ui.capture.CameraViewModel
@@ -31,6 +36,8 @@ import app.snackshot.ui.capture.RecognitionViewModel
 import app.snackshot.ui.dashboard.DashboardViewModel
 import app.snackshot.ui.goals.GoalDetailViewModel
 import app.snackshot.ui.goals.NutritionPreferencesViewModel
+import app.snackshot.ui.healthconnect.HealthConnectSyncCoordinator
+import app.snackshot.ui.healthconnect.HealthConnectViewModel
 import app.snackshot.ui.history.HistoryViewModel
 import app.snackshot.ui.home.HomeViewModel
 import app.snackshot.ui.meal.MealDeleter
@@ -76,11 +83,14 @@ class NavigationTest {
     private val meals = FakeMealRepository()
     private val clock = MutableClock()
     private val goals = FakeGoals()
+    private val hcStore = FakeHealthConnectStore()
 
     private val fakeViewModels = object : ScreenViewModels {
         @Composable
         override fun home(): HomeViewModel = viewModel {
-            HomeViewModel(meals, goals, FakeAccess(), clock, FakeImages(tmpDir()), MealDeleter(meals)) { TEST_ZONE }
+            HomeViewModel(meals, goals, FakeAccess(), clock, FakeImages(tmpDir()), MealDeleter(meals), hcStore, FakeSyncProgress()) {
+                TEST_ZONE
+            }
         }
 
         @Composable
@@ -107,6 +117,13 @@ class NavigationTest {
         @Composable
         override fun dashboard(): DashboardViewModel = viewModel {
             DashboardViewModel(createSavedStateHandle(), meals, goals, FakeImages(tmpDir()), clock) { TEST_ZONE }
+        }
+
+        @Composable
+        override fun healthConnect(): HealthConnectViewModel = viewModel {
+            val gateway = FakeHealthConnectGateway()
+            val sync = HealthConnectSync(gateway, meals, FakeSyncStates(), hcStore, clock) { TEST_ZONE }
+            HealthConnectViewModel(gateway, hcStore, HealthConnectSyncCoordinator(sync))
         }
 
         @Composable

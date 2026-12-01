@@ -48,6 +48,9 @@ interface SyncStateDao {
     @Query("SELECT * FROM sync_state WHERE meal_id = :mealId")
     suspend fun get(mealId: String): SyncStateEntity?
 
+    @Query("SELECT * FROM sync_state WHERE health_connect_record_id = :recordId")
+    suspend fun byHealthConnectId(recordId: String): SyncStateEntity?
+
     @Query("SELECT * FROM sync_state WHERE status != 'SYNCED' ORDER BY changed_at, meal_id")
     suspend fun pending(): List<SyncStateEntity>
 

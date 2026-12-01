@@ -8,6 +8,8 @@ ktlint-gradle = "14.2.0"
 compose-bom = "2026.11.01"
 activity = "1.13.0"
 camerax = "1.6.2"
+# Health Connect client: the version the 1.1 spike verified on the phone.
+healthConnect = "1.1.0"
 lifecycle = "2.11.1"
 core-ktx = "1.19.1"
 coroutines = "1.11.0"
@@ -28,6 +30,7 @@ androidx-test-core = "1.7.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
+health-connect-client = { module = "androidx.health.connect:connect-client", version.ref = "healthConnect" }
 camerax-core = { module = "androidx.camera:camera-core", version.ref = "camerax" }
 camerax-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
 camerax-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }

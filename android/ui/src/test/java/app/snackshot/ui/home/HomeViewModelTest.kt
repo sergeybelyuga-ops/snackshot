@@ -8,12 +8,19 @@ import app.snackshot.domain.meal.MealSource
 import app.snackshot.domain.nutrition.CalorieRange
 import app.snackshot.domain.nutrition.NutritionGoals
 import app.snackshot.domain.nutrition.NutritionTotals
+import app.snackshot.domain.sync.HealthConnectChoice
+import app.snackshot.domain.sync.HealthConnectState
+import app.snackshot.domain.sync.SyncOutcome
 import app.snackshot.ui.FakeAccess
 import app.snackshot.ui.FakeGoals
+import app.snackshot.ui.FakeHealthConnectStore
 import app.snackshot.ui.FakeImages
 import app.snackshot.ui.FakeMealRepository
+import app.snackshot.ui.FakeSyncProgress
 import app.snackshot.ui.MutableClock
 import app.snackshot.ui.TEST_ZONE
+import app.snackshot.ui.healthconnect.PromptStep
+import app.snackshot.ui.healthconnect.SyncProgress
 import app.snackshot.ui.meal.MealDeleter
 import app.snackshot.ui.quickAddMeal
 import app.snackshot.ui.state.UiState
@@ -48,13 +55,17 @@ class HomeViewModelTest {
     private val meals = FakeMealRepository()
     private val goals = FakeGoals()
     private val access = FakeAccess()
+    private val healthConnect = FakeHealthConnectStore()
 
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
 
     @After fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.viewModel(): HomeViewModel {
-        val vm = HomeViewModel(meals, goals, access, clock, FakeImages(tmpDir()), MealDeleter(meals)) { TEST_ZONE }
+        val vm =
+            HomeViewModel(meals, goals, access, clock, FakeImages(tmpDir()), MealDeleter(meals), healthConnect, FakeSyncProgress()) {
+                TEST_ZONE
+            }
         backgroundScope.launch { vm.state.collect() }
         backgroundScope.launch { vm.picturesLeft.collect() }
         runCurrent()
@@ -93,11 +104,85 @@ class HomeViewModelTest {
         runCurrent()
 
         assertEquals(120.0, vm.content().totals.energyKcal, 0.0)
+        // Health Connect is decided already, so the save is confirmed by the snackbar.
+        healthConnect.value.value = HealthConnectState(choice = HealthConnectChoice.LOCAL_ONLY)
         vm.onMealSaved(MealId("new"))
+        runCurrent()
         assertEquals(MealId("new"), vm.highlighted.value)
         assertEquals(HomeMessage.MealSaved(MealId("new")), vm.message.value)
+        assertNull(vm.prompt.value)
         vm.messageShown()
         assertNull(vm.message.value)
+    }
+
+    @Test
+    fun `the first save offers Health Connect until the user decides`() = runTest(dispatcher) {
+        meals.save(quickAddMeal("new", at("2026-11-27T12:30"), 210.0))
+        val vm = viewModel()
+
+        vm.onMealSaved(MealId("new"))
+        runCurrent()
+        assertEquals(PromptStep.ASK, vm.prompt.value!!.step)
+        assertTrue(vm.prompt.value!!.savedMeal.contains("210 kcal"))
+        assertNull("the sheet confirms the save itself", vm.message.value)
+
+        // Later: closed undecided, offered again next time.
+        vm.promptLater()
+        assertNull(vm.prompt.value)
+        vm.onMealSaved(MealId("new"))
+        runCurrent()
+        assertEquals(PromptStep.ASK, vm.prompt.value!!.step)
+
+        vm.promptKeepLocal()
+        runCurrent()
+        assertEquals(PromptStep.KEPT_LOCAL, vm.prompt.value!!.step)
+        assertEquals(HealthConnectChoice.LOCAL_ONLY, healthConnect.value.value.choice)
+    }
+
+    @Test
+    fun `pull to refresh syncs when connected and shows the sync time for two seconds`() = runTest(dispatcher) {
+        val progress = FakeSyncProgress()
+        val vm = HomeViewModel(meals, goals, access, clock, FakeImages(tmpDir()), MealDeleter(meals), healthConnect, progress) { TEST_ZONE }
+        backgroundScope.launch { vm.syncChip.collect {} }
+        runCurrent()
+
+        vm.refresh()
+        runCurrent()
+        assertEquals("not connected: nothing to sync", 0, progress.syncs)
+        assertFalse(vm.refreshing.value)
+
+        healthConnect.value.value = HealthConnectState(choice = HealthConnectChoice.CONNECTED)
+        vm.refresh()
+        runCurrent()
+        assertEquals(1, progress.syncs)
+        assertEquals(SyncChip.JUST_SYNCED, vm.syncChip.value)
+        assertFalse(vm.refreshing.value)
+
+        advanceTimeBy(2_001)
+        runCurrent()
+        assertEquals(SyncChip.SYNCED, vm.syncChip.value)
+    }
+
+    @Test
+    fun `the sync chip follows the Health Connect choice and the last sync`() = runTest(dispatcher) {
+        val progress = FakeSyncProgress()
+        val vm = HomeViewModel(meals, goals, access, clock, FakeImages(tmpDir()), MealDeleter(meals), healthConnect, progress) { TEST_ZONE }
+        backgroundScope.launch { vm.syncChip.collect {} }
+        runCurrent()
+        assertEquals(SyncChip.ON_DEVICE, vm.syncChip.value)
+
+        healthConnect.value.value = HealthConnectState(choice = HealthConnectChoice.CONNECTED)
+        progress.progress.value = SyncProgress(running = true)
+        runCurrent()
+        assertEquals(SyncChip.SYNCING, vm.syncChip.value)
+
+        progress.progress.value = SyncProgress(last = SyncOutcome.PermissionRevoked)
+        runCurrent()
+        assertEquals(SyncChip.NOT_SYNCED, vm.syncChip.value)
+
+        progress.progress.value = SyncProgress(last = SyncOutcome.Done(1, 0, 0, 0, readAllowed = true))
+        runCurrent()
+        assertEquals(SyncChip.SYNCED, vm.syncChip.value)
     }
 
     @Test

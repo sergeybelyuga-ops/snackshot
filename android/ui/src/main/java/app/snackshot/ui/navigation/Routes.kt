@@ -33,5 +33,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object NutritionPreferencesRoute
 
+/** S-11 Google Health Connect: result and management. [request] opens the permission dialog (S-10 Connect). */
+@Serializable data class HealthConnectRoute(val request: Boolean = false)
+
 /** One goal's detail; [goal] is a `GoalKind` name, read by `GoalDetailViewModel`. */
 @Serializable data class GoalRoute(val goal: String)

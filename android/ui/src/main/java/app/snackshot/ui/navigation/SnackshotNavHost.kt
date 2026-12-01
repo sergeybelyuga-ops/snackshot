@@ -15,6 +15,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -36,6 +37,7 @@ import app.snackshot.ui.capture.RecognitionRoute as RecognitionScreenRoute
 import app.snackshot.ui.dashboard.DashboardRoute as DashboardScreenRoute
 import app.snackshot.ui.goals.GoalDetailRoute as GoalDetailScreenRoute
 import app.snackshot.ui.goals.NutritionPreferencesRoute as NutritionPreferencesScreenRoute
+import app.snackshot.ui.healthconnect.HealthConnectRoute as HealthConnectScreenRoute
 import app.snackshot.ui.history.HistoryRoute as HistoryScreenRoute
 import app.snackshot.ui.home.HomeRoute
 import app.snackshot.ui.privacy.PrivacyDetailsScreen
@@ -69,7 +71,10 @@ fun SnackshotNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
     viewModels: ScreenViewModels = HiltScreenViewModels,
+    openPrivacyDetails: Boolean = false,
 ) {
+    // Opened from Health Connect's "privacy policy" link: S-01A on top of the start screen.
+    LaunchedEffect(openPrivacyDetails) { if (openPrivacyDetails) navController.navigate(PrivacyDetailsRoute) }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
     val currentTab = Tab.entries.firstOrNull { tab -> destination?.hasRoute(tab.routeClass) == true }
@@ -111,6 +116,9 @@ fun SnackshotNavHost(
                         entry.savedStateHandle[EDITED_MEAL_ID] = null
                     },
                     onOpenMeal = { id -> navController.navigate(MealReviewRoute(id.value)) },
+                    onConnectHealthConnect = { navController.navigate(HealthConnectRoute(request = true)) },
+                    onHealthConnect = { navController.navigate(HealthConnectRoute()) },
+                    onPrivacyDetails = { navController.navigate(PrivacyDetailsRoute) },
                     onManualAdd = { navController.navigate(QuickAddRoute()) },
                     onTakePhoto = { navController.navigate(CameraRoute) },
                     onPicked = { uri -> navController.navigate(RecognitionRoute(MealSource.GALLERY.name, pickedUri = uri.toString())) },
@@ -215,10 +223,21 @@ fun SnackshotNavHost(
                     onQuickAdd = { navController.navigate(QuickAddRoute()) },
                 )
             }
+            composable<HealthConnectRoute> { entry ->
+                HealthConnectScreenRoute(
+                    viewModel = viewModels.healthConnect(),
+                    requestOnOpen = entry.toRoute<HealthConnectRoute>().request,
+                    onBack = { navController.popBackStack() },
+                    onPrivacyDetails = { navController.navigate(PrivacyDetailsRoute) },
+                )
+            }
             composable<SettingsRoute> {
                 val goals by viewModels.nutritionPreferences().goals.collectAsStateWithLifecycle()
+                val healthConnect by viewModels.healthConnect().state.collectAsStateWithLifecycle()
                 SettingsScreen(
                     goals = goals,
+                    healthConnect = healthConnect,
+                    onHealthConnect = { navController.navigate(HealthConnectRoute()) },
                     environmentName = environmentName,
                     onPrivacyDetails = { navController.navigate(PrivacyDetailsRoute) },
                     onNutritionPreferences = { navController.navigate(NutritionPreferencesRoute) },

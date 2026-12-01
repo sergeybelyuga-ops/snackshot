@@ -469,4 +469,110 @@
     <string name="dashboard_macro_goal_avg_a11y">%1$s: %2$d of %3$s grams per day on average, %4$d%% of goal. %5$s</string>
     <string name="dashboard_macro_share_a11y">%1$s: %2$d grams, %3$d%% of the day’s macros. No goal</string>
     <string name="dashboard_macro_share_avg_a11y">%1$s: %2$d grams per day on average, %3$d%% of macros. No goal</string>
+
+    <!-- Google Health Connect: S-10 prompt, S-11 result and management, Home chip (WBS 8) -->
+    <string name="action_done">Done</string>
+    <string name="home_sync_syncing">Syncing…</string>
+    <string name="home_sync_synced">Health Connect</string>
+    <string name="home_sync_not_synced">Not synced</string>
+    <string name="home_sync_synced_at">Synced at %1$s</string>
+    <string name="home_sync_open">Open Google Health Connect settings</string>
+
+    <string name="hc_prompt_title">Also share with Google Health Connect?</string>
+    <string name="hc_prompt_local_title">Your meals stay on this phone</string>
+    <string name="hc_prompt_local_text">Snackshot has no servers and no account. Your nutrition history is kept on this device.</string>
+    <string name="hc_prompt_optional_title">Health Connect is optional</string>
+    <string name="hc_prompt_optional_text">If you connect, each meal’s calories and macros are also saved in Health Connect. Apps you allow there can use this data. Your goals stay on this phone.</string>
+    <string name="hc_prompt_choice_title">Your choice, anytime</string>
+    <string name="hc_prompt_choice_text">No Snackshot sign-in needed. Change this later in Settings.</string>
+    <string name="hc_prompt_keep_local">Keep on device only</string>
+    <string name="hc_prompt_later">Later, decide another time</string>
+    <string name="hc_prompt_kept_title">Kept on this device</string>
+    <string name="hc_prompt_kept_text">This meal and the ones you log next stay on this phone only. You can connect Health Connect anytime in Settings.</string>
+
+    <string name="hc_title">Health Connect</string>
+    <string name="hc_settings_title">Google Health Connect</string>
+    <string name="hc_settings_not_connected">Not connected · meals stay on this phone</string>
+    <string name="hc_settings_unavailable">Not available on this phone</string>
+    <string name="hc_settings_connected_synced">Connected · Last sync %1$s</string>
+    <string name="hc_checking_title">Checking Health Connect…</string>
+    <string name="hc_checking_text">Snackshot is checking Health Connect and the permissions you chose.</string>
+    <string name="hc_unavailable_title">Health Connect isn’t available</string>
+    <string name="hc_unavailable_text">Health Connect isn’t supported on this phone or profile. Snackshot keeps working on this device.</string>
+    <string name="hc_update_title">Health Connect needs an update</string>
+    <string name="hc_update_text">Install or update the Health Connect app from Google Play, then connect again. Snackshot keeps working on this device.</string>
+    <string name="hc_not_connected_title">Not connected</string>
+    <string name="hc_not_connected_text">Snackshot works fully on this device. Connecting Health Connect is optional.</string>
+    <string name="hc_declined_title">Kept on this phone</string>
+    <string name="hc_declined_text">Health Connect access wasn’t allowed, so nothing is shared. Snackshot works fully on this device. If the permission screen doesn’t open again, allow access in Health Connect.</string>
+    <string name="hc_connected_title">Connected</string>
+    <string name="hc_connected_text">New, edited and deleted meals are synced with Health Connect automatically.</string>
+    <string name="hc_partial_title">Partly connected</string>
+    <string name="hc_partial_text">Meals are saved to Health Connect, but Snackshot can’t read them back, so changes made there aren’t brought in.</string>
+    <string name="hc_revoked_title">Access turned off</string>
+    <string name="hc_revoked_text">Health Connect access for Snackshot was turned off outside the app. New meals are still saved on this device, and they’re written to Health Connect once you allow access again.</string>
+
+    <string name="hc_benefits_title">What connecting adds</string>
+    <string name="hc_benefit_copy">A copy of your meals</string>
+    <string name="hc_benefit_copy_support">Each meal’s calories and macros in Health Connect</string>
+    <string name="hc_benefit_share">Share with apps you allow</string>
+    <string name="hc_benefit_share_support">Other health apps can use your nutrition</string>
+    <string name="hc_benefit_local">Stays on this phone</string>
+    <string name="hc_benefit_local_support">Data moves only between Snackshot and Health Connect</string>
+    <string name="hc_needs_title">What Health Connect needs</string>
+    <string name="hc_needs_android">Android 9 or later</string>
+    <string name="hc_needs_android_support">Built into Android 14 and later</string>
+    <string name="hc_needs_app">The Health Connect app</string>
+    <string name="hc_needs_app_support">On Android 13 and earlier, install or update it from Google Play</string>
+    <string name="hc_needs_profile">Personal profile</string>
+    <string name="hc_needs_profile_support">Work profiles aren’t supported</string>
+
+    <string name="hc_permissions">Permissions</string>
+    <string name="hc_permission_write">Save meals</string>
+    <string name="hc_permission_write_support">Calories and macros</string>
+    <string name="hc_permission_read">Read meals</string>
+    <string name="hc_permission_read_support">Restore and update your Snackshot meals</string>
+    <string name="hc_allowed">Allowed</string>
+    <string name="hc_not_allowed">Not allowed</string>
+
+    <string name="hc_sync">Sync</string>
+    <string name="hc_syncing">Syncing with Health Connect…</string>
+    <string name="hc_last_sync">Last sync</string>
+    <string name="hc_never">Not yet</string>
+    <string name="hc_today_at">Today, %1$s</string>
+    <string name="hc_yesterday_at">Yesterday, %1$s</string>
+    <string name="hc_sync_failed">The last sync didn’t finish. Your meals are safe on this phone; Snackshot tries again next time.</string>
+    <plurals name="hc_written">
+        <item quantity="one">%d meal written</item>
+        <item quantity="other">%d meals written</item>
+    </plurals>
+    <string name="hc_up_to_date">Everything is up to date</string>
+    <plurals name="hc_deleted">
+        <item quantity="one">%d meal deleted from Health Connect</item>
+        <item quantity="other">%d meals deleted from Health Connect</item>
+    </plurals>
+    <plurals name="hc_restored">
+        <item quantity="one">%d meal restored from Health Connect</item>
+        <item quantity="other">%d meals restored from Health Connect</item>
+    </plurals>
+    <plurals name="hc_removed">
+        <item quantity="one">%d meal deleted in Health Connect, removed here</item>
+        <item quantity="other">%d meals deleted in Health Connect, removed here</item>
+    </plurals>
+    <string name="hc_local_note">Your meals are saved on this phone. Nothing is lost or shared.</string>
+    <string name="hc_local_note_connected">Your meals stay saved on this phone too. Disconnecting later never deletes them.</string>
+
+    <string name="hc_connect">Connect Health Connect</string>
+    <string name="hc_continue">Continue</string>
+    <string name="hc_continue_local">Continue on device only</string>
+    <string name="hc_try_again">Try again</string>
+    <string name="hc_open_settings">Open Health Connect</string>
+    <string name="hc_get_app">Get Health Connect</string>
+    <string name="hc_sync_now">Sync now</string>
+    <string name="hc_allow_reading">Allow reading meals</string>
+    <string name="hc_manage">Manage in Health Connect</string>
+    <string name="hc_disconnect_action">Disconnect Health Connect</string>
+    <string name="hc_disconnect_title">Disconnect Health Connect?</string>
+    <string name="hc_disconnect_text">Meals stay on this device. Snackshot stops syncing with Health Connect and gives up its access. Meals already in Health Connect are not deleted.</string>
+    <string name="hc_disconnect">Disconnect</string>
 </resources>

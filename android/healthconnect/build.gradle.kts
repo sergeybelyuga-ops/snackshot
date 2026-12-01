@@ -19,4 +19,7 @@ android {
 
 dependencies {
     implementation(project(":domain"))
+    api(libs.health.connect.client)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.kotlinx.coroutines.core)
 }

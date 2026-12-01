@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.pullToRefresh
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,8 +48,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -56,6 +63,7 @@ import app.snackshot.domain.meal.MealId
 import app.snackshot.domain.meal.MealSource
 import app.snackshot.domain.meal.MealType
 import app.snackshot.ui.R
+import app.snackshot.ui.healthconnect.HealthConnectPromptSheet
 import app.snackshot.ui.meal.DeletedMealSnackbar
 import app.snackshot.ui.meal.MealRow
 import app.snackshot.ui.meal.MealRowSkeleton
@@ -81,6 +89,9 @@ fun HomeRoute(
     onOpenMeal: (MealId) -> Unit,
     modifier: Modifier = Modifier,
     editedMealId: MealId? = null,
+    onConnectHealthConnect: () -> Unit = {},
+    onPrivacyDetails: () -> Unit = {},
+    onHealthConnect: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val capture by viewModel.capture.collectAsStateWithLifecycle()
@@ -98,6 +109,23 @@ fun HomeRoute(
     val checking by viewModel.checkingAccess.collectAsStateWithLifecycle()
     val highlighted by viewModel.highlighted.collectAsStateWithLifecycle()
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
+    val prompt by viewModel.prompt.collectAsStateWithLifecycle()
+    val syncChip by viewModel.syncChip.collectAsStateWithLifecycle()
+    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
+    val lastSyncTime by viewModel.lastSyncTime.collectAsStateWithLifecycle()
+    prompt?.let { p ->
+        HealthConnectPromptSheet(
+            prompt = p,
+            onConnect = {
+                viewModel.promptConnect()
+                onConnectHealthConnect()
+            },
+            onKeepLocal = viewModel::promptKeepLocal,
+            onLater = viewModel::promptLater,
+            onDone = viewModel::promptLater,
+            onPrivacyDetails = onPrivacyDetails,
+        )
+    }
 
     LaunchedEffect(savedMealId, editedMealId) {
         if (savedMealId != null) viewModel.onMealSaved(savedMealId)
@@ -126,6 +154,11 @@ fun HomeRoute(
         deleted = deleted,
         onUndoDelete = viewModel::undoDelete,
         onDeleteDismissed = viewModel::deleteDismissed,
+        syncChip = syncChip,
+        lastSyncTime = lastSyncTime,
+        onSyncChip = onHealthConnect,
+        refreshing = refreshing,
+        onRefresh = viewModel::refresh,
         modifier = modifier,
     )
 }
@@ -148,6 +181,11 @@ fun HomeScreen(
     deleted: MealEntry? = null,
     onUndoDelete: (MealEntry) -> Unit = {},
     onDeleteDismissed: (MealEntry) -> Unit = {},
+    syncChip: SyncChip = SyncChip.ON_DEVICE,
+    lastSyncTime: String? = null,
+    onSyncChip: () -> Unit = {},
+    refreshing: Boolean = false,
+    onRefresh: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     DeletedMealSnackbar(deleted, snackbar, onUndoDelete, onDeleteDismissed)
@@ -171,48 +209,69 @@ fun HomeScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.brand_mark)) },
-                actions = { SyncStatus(Modifier.padding(end = Spacing.content)) },
+                actions = { SyncStatus(syncChip, lastSyncTime, onSyncChip, Modifier.padding(end = Spacing.content)) },
             )
         },
         snackbarHost = { SnackshotSnackbarHost(snackbar) },
     ) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize()) {
-            when (state) {
-                is UiState.Error -> ErrorState(
-                    error = UiError(stringResource(R.string.home_error), stringResource(R.string.home_error_detail)),
-                    onRetry = onRetry,
-                    fallbackLabel = quickAdd,
-                    onFallback = onManualAdd,
-                )
-                else -> {
-                    val content = (state as? UiState.Success)?.data
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = Spacing.content),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.section),
-                    ) {
-                        if (content == null) {
-                            SummarySkeleton()
-                        } else {
-                            DailySummary(content.totals, content.goals, onClick = onOpenDashboard)
-                        }
-                        RecentMeals(content, highlighted, onOpenHistory, onOpenMeal)
-                        // Keeps the last row clear of the entry dock.
-                        Spacer(Modifier.height(DOCK_HEIGHT + Spacing.content))
-                    }
-                    EntryDock(
-                        enabled = content != null,
-                        busy = checkingAccess,
-                        onAction = onEntry,
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(Spacing.content),
+        // Pull down to sync with Health Connect now (when connected). The whole screen follows the
+        // finger down and the spinner shows in the space that opens above it.
+        val pull = rememberPullToRefreshState()
+        val reveal = with(LocalDensity.current) { PULL_REVEAL.toPx() }
+        Box(
+            Modifier
+                .padding(padding)
+                .fillMaxSize()
+                .pullToRefresh(isRefreshing = refreshing, state = pull, onRefresh = onRefresh, threshold = PULL_REVEAL),
+        ) {
+            // Material's own indicator (the round badge), riding down into the space above the screen.
+            PullToRefreshDefaults.Indicator(
+                state = pull,
+                isRefreshing = refreshing,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
+            Box(Modifier.fillMaxSize().graphicsLayer { translationY = pull.distanceFraction.coerceIn(0f, MAX_PULL) * reveal }) {
+                when (state) {
+                    is UiState.Error -> ErrorState(
+                        error = UiError(stringResource(R.string.home_error), stringResource(R.string.home_error_detail)),
+                        onRetry = onRetry,
+                        fallbackLabel = quickAdd,
+                        onFallback = onManualAdd,
                     )
+                    else -> {
+                        val content = (state as? UiState.Success)?.data
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = Spacing.content),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.section),
+                        ) {
+                            if (content == null) {
+                                SummarySkeleton()
+                            } else {
+                                DailySummary(content.totals, content.goals, onClick = onOpenDashboard)
+                            }
+                            RecentMeals(content, highlighted, onOpenHistory, onOpenMeal)
+                            // Keeps the last row clear of the entry dock.
+                            Spacer(Modifier.height(DOCK_HEIGHT + Spacing.content))
+                        }
+                        EntryDock(
+                            enabled = content != null,
+                            busy = checkingAccess,
+                            onAction = onEntry,
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(Spacing.content),
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+/** How far the screen moves down to start a sync, and how much further it may be pulled. */
+private val PULL_REVEAL = 80.dp // Material's indicator travels this far, so it sits in the gap
+private const val MAX_PULL = 1.4f
 
 @Composable
 private fun messageText(message: HomeMessage): String = when (message) {
@@ -227,19 +286,29 @@ private fun messageText(message: HomeMessage): String = when (message) {
     HomeMessage.ServiceError -> stringResource(R.string.home_ai_error)
 }
 
-/** Health Connect sync arrives with WBS 8; until then every meal is stored on this device only. */
+/** Where the meals are kept: on this device only, or also in Health Connect (syncing, synced, or not). */
 @Composable
-private fun SyncStatus(modifier: Modifier = Modifier) {
+private fun SyncStatus(chip: SyncChip, lastSyncTime: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val (icon, label) = when (chip) {
+        SyncChip.ON_DEVICE -> R.drawable.ic_smartphone to stringResource(R.string.home_sync_local)
+        SyncChip.SYNCING -> R.drawable.ic_sync to stringResource(R.string.home_sync_syncing)
+        SyncChip.SYNCED -> R.drawable.ic_check_circle to stringResource(R.string.home_sync_synced)
+        SyncChip.NOT_SYNCED -> R.drawable.ic_cloud_off to stringResource(R.string.home_sync_not_synced)
+        SyncChip.JUST_SYNCED -> R.drawable.ic_check_circle to stringResource(R.string.home_sync_synced_at, lastSyncTime.orEmpty())
+    }
+    val open = stringResource(R.string.home_sync_open)
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clickable(onClickLabel = open, role = Role.Button, onClick = onClick)
+            .heightIn(min = 32.dp)
             .padding(horizontal = Spacing.small, vertical = Spacing.grid),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.grid),
     ) {
-        Icon(painterResource(R.drawable.ic_smartphone), contentDescription = null, modifier = Modifier.size(18.dp))
-        Text(stringResource(R.string.home_sync_local), style = MaterialTheme.typography.labelLarge)
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }
 

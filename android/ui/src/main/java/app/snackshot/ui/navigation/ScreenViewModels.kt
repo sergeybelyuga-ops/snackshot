@@ -7,6 +7,7 @@ import app.snackshot.ui.capture.RecognitionViewModel
 import app.snackshot.ui.dashboard.DashboardViewModel
 import app.snackshot.ui.goals.GoalDetailViewModel
 import app.snackshot.ui.goals.NutritionPreferencesViewModel
+import app.snackshot.ui.healthconnect.HealthConnectViewModel
 import app.snackshot.ui.history.HistoryViewModel
 import app.snackshot.ui.home.HomeViewModel
 import app.snackshot.ui.quickadd.QuickAddViewModel
@@ -43,6 +44,9 @@ interface ScreenViewModels {
 
     @Composable
     fun dashboard(): DashboardViewModel
+
+    @Composable
+    fun healthConnect(): HealthConnectViewModel
 }
 
 object HiltScreenViewModels : ScreenViewModels {
@@ -72,4 +76,7 @@ object HiltScreenViewModels : ScreenViewModels {
 
     @Composable
     override fun dashboard(): DashboardViewModel = hiltViewModel()
+
+    @Composable
+    override fun healthConnect(): HealthConnectViewModel = hiltViewModel()
 }

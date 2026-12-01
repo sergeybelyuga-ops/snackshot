@@ -184,6 +184,23 @@ class RoomRepositoriesTest {
     }
 
     @Test
+    fun `a meal restored from Health Connect is synced already, and its remote deletion removes it here`() = runTest {
+        val restored = quickAdd.copy(id = MealId("old"))
+        meals.restoreFromHealthConnect(restored, clientRecordVersion = 4, healthConnectRecordId = "hc-1")
+
+        assertEquals(restored, meals.getMeal(MealId("old")))
+        val state = sync.get(MealId("old"))!!
+        assertEquals(SyncStatus.SYNCED, state.status)
+        assertEquals(4L, state.clientRecordVersion)
+        assertTrue(sync.pending().isEmpty())
+        assertEquals(MealId("old"), sync.findByHealthConnectId("hc-1")!!.mealId)
+
+        meals.deleteRemovedInHealthConnect(MealId("old"))
+        assertNull(meals.getMeal(MealId("old")))
+        assertNull("no remote delete is queued", sync.get(MealId("old")))
+    }
+
+    @Test
     fun `goals start empty and can be set partly and cleared`() = runTest {
         assertEquals(NutritionGoals.NONE, goals.goals.first())
         val set = NutritionGoals(calories = CalorieRange(2070, 2530), proteinGrams = 150)

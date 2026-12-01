@@ -356,9 +356,15 @@ private fun CalorieTarget(kcal: Double, band: ClosedFloatingPointRange<Double>) 
     val status = GoalStatus.of(kcal, band)
     val colors = SnackshotTheme.colors
     val track = colors.macroTrack
-    // One color for the whole bar; the labels and the marker say where the intake falls.
-    val fill = MaterialTheme.colorScheme.primary
-    val marker = MaterialTheme.colorScheme.onSurface
+    // Only the segment the intake falls in is colored: under blue, on target green, over amber (Google Health).
+    val segmentColors = listOf(colors.chartBelowRange, colors.chartInRange, colors.chartWarning)
+    val current = when (status) {
+        GoalStatus.BELOW -> 0
+        GoalStatus.IN_RANGE -> 1
+        GoalStatus.ABOVE -> 2
+    }
+    val markerFill = Color.White
+    val markerEdge = Color(0xFF202124)
     val described = stringResource(
         R.string.dashboard_target_a11y,
         formatInt(lo.roundToInt()),
@@ -379,23 +385,19 @@ private fun CalorieTarget(kcal: Double, band: ClosedFloatingPointRange<Double>) 
             Text(formatInt(lo.roundToInt()), style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
             Text(formatInt(hi.roundToInt()), style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
         }
-        Canvas(Modifier.fillMaxWidth().height(28.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(32.dp)) {
             val gap = 4.dp.toPx()
             val w = (size.width - 2 * gap) / 3
-            val r = CornerRadius(8.dp.toPx())
+            val bar = 26.dp.toPx()
+            val top = (size.height - bar) / 2
+            val r = CornerRadius(bar / 2)
             for (i in 0..2) {
-                val left = i * (w + gap)
-                drawRoundRect(track, Offset(left, 0f), GeometrySize(w, size.height), r)
-                val segFill = ((pos * 3 - i).coerceIn(0f, 1f)) * w
-                if (segFill > 0f) drawRoundRect(fill, Offset(left, 0f), GeometrySize(segFill, size.height), r)
+                drawRoundRect(if (i == current) segmentColors[i] else track, Offset(i * (w + gap), top), GeometrySize(w, bar), r)
             }
-            val x = pos * size.width
-            drawRoundRect(
-                marker,
-                Offset(x - 2.dp.toPx(), -4.dp.toPx()),
-                GeometrySize(4.dp.toPx(), size.height + 8.dp.toPx()),
-                CornerRadius(2.dp.toPx()),
-            )
+            val center = Offset(pos * size.width, size.height / 2)
+            val radius = 12.dp.toPx()
+            drawCircle(markerFill, radius, center)
+            drawCircle(markerEdge, radius, center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx()))
         }
         Row(Modifier.fillMaxWidth()) {
             listOf(
@@ -830,12 +832,16 @@ private fun Macros(totals: NutritionTotals, content: DashboardContent, average: 
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        listOf(
+        val macros = listOf(
             Triple(DashboardMetric.CARBS, R.string.macro_carbs, colors.macroCarbs),
             Triple(DashboardMetric.FAT, R.string.macro_fat, colors.macroFat),
             Triple(DashboardMetric.PROTEIN, R.string.macro_protein, colors.macroProtein),
-        ).forEach { (metric, label, color) ->
-            MacroGoal(stringResource(label), metric.of(totals), metric.goal(goals), metric.band(goals), grams, color, average)
+        )
+        // Every track has the same length: the biggest goal + 50 % (carbs 200, fat 50, protein 100 g: 0–300 g),
+        // so each goal's range sits where it really is relative to the others.
+        val scale = macros.mapNotNull { it.first.goal(goals) }.maxOrNull()?.times(MACRO_TRACK_OF_GOAL)
+        macros.forEach { (metric, label, color) ->
+            MacroGoal(stringResource(label), metric.of(totals), metric.goal(goals), metric.band(goals), grams, color, average, scale)
         }
     }
 }
@@ -849,11 +855,12 @@ private fun MacroGoal(
     totalGrams: Double,
     color: Color,
     average: Boolean,
+    scale: Double?,
 ) {
     val g = value.roundToInt()
     val track = SnackshotTheme.colors.macroTrack
     val edge = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
-    if (goal == null || band == null) {
+    if (goal == null || band == null || scale == null) {
         val share = if (totalGrams > 0) (value / totalGrams * 100).roundToInt() else 0
         val described =
             stringResource(if (average) R.string.dashboard_macro_share_avg_a11y else R.string.dashboard_macro_share_a11y, name, g, share)
@@ -899,9 +906,7 @@ private fun MacroGoal(
             )
             StatusBadge(status)
         }
-        // The track spans 0 to the goal + 50 % (protein 150 g: 0–225 g, range 135–165 g).
         Canvas(Modifier.fillMaxWidth().height(20.dp)) {
-            val scale = goal * MACRO_TRACK_OF_GOAL
             val bar = 14.dp.toPx()
             val top = (size.height - bar) / 2
             val r = CornerRadius(bar / 2)
@@ -925,7 +930,7 @@ private fun MacroGoal(
     }
 }
 
-/** The macro track's end as a multiple of the goal. */
+/** The macro tracks' end as a multiple of the biggest macro goal. */
 private const val MACRO_TRACK_OF_GOAL = 1.5
 
 @Composable

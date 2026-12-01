@@ -12,13 +12,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import app.snackshot.domain.nutrition.NutritionGoals
 import app.snackshot.ui.R
+import app.snackshot.ui.healthconnect.HealthConnectUiState
+import app.snackshot.ui.healthconnect.HealthConnectView
+import app.snackshot.ui.healthconnect.syncTime
 import app.snackshot.ui.home.formatInt
 import app.snackshot.ui.theme.Spacing
 
 /**
  * S-16 Settings hub (prototype `s16_settings.html`, `view-settings`). Only the sections that work
- * today are shown; AI recognition, Health Connect, image retention and theme arrive with their
- * increments (WBS 11.1).
+ * today are shown; AI recognition, image retention and theme arrive with their increments (WBS 11.1).
  */
 @Composable
 fun SettingsScreen(
@@ -27,6 +29,8 @@ fun SettingsScreen(
     onPrivacyDetails: () -> Unit,
     onNutritionPreferences: () -> Unit,
     modifier: Modifier = Modifier,
+    healthConnect: HealthConnectUiState? = null,
+    onHealthConnect: () -> Unit = {},
 ) {
     SettingsPage(
         title = stringResource(R.string.nav_settings),
@@ -35,9 +39,17 @@ fun SettingsScreen(
         // A tab: the NavigationBar below handles the bottom inset.
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
     ) {
-        ListGroup(count = 2) { i, shape ->
+        ListGroup(count = 3) { i, shape ->
             when (i) {
                 0 -> ListRow(
+                    title = stringResource(R.string.hc_settings_title),
+                    support = healthConnect?.let { healthConnectSummary(it) },
+                    shape = shape,
+                    onClick = onHealthConnect,
+                    leading = { RowIcon(R.drawable.ic_sync) },
+                    trailing = { Chevron() },
+                )
+                1 -> ListRow(
                     title = stringResource(R.string.goals_title),
                     support = goalsSummary(goals),
                     shape = shape,
@@ -62,6 +74,20 @@ fun SettingsScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = Spacing.grid),
         )
+    }
+}
+
+/** "Connected · Last sync Today, 11:17", "Not connected", "Access turned off". */
+@Composable
+private fun healthConnectSummary(state: HealthConnectUiState): String = when (state.view) {
+    HealthConnectView.CHECKING -> stringResource(R.string.hc_checking_title)
+    HealthConnectView.UNAVAILABLE, HealthConnectView.UPDATE_REQUIRED -> stringResource(R.string.hc_settings_unavailable)
+    HealthConnectView.NOT_CONNECTED, HealthConnectView.DECLINED -> stringResource(R.string.hc_settings_not_connected)
+    HealthConnectView.REVOKED -> stringResource(R.string.hc_revoked_title)
+    HealthConnectView.CONNECTED, HealthConnectView.PARTIAL -> when {
+        state.syncing -> stringResource(R.string.hc_syncing)
+        state.lastSyncAt != null -> stringResource(R.string.hc_settings_connected_synced, syncTime(state.lastSyncAt))
+        else -> stringResource(R.string.hc_connected_title)
     }
 }
 
