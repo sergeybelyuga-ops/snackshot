@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +37,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshState
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -225,7 +224,12 @@ fun HomeScreen(
                 .fillMaxSize()
                 .pullToRefresh(isRefreshing = refreshing, state = pull, onRefresh = onRefresh, threshold = PULL_REVEAL),
         ) {
-            PullIndicator(pull, refreshing, Modifier.align(Alignment.TopCenter))
+            // Material's own indicator (the round badge), riding down into the space above the screen.
+            PullToRefreshDefaults.Indicator(
+                state = pull,
+                isRefreshing = refreshing,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
             Box(Modifier.fillMaxSize().graphicsLayer { translationY = pull.distanceFraction.coerceIn(0f, MAX_PULL) * reveal }) {
                 when (state) {
                     is UiState.Error -> ErrorState(
@@ -265,26 +269,8 @@ fun HomeScreen(
     }
 }
 
-/** The pull-to-refresh spinner in the space above the lowered screen: fills while pulling, turns while syncing. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun PullIndicator(state: PullToRefreshState, refreshing: Boolean, modifier: Modifier = Modifier) {
-    Box(
-        modifier.fillMaxWidth().height(PULL_REVEAL).graphicsLayer { alpha = state.distanceFraction.coerceIn(0f, 1f) },
-        contentAlignment = Alignment.Center,
-    ) {
-        if (refreshing) {
-            CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp)
-        } else {
-            CircularProgressIndicator(progress = {
-                state.distanceFraction.coerceIn(0f, 1f)
-            }, modifier = Modifier.size(28.dp), strokeWidth = 3.dp)
-        }
-    }
-}
-
 /** How far the screen moves down to start a sync, and how much further it may be pulled. */
-private val PULL_REVEAL = 72.dp
+private val PULL_REVEAL = 80.dp // Material's indicator travels this far, so it sits in the gap
 private const val MAX_PULL = 1.4f
 
 @Composable
