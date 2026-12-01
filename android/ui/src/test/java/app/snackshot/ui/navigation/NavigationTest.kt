@@ -28,6 +28,7 @@ import app.snackshot.ui.MutableClock
 import app.snackshot.ui.TEST_ZONE
 import app.snackshot.ui.capture.CameraViewModel
 import app.snackshot.ui.capture.RecognitionViewModel
+import app.snackshot.ui.dashboard.DashboardViewModel
 import app.snackshot.ui.goals.GoalDetailViewModel
 import app.snackshot.ui.goals.NutritionPreferencesViewModel
 import app.snackshot.ui.history.HistoryViewModel
@@ -102,6 +103,11 @@ class NavigationTest {
 
         @Composable
         override fun review(): MealReviewViewModel = error("not used")
+
+        @Composable
+        override fun dashboard(): DashboardViewModel = viewModel {
+            DashboardViewModel(createSavedStateHandle(), meals, goals, FakeImages(tmpDir()), clock) { TEST_ZONE }
+        }
 
         @Composable
         override fun history(): HistoryViewModel = viewModel {

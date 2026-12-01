@@ -188,7 +188,6 @@
     <string name="goals_advice">For personalized nutrition advice, it\'s always best to consult a doctor or registered dietitian.</string>
 
     <!-- Placeholder tabs until their increments (I-2, I-5) -->
-    <string name="dashboard_placeholder">Daily, weekly, monthly and yearly totals will appear here.</string>
     <!-- S-16 Settings hub (prototype s16_settings.html, view-settings) -->
     <string name="settings_privacy_support">Where your data is stored and shared</string>
     <string name="settings_storage_note">Your meals are stored on this device. Snackshot keeps no health data on its servers; only an anonymous AI-picture counter.</string>
@@ -369,4 +368,105 @@
     <string name="history_phrase_yesterday">yesterday</string>
     <string name="history_phrase_on">on %1$s</string>
     <string name="history_delete_summary">%1$s · %2$s, %3$s · %4$s kcal</string>
+
+    <!-- S-12 Dashboard, S-13 Weekly summary -->
+    <string name="dashboard_range_d">D</string>
+    <string name="dashboard_range_w">W</string>
+    <string name="dashboard_range_m">M</string>
+    <string name="dashboard_range_3m">3M</string>
+    <string name="dashboard_range_y">Y</string>
+    <string name="dashboard_range_day">Day</string>
+    <string name="dashboard_range_week">Week</string>
+    <string name="dashboard_range_month">Month</string>
+    <string name="dashboard_range_three_months">Three months</string>
+    <string name="dashboard_range_year">Year</string>
+    <string name="dashboard_choose_date">Choose date</string>
+    <string name="dashboard_previous">Previous period</string>
+    <string name="dashboard_next">Next period</string>
+    <string name="dashboard_current">Return to the current period</string>
+    <string name="dashboard_last_three_months">Last 3 months</string>
+    <string name="dashboard_this_year">This year</string>
+    <string name="dashboard_no_data">No data</string>
+    <string name="dashboard_no_data_today">No meals logged for today. Take a photo on Home, or use Quick add, and Snackshot will total your calories and macros.</string>
+    <string name="dashboard_no_data_day">No meals logged for this day.</string>
+    <string name="dashboard_no_data_this_week">No meals logged for this week. Take a photo on Home, or use Quick add, and Snackshot will total your calories and macros.</string>
+    <string name="dashboard_no_data_week">No meals logged for this week. Weekly averages appear once at least one meal is logged in the week.</string>
+    <string name="dashboard_no_data_period">No meals logged in this period. Averages appear once at least one meal is logged.</string>
+    <string name="dashboard_empty_text">Your daily, weekly, monthly and yearly totals appear here once you log a meal.</string>
+    <string name="dashboard_error">Couldn’t load your totals</string>
+    <string name="dashboard_see_history">See all meals in History</string>
+
+    <string name="dashboard_kcal_eaten">kcal eaten</string>
+    <string name="dashboard_kcal_under">kcal under target</string>
+    <string name="dashboard_kcal_over">kcal over target</string>
+    <string name="dashboard_day_no_goal">No calorie goal set, so intake can’t be compared with a target.</string>
+    <string name="dashboard_day_below_today">Keep fueling your body to stay energized for the rest of the day.</string>
+    <string name="dashboard_day_below">Your intake was below your target. Eating too little can leave you low on energy.</string>
+    <string name="dashboard_day_above">Your intake was above your target. A lighter next meal can help balance the day.</string>
+    <string name="dashboard_day_in">You stayed within your calorie target. Nicely balanced day.</string>
+    <string name="dashboard_target_title">Your calorie target</string>
+    <string name="dashboard_target_under">Under</string>
+    <string name="dashboard_target_on">On target</string>
+    <string name="dashboard_target_over">Over</string>
+    <string name="dashboard_target_a11y">Calorie target %1$s to %2$s kcal. Intake %3$s kcal, %4$s</string>
+    <string name="dashboard_day_filter_empty">No %1$s logged on this day.</string>
+    <string name="dashboard_group_a11y">%1$s, %2$s, %3$s kilocalories</string>
+    <plurals name="dashboard_items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+
+    <string name="dashboard_per_day_avg">%1$s per day (avg)</string>
+    <string name="dashboard_avg_no_goal_kcal">No calorie goal set, so your average can’t be compared with a target.</string>
+    <string name="dashboard_avg_no_goal_macro">No %1$s goal set, so your average can’t be compared with a target.</string>
+    <string name="dashboard_avg_kcal_below">Your average intake was below your target range. Make sure you’re fueling enough to support your daily activity.</string>
+    <string name="dashboard_avg_kcal_in">Your average intake stayed in your target range.</string>
+    <string name="dashboard_avg_kcal_above">Your average intake was above your target range. Lighter portions on a few days can bring it back in range.</string>
+    <string name="dashboard_avg_macro_below">Your %1$s intake averaged below your goal range.</string>
+    <string name="dashboard_avg_macro_in">Your %1$s intake averaged within your goal range.</string>
+    <string name="dashboard_avg_macro_above">Your %1$s intake averaged above your goal range.</string>
+    <plurals name="dashboard_logged_days">
+        <item quantity="one">%d logged day</item>
+        <item quantity="other">%d logged days</item>
+    </plurals>
+    <string name="dashboard_meta">Average of %1$s</string>
+    <string name="dashboard_meta_today">Average of %1$s · today is still in progress</string>
+
+    <string name="dashboard_metric_intake">Intake</string>
+    <string name="dashboard_metric_calories">Calories</string>
+    <string name="dashboard_legend_intake">Daily intake</string>
+    <string name="dashboard_legend_daily">Daily %1$s</string>
+    <string name="dashboard_legend_month">Daily average per month</string>
+    <string name="dashboard_legend_range">Personal range %1$s–%2$s %3$s</string>
+    <string name="dashboard_chart_a11y">%1$s chart, %2$s. %3$s. %4$s</string>
+    <string name="dashboard_chart_range_a11y">Personal range %1$s to %2$s %3$s</string>
+    <string name="dashboard_no_goal_a11y">No goal set</string>
+    <string name="dashboard_unit_kcal_spoken">kilocalories</string>
+    <string name="dashboard_unit_g_spoken">grams</string>
+
+    <string name="dashboard_weeks">Weeks</string>
+    <string name="dashboard_months">Months</string>
+    <plurals name="dashboard_days_logged">
+        <item quantity="one">%d day logged</item>
+        <item quantity="other">%d days logged</item>
+    </plurals>
+    <string name="dashboard_pct_goal">%1$d%% of goal</string>
+    <string name="dashboard_pct_calories">%1$d%% of calories</string>
+    <string name="dashboard_open_day">Open day</string>
+    <string name="dashboard_open_week">Open week</string>
+    <string name="dashboard_open_month">Open month</string>
+    <string name="dashboard_status_below">Below range</string>
+    <string name="dashboard_status_in">In range</string>
+    <string name="dashboard_status_above">Above range</string>
+
+    <string name="dashboard_macros_goal">Macros goal</string>
+    <string name="dashboard_macros">Macros</string>
+    <string name="dashboard_macros_text">Balancing carbs, protein, and fat is key for energy, recovery, and overall health.</string>
+    <string name="dashboard_macros_text_avg">Daily averages for this period. Balancing carbs, protein, and fat is key for energy, recovery, and overall health.</string>
+    <string name="dashboard_macro_goal">%1$s · %2$d%% · %3$d of %4$s g</string>
+    <string name="dashboard_macro_share">%1$s · %2$d%% · %3$d g</string>
+    <string name="dashboard_macro_goal_a11y">%1$s: %2$d of %3$s grams, %4$d%% of goal. %5$s</string>
+    <string name="dashboard_macro_goal_avg_a11y">%1$s: %2$d of %3$s grams per day on average, %4$d%% of goal. %5$s</string>
+    <string name="dashboard_macro_share_a11y">%1$s: %2$d grams, %3$d%% of the day’s macros. No goal</string>
+    <string name="dashboard_macro_share_avg_a11y">%1$s: %2$d grams per day on average, %3$d%% of macros. No goal</string>
 </resources>

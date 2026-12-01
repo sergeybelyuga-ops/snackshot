@@ -33,6 +33,7 @@ import app.snackshot.domain.meal.MealSource
 import app.snackshot.ui.R
 import app.snackshot.ui.capture.CameraRoute as CameraScreenRoute
 import app.snackshot.ui.capture.RecognitionRoute as RecognitionScreenRoute
+import app.snackshot.ui.dashboard.DashboardRoute as DashboardScreenRoute
 import app.snackshot.ui.goals.GoalDetailRoute as GoalDetailScreenRoute
 import app.snackshot.ui.goals.NutritionPreferencesRoute as NutritionPreferencesScreenRoute
 import app.snackshot.ui.history.HistoryRoute as HistoryScreenRoute
@@ -41,7 +42,6 @@ import app.snackshot.ui.privacy.PrivacyDetailsScreen
 import app.snackshot.ui.quickadd.QuickAddRoute as QuickAddScreenRoute
 import app.snackshot.ui.review.MealReviewRoute as MealReviewScreenRoute
 import app.snackshot.ui.settings.SettingsScreen
-import app.snackshot.ui.tabs.DashboardScreen
 import app.snackshot.ui.welcome.WelcomeScreen
 import kotlin.reflect.KClass
 
@@ -197,7 +197,14 @@ fun SnackshotNavHost(
                     onQuickAdd = { navController.navigate(QuickAddRoute(fromDraft = true)) },
                 )
             }
-            composable<DashboardRoute> { DashboardScreen() }
+            composable<DashboardRoute> {
+                DashboardScreenRoute(
+                    viewModel = viewModels.dashboard(),
+                    onOpenMeal = { id -> navController.navigate(MealReviewRoute(id.value)) },
+                    onOpenHistory = { navController.navigateToTab(Tab.HISTORY) },
+                    onQuickAdd = { navController.navigate(QuickAddRoute()) },
+                )
+            }
             composable<HistoryRoute> { entry ->
                 val edited by entry.savedStateHandle.getStateFlow<String?>(EDITED_MEAL_ID, null).collectAsStateWithLifecycle()
                 HistoryScreenRoute(

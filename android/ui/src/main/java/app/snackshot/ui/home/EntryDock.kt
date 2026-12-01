@@ -34,8 +34,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -54,7 +61,9 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.snackshot.ui.R
@@ -177,8 +186,8 @@ fun EntryDock(enabled: Boolean, busy: Boolean, onAction: (EntryAction) -> Unit, 
             val arcRel = relative(i, stick?.start ?: index, n)
             val front = stackRel == 0
             val pointed = if (open != null) arcRel == open.offset else front
-            // At rest: the front card in the middle, the others behind it, peeking out above and below.
-            val rest = with(density) { center + Offset(if (front) 0f else STACK_DX.toPx(), stackRel * STACK_DY.toPx()) }
+            // At rest: one card; the others wait hidden right behind it, and its folded corner says there are more.
+            val rest = center
             val fanned = if (stick != null) with(density) { stick.base + arcSlot(arcRel, ARC_RADIUS.toPx()) } else rest
             val t = fan.coerceAtLeast(0f)
             val at = rest + (fanned - rest) * t
@@ -189,6 +198,7 @@ fun EntryDock(enabled: Boolean, busy: Boolean, onAction: (EntryAction) -> Unit, 
                     action = action,
                     highlighted = pointed,
                     busy = busy && front && open == null,
+                    fold = if (front) 1f - t else 0f,
                     modifier = Modifier
                         .graphicsLayer {
                             scaleX = scale
@@ -298,20 +308,44 @@ private fun JoystickRing(stick: Joystick, opacity: Float) {
     }
 }
 
-/** One action card: primary when it is the front (or pointed-at) one, a tonal card otherwise. */
+/**
+ * One action card: primary when it is the front (or pointed-at) one, a tonal card otherwise. [fold]
+ * (0..1) turns down its bottom-right corner like a page, the sign that more actions lie behind it.
+ */
 @Composable
-private fun DockAction(action: EntryAction, highlighted: Boolean, busy: Boolean, modifier: Modifier = Modifier) {
+private fun DockAction(action: EntryAction, highlighted: Boolean, busy: Boolean, fold: Float, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     val container by animateColorAsState(if (highlighted) scheme.primary else scheme.surfaceContainerHighest, tween(120), label = "card")
     val content by animateColorAsState(if (highlighted) scheme.onPrimary else scheme.onSurfaceVariant, tween(120), label = "icon")
+    val foldSize = with(LocalDensity.current) { FOLD.toPx() } * fold.coerceIn(0f, 1f)
+    val flap = scheme.primaryContainer
+    val crease = scheme.onPrimaryContainer.copy(alpha = 0.35f)
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = FoldedCornerShape(with(LocalDensity.current) { 18.dp.toPx() }, foldSize),
         color = container,
         contentColor = content,
         shadowElevation = if (highlighted) 6.dp else 3.dp,
         modifier = modifier.size(BUTTON),
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.drawWithContent {
+                drawContent()
+                if (foldSize > 0.5f) {
+                    // The turned-down flap: a triangle on the cut corner, lighter, with its crease along the cut.
+                    val w = size.width
+                    val h = size.height
+                    val flapPath = Path().apply {
+                        moveTo(w - foldSize, h)
+                        lineTo(w - foldSize, h - foldSize)
+                        lineTo(w, h - foldSize)
+                        close()
+                    }
+                    drawPath(flapPath, flap)
+                    drawLine(crease, Offset(w - foldSize, h), Offset(w, h - foldSize), 1.dp.toPx())
+                }
+            },
+        ) {
             if (busy) {
                 CircularProgressIndicator(Modifier.size(28.dp), color = content, strokeWidth = 3.dp)
             } else {
@@ -367,10 +401,34 @@ private val BUTTON = 60.dp
 private val JOY_RING = 88.dp
 private val JOY_KNOB = 40.dp
 
-/** The cards behind the front one peek out above and below it, toward the screen edge. */
-private val STACK_DX = 6.dp
-private val STACK_DY = 22.dp
+/** The cards behind the front one are smaller, so they stay hidden until the arc opens. */
 private const val STACK_SCALE = 0.82f
+
+/** The folded corner of the front card at rest. */
+private val FOLD = 16.dp
+
+/** A rounded card whose bottom-right corner is cut by [fold] px, the place of the turned-down flap. */
+private class FoldedCornerShape(private val radius: Float, private val fold: Float) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        if (fold <= 0.5f) {
+            return Outline.Rounded(RoundRect(0f, 0f, size.width, size.height, CornerRadius(radius)))
+        }
+        val r = radius.coerceAtMost(minOf(size.width, size.height) / 2)
+        val path = Path().apply {
+            moveTo(r, 0f)
+            lineTo(size.width - r, 0f)
+            arcTo(Rect(size.width - 2 * r, 0f, size.width, 2 * r), -90f, 90f, false)
+            lineTo(size.width, size.height - fold)
+            lineTo(size.width - fold, size.height)
+            lineTo(r, size.height)
+            arcTo(Rect(0f, size.height - 2 * r, 2 * r, size.height), 90f, 90f, false)
+            lineTo(0f, r)
+            arcTo(Rect(0f, 0f, 2 * r, 2 * r), 180f, 90f, false)
+            close()
+        }
+        return Outline.Generic(path)
+    }
+}
 
 /** The fanned-out arc: its radius around the finger, its middle direction, the angle between actions, the side cards' size. */
 private val ARC_RADIUS = 100.dp
