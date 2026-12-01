@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import app.snackshot.domain.nutrition.NutritionGoals
 import app.snackshot.ui.R
+import app.snackshot.ui.access.AiStatus
 import app.snackshot.ui.healthconnect.HealthConnectUiState
 import app.snackshot.ui.healthconnect.HealthConnectView
 import app.snackshot.ui.healthconnect.syncTime
@@ -20,7 +21,7 @@ import app.snackshot.ui.theme.Spacing
 
 /**
  * S-16 Settings hub (prototype `s16_settings.html`, `view-settings`). Only the sections that work
- * today are shown; AI recognition, image retention and theme arrive with their increments (WBS 11.1).
+ * today are shown; image retention and theme arrive with their increments (WBS 11.1).
  */
 @Composable
 fun SettingsScreen(
@@ -31,6 +32,8 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     healthConnect: HealthConnectUiState? = null,
     onHealthConnect: () -> Unit = {},
+    aiStatus: AiStatus? = null,
+    onAiStatus: () -> Unit = {},
 ) {
     SettingsPage(
         title = stringResource(R.string.nav_settings),
@@ -39,9 +42,18 @@ fun SettingsScreen(
         // A tab: the NavigationBar below handles the bottom inset.
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
     ) {
-        ListGroup(count = 3) { i, shape ->
+        ListGroup(count = 4) { i, shape ->
             when (i) {
                 0 -> ListRow(
+                    title = stringResource(R.string.ai_settings_title),
+                    support = aiStatus?.let { aiSummary(it) },
+                    shape = shape,
+                    // Only the states S-19 and S-20 explain open a sheet.
+                    onClick = if (aiStatus?.opensSheet == true) onAiStatus else null,
+                    leading = { RowIcon(R.drawable.ic_photo_camera) },
+                    trailing = { if (aiStatus?.opensSheet == true) Chevron() },
+                )
+                1 -> ListRow(
                     title = stringResource(R.string.hc_settings_title),
                     support = healthConnect?.let { healthConnectSummary(it) },
                     shape = shape,
@@ -49,7 +61,7 @@ fun SettingsScreen(
                     leading = { RowIcon(R.drawable.ic_sync) },
                     trailing = { Chevron() },
                 )
-                1 -> ListRow(
+                2 -> ListRow(
                     title = stringResource(R.string.goals_title),
                     support = goalsSummary(goals),
                     shape = shape,
@@ -75,6 +87,17 @@ fun SettingsScreen(
             modifier = Modifier.padding(horizontal = Spacing.grid),
         )
     }
+}
+
+/** "57 of 90 free pictures left · no registration needed", "On the waitlist", … (doc 10 §4.12). */
+@Composable
+private fun aiSummary(status: AiStatus): String = when (status) {
+    AiStatus.NotStarted -> stringResource(R.string.ai_settings_not_started)
+    is AiStatus.Trial -> stringResource(R.string.ai_settings_trial, status.pictures.left, status.pictures.limit)
+    AiStatus.Active -> stringResource(R.string.ai_settings_active)
+    AiStatus.TrialEnded -> stringResource(R.string.ai_settings_trial_ended)
+    AiStatus.Waitlisted -> stringResource(R.string.ai_settings_waitlisted)
+    AiStatus.Paused -> stringResource(R.string.ai_settings_paused)
 }
 
 /** "Connected · Last sync Today, 11:17", "Not connected", "Access turned off". */

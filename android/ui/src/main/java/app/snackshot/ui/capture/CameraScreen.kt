@@ -80,7 +80,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.snackshot.ui.R
 import app.snackshot.ui.theme.Size
+import app.snackshot.ui.theme.SnackshotTheme
 import app.snackshot.ui.theme.Spacing
+import app.snackshot.ui.theme.StatusColors
 import java.io.File
 import kotlinx.coroutines.launch
 
@@ -219,7 +221,16 @@ fun CameraRoute(
                         if (!ready) ScrimLabel(stringResource(R.string.camera_starting))
                         ScrimLabel(stringResource(R.string.camera_hint))
                         trial?.let {
-                            ScrimLabel(stringResource(R.string.camera_trial, it.left, it.limit), icon = R.drawable.ic_photo_library)
+                            // 10 or fewer: the warning colour plus words that say so (doc 10 §4.5).
+                            if (it.isLow) {
+                                ScrimLabel(
+                                    stringResource(R.string.home_trial_low, it.left, it.limit),
+                                    icon = R.drawable.ic_info,
+                                    colors = SnackshotTheme.colors.statusBelow,
+                                )
+                            } else {
+                                ScrimLabel(stringResource(R.string.camera_trial, it.left, it.limit), icon = R.drawable.ic_photo_library)
+                            }
                         }
                     }
                 }
@@ -325,17 +336,18 @@ private fun Viewfinder(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ScrimLabel(text: String, @DrawableRes icon: Int? = null) {
+private fun ScrimLabel(text: String, @DrawableRes icon: Int? = null, colors: StatusColors? = null) {
+    val content = colors?.content ?: Color.White
     Row(
         Modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.Black.copy(alpha = 0.55f))
+            .background(colors?.container ?: Color.Black.copy(alpha = 0.55f))
             .padding(horizontal = Spacing.medium, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.small),
     ) {
-        if (icon != null) Icon(painterResource(icon), contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-        Text(text, style = MaterialTheme.typography.labelLarge, color = Color.White)
+        if (icon != null) Icon(painterResource(icon), contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge, color = content)
     }
 }
 

@@ -3,6 +3,7 @@ package app.snackshot.ui.home
 import app.snackshot.domain.access.AccessCheck
 import app.snackshot.domain.access.AccessError
 import app.snackshot.domain.access.AiAccessStatus
+import app.snackshot.domain.access.PictureAllowance
 import app.snackshot.domain.meal.MealId
 import app.snackshot.domain.meal.MealSource
 import app.snackshot.domain.nutrition.CalorieRange
@@ -17,8 +18,10 @@ import app.snackshot.ui.FakeHealthConnectStore
 import app.snackshot.ui.FakeImages
 import app.snackshot.ui.FakeMealRepository
 import app.snackshot.ui.FakeSyncProgress
+import app.snackshot.ui.FakeTrialNotices
 import app.snackshot.ui.MutableClock
 import app.snackshot.ui.TEST_ZONE
+import app.snackshot.ui.access.AiSheet
 import app.snackshot.ui.healthconnect.PromptStep
 import app.snackshot.ui.healthconnect.SyncProgress
 import app.snackshot.ui.meal.MealDeleter
@@ -56,6 +59,7 @@ class HomeViewModelTest {
     private val goals = FakeGoals()
     private val access = FakeAccess()
     private val healthConnect = FakeHealthConnectStore()
+    private val notices = FakeTrialNotices()
 
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
 
@@ -63,11 +67,17 @@ class HomeViewModelTest {
 
     private fun TestScope.viewModel(): HomeViewModel {
         val vm =
-            HomeViewModel(meals, goals, access, clock, FakeImages(tmpDir()), MealDeleter(meals), healthConnect, FakeSyncProgress()) {
+            HomeViewModel(
+                meals, goals, access, clock,
+                FakeImages(
+                    tmpDir(),
+                ),
+                MealDeleter(meals), healthConnect, FakeSyncProgress(), notices,
+            ) {
                 TEST_ZONE
             }
         backgroundScope.launch { vm.state.collect() }
-        backgroundScope.launch { vm.picturesLeft.collect() }
+        backgroundScope.launch { vm.trial.collect() }
         runCurrent()
         return vm
     }
@@ -142,7 +152,10 @@ class HomeViewModelTest {
     @Test
     fun `pull to refresh syncs when connected and shows the sync time for two seconds`() = runTest(dispatcher) {
         val progress = FakeSyncProgress()
-        val vm = HomeViewModel(meals, goals, access, clock, FakeImages(tmpDir()), MealDeleter(meals), healthConnect, progress) { TEST_ZONE }
+        val vm =
+            HomeViewModel(meals, goals, access, clock, FakeImages(tmpDir()), MealDeleter(meals), healthConnect, progress, notices) {
+                TEST_ZONE
+            }
         backgroundScope.launch { vm.syncChip.collect {} }
         runCurrent()
 
@@ -166,7 +179,10 @@ class HomeViewModelTest {
     @Test
     fun `the sync chip follows the Health Connect choice and the last sync`() = runTest(dispatcher) {
         val progress = FakeSyncProgress()
-        val vm = HomeViewModel(meals, goals, access, clock, FakeImages(tmpDir()), MealDeleter(meals), healthConnect, progress) { TEST_ZONE }
+        val vm =
+            HomeViewModel(meals, goals, access, clock, FakeImages(tmpDir()), MealDeleter(meals), healthConnect, progress, notices) {
+                TEST_ZONE
+            }
         backgroundScope.launch { vm.syncChip.collect {} }
         runCurrent()
         assertEquals(SyncChip.ON_DEVICE, vm.syncChip.value)
@@ -242,11 +258,9 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `every AI access answer has a message`() = runTest(dispatcher) {
+    fun `every other AI access answer has a message`() = runTest(dispatcher) {
         val vm = viewModel()
         val cases = listOf(
-            AccessCheck.NotAvailable(FakeAccess.access(AiAccessStatus.TRIAL_ENDED, used = 90)) to HomeMessage.TrialEnded,
-            AccessCheck.NotAvailable(FakeAccess.access(AiAccessStatus.WAITLISTED)) to HomeMessage.Waitlisted,
             AccessCheck.NotAvailable(FakeAccess.access(aiEnabled = false)) to HomeMessage.AiPaused,
             AccessCheck.NotAvailable(FakeAccess.access(AiAccessStatus.SUSPENDED)) to HomeMessage.AiUnavailable,
             AccessCheck.Failed(AccessError.OFFLINE, null) to HomeMessage.Offline,
@@ -266,12 +280,73 @@ class HomeViewModelTest {
     @Test
     fun `free pictures left are known once a trial exists`() = runTest(dispatcher) {
         val vm = viewModel()
-        assertNull(vm.picturesLeft.value)
+        assertNull(vm.trial.value)
         access.state.value = FakeAccess.access(used = 10)
         runCurrent()
-        assertEquals(80, vm.picturesLeft.value)
+        assertEquals(PictureAllowance(10, 90), vm.trial.value)
         access.state.value = FakeAccess.access(AiAccessStatus.WAITLISTED)
         runCurrent()
-        assertNull(vm.picturesLeft.value)
+        assertNull(vm.trial.value)
+    }
+
+    @Test
+    fun `trial ended opens S-19 and a full pilot opens S-20 instead of a message`() = runTest(dispatcher) {
+        val vm = viewModel()
+        access.next = AccessCheck.NotAvailable(FakeAccess.access(AiAccessStatus.TRIAL_ENDED, used = 90))
+        vm.onAiAction(MealSource.PHOTO)
+        runCurrent()
+        assertEquals(AiSheet.Paywall(PictureAllowance(90, 90)), vm.aiSheet.value)
+        assertNull(vm.message.value)
+        assertNull(vm.capture.value)
+        vm.closeAiSheet()
+        assertNull(vm.aiSheet.value)
+
+        access.next = AccessCheck.NotAvailable(FakeAccess.access(AiAccessStatus.WAITLISTED))
+        vm.onAiAction(MealSource.GALLERY)
+        runCurrent()
+        assertEquals(AiSheet.Waitlist, vm.aiSheet.value)
+    }
+
+    @Test
+    fun `Try again on the sheet opens the camera once a place is free`() = runTest(dispatcher) {
+        val vm = viewModel()
+        access.next = AccessCheck.NotAvailable(FakeAccess.access(AiAccessStatus.WAITLISTED))
+        vm.onAiAction(MealSource.GALLERY)
+        runCurrent()
+
+        access.next = AccessCheck.Failed(AccessError.OFFLINE, null)
+        vm.retryAiAccess()
+        runCurrent()
+        assertEquals("the sheet itself says it couldn't check", AiSheet.Failed(AccessError.OFFLINE), vm.aiSheet.value)
+        assertNull(vm.message.value)
+
+        access.next = AccessCheck.Available(FakeAccess.access())
+        vm.retryAiAccess()
+        runCurrent()
+        assertNull(vm.aiSheet.value)
+        assertEquals(MealSource.GALLERY, vm.capture.value)
+    }
+
+    @Test
+    fun `the heads-up at 10 pictures left is shown once, after the message before it`() = runTest(dispatcher) {
+        val vm = viewModel()
+        access.state.value = FakeAccess.access(used = 79)
+        runCurrent()
+        assertNull("11 left: no heads-up yet", vm.message.value)
+
+        vm.onMealEdited(MealId("m1"))
+        access.state.value = FakeAccess.access(used = 80)
+        runCurrent()
+        assertEquals(HomeMessage.MealEdited(MealId("m1")), vm.message.value)
+        assertTrue(notices.shown.value)
+
+        vm.messageShown()
+        assertEquals(HomeMessage.FewPicturesLeft, vm.message.value)
+        vm.messageShown()
+
+        access.state.value = FakeAccess.access(used = 81)
+        runCurrent()
+        assertNull("only once", vm.message.value)
+        assertNull(viewModel().message.value)
     }
 }

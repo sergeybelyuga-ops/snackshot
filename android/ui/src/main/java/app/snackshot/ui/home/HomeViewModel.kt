@@ -4,8 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.snackshot.domain.access.AccessCheck
 import app.snackshot.domain.access.AccessError
+import app.snackshot.domain.access.AiAccess
 import app.snackshot.domain.access.AiAccessRepository
 import app.snackshot.domain.access.AiAccessStatus
+import app.snackshot.domain.access.PictureAllowance
+import app.snackshot.domain.access.TrialNotices
 import app.snackshot.domain.meal.MealEntry
 import app.snackshot.domain.meal.MealId
 import app.snackshot.domain.meal.MealImageStore
@@ -18,6 +21,8 @@ import app.snackshot.domain.nutrition.total
 import app.snackshot.domain.sync.HealthConnectChoice
 import app.snackshot.domain.sync.HealthConnectStateStore
 import app.snackshot.domain.sync.SyncOutcome
+import app.snackshot.ui.access.AiSheet
+import app.snackshot.ui.access.toSheet
 import app.snackshot.ui.healthconnect.HealthConnectPrompt
 import app.snackshot.ui.healthconnect.PromptStep
 import app.snackshot.ui.healthconnect.SyncProgressSource
@@ -74,9 +79,8 @@ sealed interface HomeMessage {
     /** "Save changes" on a saved meal (S-15 saved mode). */
     data class MealEdited(val id: MealId) : HomeMessage
 
-    data object TrialEnded : HomeMessage
-
-    data object Waitlisted : HomeMessage
+    /** The one-time heads-up: few free pictures are left (doc 10 §2.3); the count is read when shown. */
+    data object FewPicturesLeft : HomeMessage
 
     /** The kill switch is off. */
     data object AiPaused : HomeMessage
@@ -106,6 +110,7 @@ class HomeViewModel @Inject constructor(
     private val deleter: MealDeleter,
     private val healthConnect: HealthConnectStateStore,
     private val syncProgress: SyncProgressSource,
+    private val notices: TrialNotices,
     private val zone: Provider<ZoneId>,
 ) : ViewModel() {
     private val attempts = MutableStateFlow(0)
@@ -158,14 +163,42 @@ class HomeViewModel @Inject constructor(
     /** The meal just saved, highlighted in Recent meals. */
     val highlighted: StateFlow<MealId?> = _highlighted.asStateFlow()
 
-    /** Free pictures left, once AI access exists (shown with WBS 9.1). */
-    val picturesLeft: StateFlow<Int?> = access.access
-        .map { it?.takeIf { a -> a.status == AiAccessStatus.TRIAL }?.pictures?.left }
+    /** "N of 90 free pictures left" while the trial runs, once AI access exists; null otherwise. */
+    val trial: StateFlow<PictureAllowance?> = access.access
+        .map { it?.takeIf { a -> a.status == AiAccessStatus.TRIAL && a.aiEnabled }?.pictures }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    private val _aiSheet = MutableStateFlow<AiSheet?>(null)
+
+    /** S-19 paywall or S-20 waitlist after an AI action (doc 10 §4.13). */
+    val aiSheet: StateFlow<AiSheet?> = _aiSheet.asStateFlow()
+
+    /** The AI action the open sheet answered, repeated by Try again. */
+    private var sheetSource: MealSource? = null
+
+    /** Messages that arrived while another one was showing. */
+    private val queued = ArrayDeque<HomeMessage>()
 
     init {
         // At app start: a stale AI status is refreshed in the background (doc 11 §8, cached ~1 h).
         viewModelScope.launch { runCatching { access.refreshIfStale() } }
+        // The heads-up once, when a reported picture leaves 10 or fewer (doc 10 §2.3).
+        viewModelScope.launch {
+            val low = combine(access.access, notices.headsUpShown) { a, shown -> if (shown) 0 else lowLeft(a) }
+                .first { it != null }
+            if (low != null && low > 0) {
+                notices.markHeadsUpShown()
+                post(HomeMessage.FewPicturesLeft)
+            }
+        }
+    }
+
+    /** Free pictures left when the trial is low, or null; 0 once the heads-up was shown. */
+    private fun lowLeft(a: AiAccess?): Int? =
+        a?.takeIf { it.status == AiAccessStatus.TRIAL && it.pictures.isLow && it.pictures.left > 0 }?.pictures?.left
+
+    private fun post(message: HomeMessage) {
+        if (_message.value == null) _message.value = message else queued.addLast(message)
     }
 
     fun retry() {
@@ -179,12 +212,44 @@ class HomeViewModel @Inject constructor(
         _checkingAccess.value = true
         viewModelScope.launch {
             try {
-                val check = access.ensureAccess()
-                if (check is AccessCheck.Available) _capture.value = source else _message.value = messageFor(check)
+                answer(source, access.ensureAccess())
             } finally {
                 _checkingAccess.value = false
             }
         }
+    }
+
+    private fun answer(source: MealSource, check: AccessCheck) {
+        val sheet = check.toSheet()
+        when {
+            check is AccessCheck.Available -> {
+                _aiSheet.value = null
+                _capture.value = source
+            }
+            sheet != null -> {
+                sheetSource = source
+                _aiSheet.value = sheet
+            }
+            // Try again from the sheet failed again: the sheet says so itself.
+            _aiSheet.value != null && check is AccessCheck.Failed -> _aiSheet.value = AiSheet.Failed(check.error)
+            else -> {
+                _aiSheet.value = null
+                messageFor(check)?.let(::post)
+            }
+        }
+    }
+
+    /** Try again on S-19 / S-20 after the broker couldn't be asked. */
+    fun retryAiAccess() {
+        val source = sheetSource ?: return
+        if (_aiSheet.value == AiSheet.Checking) return
+        _aiSheet.value = AiSheet.Checking
+        viewModelScope.launch { answer(source, access.ensureAccess()) }
+    }
+
+    fun closeAiSheet() {
+        _aiSheet.value = null
+        sheetSource = null
     }
 
     fun captureOpened() {
@@ -199,7 +264,7 @@ class HomeViewModel @Inject constructor(
                 val meal = meals.getMeal(id)
                 _prompt.value = HealthConnectPrompt(PromptStep.ASK, meal?.let { savedSummary(it) }.orEmpty())
             } else {
-                _message.value = HomeMessage.MealSaved(id)
+                post(HomeMessage.MealSaved(id))
             }
         }
     }
@@ -278,7 +343,7 @@ class HomeViewModel @Inject constructor(
 
     fun onMealEdited(id: MealId) {
         _highlighted.value = id
-        _message.value = HomeMessage.MealEdited(id)
+        post(HomeMessage.MealEdited(id))
     }
 
     /** A meal deleted from S-15 opened from Home: S-18 offers Undo here. */
@@ -291,15 +356,13 @@ class HomeViewModel @Inject constructor(
     fun deleteDismissed(entry: MealEntry) = deleter.dismiss(entry)
 
     fun messageShown() {
-        _message.value = null
+        _message.value = queued.removeFirstOrNull()
     }
 
     private fun messageFor(check: AccessCheck): HomeMessage? = when (check) {
         is AccessCheck.Available -> null
         is AccessCheck.NotAvailable -> when {
             !check.access.aiEnabled -> HomeMessage.AiPaused
-            check.access.status == AiAccessStatus.TRIAL_ENDED -> HomeMessage.TrialEnded
-            check.access.status == AiAccessStatus.WAITLISTED -> HomeMessage.Waitlisted
             else -> HomeMessage.AiUnavailable
         }
         is AccessCheck.Failed -> when (check.error) {

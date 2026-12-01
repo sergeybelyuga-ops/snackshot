@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -58,11 +59,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.snackshot.domain.access.PictureAllowance
 import app.snackshot.domain.meal.MealEntry
 import app.snackshot.domain.meal.MealId
 import app.snackshot.domain.meal.MealSource
 import app.snackshot.domain.meal.MealType
 import app.snackshot.ui.R
+import app.snackshot.ui.access.AiAccessSheet
 import app.snackshot.ui.healthconnect.HealthConnectPromptSheet
 import app.snackshot.ui.meal.DeletedMealSnackbar
 import app.snackshot.ui.meal.MealRow
@@ -72,6 +75,7 @@ import app.snackshot.ui.state.SnackshotSnackbarHost
 import app.snackshot.ui.state.UiError
 import app.snackshot.ui.state.UiState
 import app.snackshot.ui.theme.Size
+import app.snackshot.ui.theme.SnackshotTheme
 import app.snackshot.ui.theme.Spacing
 import java.text.NumberFormat
 
@@ -113,6 +117,19 @@ fun HomeRoute(
     val syncChip by viewModel.syncChip.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val lastSyncTime by viewModel.lastSyncTime.collectAsStateWithLifecycle()
+    val trial by viewModel.trial.collectAsStateWithLifecycle()
+    val aiSheet by viewModel.aiSheet.collectAsStateWithLifecycle()
+    aiSheet?.let { sheet ->
+        AiAccessSheet(
+            sheet = sheet,
+            onQuickAdd = {
+                viewModel.closeAiSheet()
+                onManualAdd()
+            },
+            onRetry = viewModel::retryAiAccess,
+            onClose = viewModel::closeAiSheet,
+        )
+    }
     prompt?.let { p ->
         HealthConnectPromptSheet(
             prompt = p,
@@ -159,6 +176,8 @@ fun HomeRoute(
         onSyncChip = onHealthConnect,
         refreshing = refreshing,
         onRefresh = viewModel::refresh,
+        trial = trial,
+        holdMessages = prompt != null || aiSheet != null,
         modifier = modifier,
     )
 }
@@ -186,14 +205,19 @@ fun HomeScreen(
     onSyncChip: () -> Unit = {},
     refreshing: Boolean = false,
     onRefresh: () -> Unit = {},
+    trial: PictureAllowance? = null,
+    holdMessages: Boolean = false,
 ) {
     val snackbar = remember { SnackbarHostState() }
     DeletedMealSnackbar(deleted, snackbar, onUndoDelete, onDeleteDismissed)
-    val text = message?.let { messageText(it) }
+    val text = message?.let { messageText(it, trial) }
     val quickAdd = stringResource(R.string.quick_add_title)
-    LaunchedEffect(message) {
-        if (message == null || text == null) return@LaunchedEffect
-        val offerQuickAdd = message !is HomeMessage.MealSaved && message !is HomeMessage.MealEdited
+    // A snackbar under a sheet would go unseen: messages wait until S-10, S-19 or S-20 is closed.
+    LaunchedEffect(message, holdMessages) {
+        if (message == null || text == null || holdMessages) return@LaunchedEffect
+        val offerQuickAdd = message !is HomeMessage.MealSaved &&
+            message !is HomeMessage.MealEdited &&
+            message !is HomeMessage.FewPicturesLeft
         val result = snackbar.showSnackbar(
             message = text,
             actionLabel = if (offerQuickAdd) quickAdd else null,
@@ -247,6 +271,7 @@ fun HomeScreen(
                                 .padding(horizontal = Spacing.content),
                             verticalArrangement = Arrangement.spacedBy(Spacing.section),
                         ) {
+                            trial?.let { TrialChip(it) }
                             if (content == null) {
                                 SummarySkeleton()
                             } else {
@@ -274,11 +299,10 @@ private val PULL_REVEAL = 80.dp // Material's indicator travels this far, so it 
 private const val MAX_PULL = 1.4f
 
 @Composable
-private fun messageText(message: HomeMessage): String = when (message) {
+private fun messageText(message: HomeMessage, trial: PictureAllowance?): String = when (message) {
     is HomeMessage.MealSaved -> stringResource(R.string.home_meal_saved)
     is HomeMessage.MealEdited -> stringResource(R.string.meal_changes_saved)
-    HomeMessage.TrialEnded -> stringResource(R.string.home_ai_trial_ended)
-    HomeMessage.Waitlisted -> stringResource(R.string.home_ai_waitlisted)
+    HomeMessage.FewPicturesLeft -> (trial?.left ?: PictureAllowance.LOW_AT).let { pluralStringResource(R.plurals.home_ai_few_left, it, it) }
     HomeMessage.AiPaused -> stringResource(R.string.home_ai_paused)
     HomeMessage.AiUnavailable -> stringResource(R.string.home_ai_unavailable)
     HomeMessage.Offline -> stringResource(R.string.home_ai_offline)
@@ -309,6 +333,40 @@ private fun SyncStatus(chip: SyncChip, lastSyncTime: String?, onClick: () -> Uni
     ) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
         Text(label, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/**
+ * "57 of 90 free pictures left" while the trial runs (doc 10 §4.4). With 10 or fewer it turns to the
+ * warning colour and says so in words too, never by colour alone.
+ */
+@Composable
+private fun TrialChip(pictures: PictureAllowance) {
+    val low = pictures.isLow
+    val warning = SnackshotTheme.colors.statusBelow
+    val container = if (low) warning.container else MaterialTheme.colorScheme.surfaceContainerHigh
+    val content = if (low) warning.content else MaterialTheme.colorScheme.onSurfaceVariant
+    val text = if (low) {
+        stringResource(R.string.home_trial_low, pictures.left, pictures.limit)
+    } else {
+        stringResource(R.string.camera_trial, pictures.left, pictures.limit)
+    }
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(container)
+            .heightIn(min = 32.dp)
+            .padding(horizontal = Spacing.medium, vertical = Spacing.grid),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+    ) {
+        Icon(
+            painterResource(if (low) R.drawable.ic_info else R.drawable.ic_photo_library),
+            contentDescription = null,
+            tint = content,
+            modifier = Modifier.size(18.dp),
+        )
+        Text(text, style = MaterialTheme.typography.labelLarge, color = content)
     }
 }
 

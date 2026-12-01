@@ -5,6 +5,7 @@ import app.snackshot.domain.access.AiAccess
 import app.snackshot.domain.access.AiAccessRepository
 import app.snackshot.domain.access.AiAccessStatus
 import app.snackshot.domain.access.PictureAllowance
+import app.snackshot.domain.access.TrialNotices
 import app.snackshot.domain.meal.MealEdit
 import app.snackshot.domain.meal.MealEntry
 import app.snackshot.domain.meal.MealId
@@ -99,9 +100,12 @@ class FakeAccess : AiAccessRepository {
         return next
     }
 
+    /** What [refreshIfStale] answers; null means "not provisioned yet". */
+    var refreshResult: AccessCheck? = null
+
     override suspend fun refreshIfStale(): AccessCheck? {
         refreshCalls++
-        return null
+        return refreshResult
     }
 
     val reported = mutableListOf<String>()
@@ -118,6 +122,15 @@ class FakeAccess : AiAccessRepository {
     companion object {
         fun access(status: AiAccessStatus = AiAccessStatus.TRIAL, used: Int = 0, aiEnabled: Boolean = true) =
             AiAccess(status, null, PictureAllowance(used, 90), isTest = true, aiEnabled = aiEnabled, checkedAt = TEST_NOW)
+    }
+}
+
+class FakeTrialNotices : TrialNotices {
+    val shown = MutableStateFlow(false)
+    override val headsUpShown: Flow<Boolean> = shown
+
+    override suspend fun markHeadsUpShown() {
+        shown.value = true
     }
 }
 
