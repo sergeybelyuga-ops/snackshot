@@ -356,7 +356,8 @@ private fun CalorieTarget(kcal: Double, band: ClosedFloatingPointRange<Double>) 
     val status = GoalStatus.of(kcal, band)
     val colors = SnackshotTheme.colors
     val track = colors.macroTrack
-    val fills = listOf(MaterialTheme.colorScheme.primary, colors.chartInRange, MaterialTheme.colorScheme.error)
+    // The macro colors: under protein brown, on target carbs blue, over fat red.
+    val fills = listOf(colors.macroProtein, colors.macroCarbs, colors.macroFat)
     val marker = MaterialTheme.colorScheme.onSurface
     val described = stringResource(
         R.string.dashboard_target_a11y,
