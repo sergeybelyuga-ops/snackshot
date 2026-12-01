@@ -1,0 +1,31 @@
+{
+  "name": "snackshot-admin",
+  "private": true,
+  "description": "Broker admin console (docs/Architecture/11 §8.1, WBS 9.3). React + Vite on Firebase Hosting.",
+  "type": "module",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "firebase": "12.19.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "typescript": "6.0.3",
+    "vite": "7.3.8"
+  },
+  "overrides": {
+    "esbuild": "npm:esbuild-wasm@0.28.2",
+    "rollup": "npm:@rollup/wasm-node@4.68.3"
+  }
+}

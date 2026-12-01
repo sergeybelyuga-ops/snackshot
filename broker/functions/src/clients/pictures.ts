@@ -62,8 +62,17 @@ export async function reportPicture(deps: Deps, uid: string, requestId: string) 
 export async function deleteAccount(deps: Deps, uid: string): Promise<void> {
   const snap = await findClientByUid(deps.db, uid);
   if (!snap) return; // nothing to delete: already gone, or never used AI
-  const clientId = snap.id;
+  await deleteClientRecord(deps, snap.id, { actor: "app", action: "account_deleted", reason: "delete_all_data" });
+}
+
+/**
+ * Deletes the APIUser, then the client record, keeping the device's picture counter. Shared by
+ * "Delete all data" and the admin console's Delete (which frees a pilot slot). Returns false
+ * when the client was already gone.
+ */
+export async function deleteClientRecord(deps: Deps, clientId: string, audit: { actor: string; action: string; reason: string }): Promise<boolean> {
   const r = refs(deps.db);
+  let deleted = false;
 
   await withClientLease(deps.db, clientId, deps.now, async () => {
     const client = (await r.client(clientId).get()).data() as ClientDoc | undefined;
@@ -82,7 +91,9 @@ export async function deleteAccount(deps: Deps, uid: string): Promise<void> {
       const device = deviceSnap.data() as DeviceDoc | undefined;
       tx.set(r.device(client.deviceId), { clientId: null, picturesUsed: Math.max(device?.picturesUsed ?? 0, client.picturesUsed) } satisfies DeviceDoc);
       tx.delete(r.client(clientId));
-      writeAudit(deps.db, { clientId, action: "account_deleted", actor: "app", reason: "delete_all_data", before: client, after: null }, deps.now(), tx);
+      writeAudit(deps.db, { clientId, action: audit.action, actor: audit.actor, reason: audit.reason, before: client, after: null }, deps.now(), tx);
     });
+    deleted = true;
   });
+  return deleted;
 }
