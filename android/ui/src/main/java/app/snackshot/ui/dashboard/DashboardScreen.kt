@@ -336,7 +336,7 @@ private fun DayView(content: DashboardContent, actions: DashboardActions) {
         status == GoalStatus.ABOVE -> Triple(t.energyKcal - target, R.string.dashboard_kcal_over, R.string.dashboard_day_above)
         else -> Triple(t.energyKcal, R.string.dashboard_kcal_eaten, R.string.dashboard_day_in)
     }
-    Insight(formatInt(number.roundToInt()), stringResource(unit), stringResource(text), meta = null)
+    Insight(formatInt(number.roundToInt()), stringResource(unit), stringResource(text), meta = null, status = status)
     if (band != null) CalorieTarget(t.energyKcal, band)
     Macros(t, content, average = false)
     DayMeals(content, actions.onOpenMeal)
@@ -356,7 +356,7 @@ private fun CalorieTarget(kcal: Double, band: ClosedFloatingPointRange<Double>) 
     val status = GoalStatus.of(kcal, band)
     val colors = SnackshotTheme.colors
     val track = colors.macroTrack
-    val fill = MaterialTheme.colorScheme.primary
+    val fills = listOf(MaterialTheme.colorScheme.primary, colors.chartInRange, MaterialTheme.colorScheme.error)
     val marker = MaterialTheme.colorScheme.onSurface
     val described = stringResource(
         R.string.dashboard_target_a11y,
@@ -386,7 +386,7 @@ private fun CalorieTarget(kcal: Double, band: ClosedFloatingPointRange<Double>) 
                 val left = i * (w + gap)
                 drawRoundRect(track, Offset(left, 0f), GeometrySize(w, size.height), r)
                 val segFill = ((pos * 3 - i).coerceIn(0f, 1f)) * w
-                if (segFill > 0f) drawRoundRect(fill, Offset(left, 0f), GeometrySize(segFill, size.height), r)
+                if (segFill > 0f) drawRoundRect(fills[i], Offset(left, 0f), GeometrySize(segFill, size.height), r)
             }
             val x = pos * size.width
             drawRoundRect(
@@ -528,7 +528,7 @@ private fun RangeView(content: DashboardContent, actions: DashboardActions) {
     } else {
         stringResource(R.string.dashboard_meta, days)
     }
-    Insight(formatInt(value.roundToInt()), stringResource(R.string.dashboard_per_day_avg, unit(metric)), text, meta)
+    Insight(formatInt(value.roundToInt()), stringResource(R.string.dashboard_per_day_avg, unit(metric)), text, meta, status)
     Chart(content)
     MetricChips(metric, actions.onMetric)
     Legend(content)
@@ -541,7 +541,7 @@ private fun RangeView(content: DashboardContent, actions: DashboardActions) {
 }
 
 @Composable
-private fun Insight(number: String, unit: String, text: String, meta: String?) {
+private fun Insight(number: String, unit: String, text: String, meta: String?, status: GoalStatus?) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.small), modifier = Modifier.semantics(mergeDescendants = true) {}) {
         Text(
             buildAnnotatedString {
@@ -549,6 +549,7 @@ private fun Insight(number: String, unit: String, text: String, meta: String?) {
                 withStyle(SpanStyle(fontSize = 18.sp)) { append(" $unit") }
             },
         )
+        if (status != null) StatusBadge(status)
         Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (meta != null) Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -724,7 +725,6 @@ private fun DayRows(content: DashboardContent, onOpenDay: (LocalDate) -> Unit) {
                     add(stringResource(R.string.dashboard_pct_calories, (v * kcalPerGram / d.totals.energyKcal * 100).roundToInt()))
                 }
             }
-            if (status != null) add(stringResource(statusText(status)))
         }
         ValueRow(
             title = longDate(d.date),
@@ -732,7 +732,6 @@ private fun DayRows(content: DashboardContent, onOpenDay: (LocalDate) -> Unit) {
             value = formatInt(v.roundToInt()),
             unit = unit(metric),
             status = status,
-            showStatusChip = false,
             onClick = { onOpenDay(d.date) },
             action = stringResource(R.string.dashboard_open_day),
         )
@@ -759,7 +758,6 @@ private fun SpanRows(content: DashboardContent, @StringRes title: Int, onOpen: (
             value = if (span.average.loggedDays > 0) formatInt(v.roundToInt()) else stringResource(R.string.value_unknown),
             unit = unit(metric),
             status = band?.takeIf { span.average.loggedDays > 0 }?.let { GoalStatus.of(v, it) },
-            showStatusChip = true,
             onClick = { onOpen(span.start) },
             action = stringResource(if (weeks) R.string.dashboard_open_week else R.string.dashboard_open_month),
         )
@@ -787,25 +785,8 @@ private fun RowGroup(count: Int, row: @Composable (Int) -> Unit) {
 }
 
 @Composable
-private fun ValueRow(
-    title: String,
-    sub: String?,
-    value: String,
-    unit: String,
-    status: GoalStatus?,
-    showStatusChip: Boolean,
-    onClick: () -> Unit,
-    action: String,
-) {
-    val described = listOfNotNull(
-        title,
-        sub,
-        "$value $unit",
-        status?.let {
-            stringResource(statusText(it))
-        }.takeIf { showStatusChip },
-        action,
-    )
+private fun ValueRow(title: String, sub: String?, value: String, unit: String, status: GoalStatus?, onClick: () -> Unit, action: String) {
+    val described = listOfNotNull(title, sub, "$value $unit", status?.let { stringResource(statusText(it)) }, action)
         .joinToString(", ")
     Row(
         Modifier
@@ -821,27 +802,15 @@ private fun ValueRow(
             if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Column(horizontalAlignment = Alignment.End) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (status == GoalStatus.IN_RANGE && !showStatusChip) {
-                    Icon(
-                        painterResource(R.drawable.ic_check_circle_filled),
-                        contentDescription = null,
-                        tint = SnackshotTheme.colors.statusInRange.content,
-                        modifier = Modifier.size(20.dp).padding(end = Spacing.grid),
-                    )
-                }
-                Text(bigValue(value, unit, 26))
-            }
-            if (showStatusChip && status != null) StatusBadge(status)
+            Text(bigValue(value, unit, 26))
+            if (status != null) StatusBadge(status)
         }
-        if (showStatusChip) {
-            Icon(
-                painterResource(R.drawable.ic_chevron_right),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = Spacing.small),
-            )
-        }
+        Icon(
+            painterResource(R.drawable.ic_chevron_right),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = Spacing.small),
+        )
     }
 }
 
@@ -929,9 +898,9 @@ private fun MacroGoal(
             )
             StatusBadge(status)
         }
-        // The track spans 0..2× the goal, so the personal range sits in the middle (prototype `.macro-bar`).
+        // The track spans 0 to the goal + 50 % (protein 150 g: 0–225 g, range 135–165 g).
         Canvas(Modifier.fillMaxWidth().height(20.dp)) {
-            val scale = goal * 2
+            val scale = goal * MACRO_TRACK_OF_GOAL
             val bar = 14.dp.toPx()
             val top = (size.height - bar) / 2
             val r = CornerRadius(bar / 2)
@@ -954,6 +923,9 @@ private fun MacroGoal(
         }
     }
 }
+
+/** The macro track's end as a multiple of the goal. */
+private const val MACRO_TRACK_OF_GOAL = 1.5
 
 @Composable
 private fun StatusBadge(status: GoalStatus) {
