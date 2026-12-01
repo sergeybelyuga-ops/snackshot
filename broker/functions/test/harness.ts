@@ -121,3 +121,17 @@ export async function call(broker: TestBroker, method: string, path: string, opt
   const text = await res.text();
   return { status: res.status, body: text ? (JSON.parse(text) as Record<string, any>) : null };
 }
+
+/** An email user with the `admin: true` custom claim (doc 11 §8.1), signed in again so the ID token carries it. */
+export async function adminIdToken(email = "admin@example.com", claims: Record<string, unknown> = { admin: true }): Promise<{ uid: string; idToken: string }> {
+  const host = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+  await emailIdToken(email);
+  const user = await getAuth().getUserByEmail(email);
+  await getAuth().setCustomUserClaims(user.uid, claims);
+  const res = await fetch(`http://${host}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=fake-api-key`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password: "password-123", returnSecureToken: true }),
+  });
+  return { uid: user.uid, idToken: ((await res.json()) as { idToken: string }).idToken };
+}
