@@ -10,6 +10,7 @@ import app.snackshot.domain.meal.MealDraft
 import app.snackshot.domain.meal.MealImageStore
 import app.snackshot.domain.meal.MealSource
 import app.snackshot.domain.meal.MealType
+import app.snackshot.domain.meal.NutritionEstimate
 import app.snackshot.domain.meal.PendingMeal
 import app.snackshot.domain.meal.PendingMealStore
 import app.snackshot.domain.meal.PhotoPreprocessor
@@ -19,6 +20,7 @@ import app.snackshot.domain.meal.PreprocessResult
 import app.snackshot.domain.meal.RecognitionFailure
 import app.snackshot.domain.meal.RecognitionOutcome
 import app.snackshot.domain.meal.fromRecognition
+import app.snackshot.domain.metrics.ProductMetrics
 import app.snackshot.ui.meal.PictureReporter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.File
@@ -84,6 +86,7 @@ class RecognitionViewModel @Inject constructor(
     private val pending: PendingMealStore,
     private val images: MealImageStore,
     private val reporter: PictureReporter,
+    private val metrics: ProductMetrics,
     private val clock: Clock,
     private val zone: Provider<ZoneId>,
 ) : ViewModel() {
@@ -190,7 +193,8 @@ class RecognitionViewModel @Inject constructor(
         } finally {
             slowTimer.cancel()
         }
-        latency("recognition: ${(System.nanoTime() - started) / 1_000_000} ms, ${outcome.javaClass.simpleName}")
+        val elapsedMs = (System.nanoTime() - started) / 1_000_000
+        latency("recognition: $elapsedMs ms, ${outcome.javaClass.simpleName}")
 
         val meal = pending.pending.first() as? PendingMeal.AwaitingRecognition
         if (meal == null || meal.imageRef != imageRef) {
@@ -215,9 +219,19 @@ class RecognitionViewModel @Inject constructor(
                 )
                 pending.save(PendingMeal.Reviewing(draft))
                 reporter.report()
+                metrics.recognitionFinished(
+                    succeeded = true,
+                    latencyMs = elapsedMs,
+                    highConfidence =
+                    r.confidence >= NutritionEstimate.HIGH_CONFIDENCE,
+                )
                 _state.update { it.copy(recognition = StepState.DONE, retrying = false, slow = false, recognized = true) }
             }
             is RecognitionOutcome.Failure -> {
+                // No access is not a recognition (nothing was sent); every other failure counts.
+                if (outcome.reason != RecognitionFailure.NO_ACCESS) {
+                    metrics.recognitionFinished(succeeded = false, latencyMs = elapsedMs, highConfidence = false)
+                }
                 if (outcome.reason == RecognitionFailure.NO_FOOD) {
                     _state.update { it.copy(recognition = StepState.FAILED, retrying = false, slow = false, unusable = Unusable.NO_FOOD) }
                     return

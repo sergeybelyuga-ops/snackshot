@@ -22,5 +22,6 @@ object EnvironmentModule {
         useFirebaseEmulators = BuildConfig.USE_FIREBASE_EMULATORS,
         appCheckProvider = AppCheckProvider.fromBuildConfig(BuildConfig.APP_CHECK_PROVIDER),
         showAtwaterComparison = BuildConfig.SHOW_ATWATER_COMPARISON,
+        appVersion = BuildConfig.VERSION_NAME,
     )
 }

@@ -1,6 +1,9 @@
-// Anonymous daily product metrics sent through the broker. WBS I-8.
+// Anonymous daily product metrics sent through the broker (WBS 10.1, 10.2): the on-device
+// recorder, the daily report and the WorkManager upload job.
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
 }
 
 android {
@@ -19,4 +22,12 @@ android {
 
 dependencies {
     implementation(project(":domain"))
+
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+
+    testImplementation(libs.junit4)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

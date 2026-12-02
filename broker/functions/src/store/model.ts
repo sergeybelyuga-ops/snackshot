@@ -11,6 +11,8 @@ export const Collections = {
   audit: "audit",
   settings: "settings",
   metricsDaily: "metrics_daily",
+  /** Pilot-level sums per day, written by the scheduled `aggregateMetrics` (WBS 10.4). */
+  metricsAggregates: "metrics_aggregates",
   pictureReports: "picture_reports",
 } as const;
 

@@ -296,3 +296,71 @@ class FakeSyncStates : app.snackshot.domain.meal.SyncStateRepository {
 
     override suspend fun findByHealthConnectId(healthConnectRecordId: String) = null
 }
+
+class FakeSettings(initial: app.snackshot.domain.settings.AppSettings = app.snackshot.domain.settings.AppSettings()) :
+    app.snackshot.domain.settings.SettingsRepository {
+    val value = MutableStateFlow(initial)
+    override val settings: Flow<app.snackshot.domain.settings.AppSettings> = value
+
+    override suspend fun setProductMetricsEnabled(enabled: Boolean) {
+        value.value = value.value.copy(productMetricsEnabled = enabled)
+    }
+
+    override suspend fun setTheme(theme: app.snackshot.domain.settings.ThemePreference) {
+        value.value = value.value.copy(theme = theme)
+    }
+
+    override suspend fun setRecognitionLocale(language: String?, country: String?) {
+        value.value = value.value.copy(recognitionLanguage = language, recognitionCountry = country)
+    }
+}
+
+class FakeMetricsStore : app.snackshot.domain.metrics.MetricsStore {
+    val counters = mutableMapOf<Pair<java.time.LocalDate, app.snackshot.domain.metrics.MetricCounter>, Long>()
+    val samples = mutableMapOf<Pair<java.time.LocalDate, app.snackshot.domain.metrics.MetricSample>, MutableList<Long>>()
+    var deletedAll = 0
+
+    override suspend fun increment(day: java.time.LocalDate, counter: app.snackshot.domain.metrics.MetricCounter, by: Long) {
+        counters[day to counter] = (counters[day to counter] ?: 0) + by
+    }
+
+    override suspend fun addSample(day: java.time.LocalDate, sample: app.snackshot.domain.metrics.MetricSample, value: Long) {
+        samples.getOrPut(day to sample) { mutableListOf() } += value
+    }
+
+    override suspend fun daysBefore(today: java.time.LocalDate) =
+        (counters.keys.map { it.first } + samples.keys.map { it.first }).distinct().filter { it < today }.sorted()
+
+    override suspend fun dailyMetrics(day: java.time.LocalDate) = app.snackshot.domain.metrics.DailyMetrics(
+        day,
+        counters.filterKeys { it.first == day }.mapKeys { it.key.second },
+        samples.filterKeys { it.first == day }.mapKeys { it.key.second }.mapValues { it.value.toList() },
+    )
+
+    override suspend fun deleteDay(day: java.time.LocalDate) {
+        counters.keys.removeAll { it.first == day }
+        samples.keys.removeAll { it.first == day }
+    }
+
+    override suspend fun deleteAll() {
+        deletedAll++
+        counters.clear()
+        samples.clear()
+    }
+}
+
+/** Records the product metric events a screen sends. */
+class FakeProductMetrics : app.snackshot.domain.metrics.ProductMetrics {
+    val recognitions = mutableListOf<Boolean>()
+    val saved = mutableListOf<MealEntry>()
+
+    override fun appOpened() = Unit
+
+    override suspend fun recognitionFinished(succeeded: Boolean, latencyMs: Long, highConfidence: Boolean) {
+        recognitions += succeeded
+    }
+
+    override suspend fun mealSaved(entry: MealEntry) {
+        saved += entry
+    }
+}

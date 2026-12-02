@@ -13,6 +13,7 @@ import app.snackshot.ui.history.HistoryViewModel
 import app.snackshot.ui.home.HomeViewModel
 import app.snackshot.ui.quickadd.QuickAddViewModel
 import app.snackshot.ui.review.MealReviewViewModel
+import app.snackshot.ui.settings.ProductMetricsViewModel
 
 /**
  * Where screens get their ViewModels: Hilt in the app, plain constructors with fakes in tests.
@@ -51,6 +52,9 @@ interface ScreenViewModels {
 
     @Composable
     fun aiStatus(): AiStatusViewModel
+
+    @Composable
+    fun productMetrics(): ProductMetricsViewModel
 }
 
 object HiltScreenViewModels : ScreenViewModels {
@@ -86,4 +90,7 @@ object HiltScreenViewModels : ScreenViewModels {
 
     @Composable
     override fun aiStatus(): AiStatusViewModel = hiltViewModel()
+
+    @Composable
+    override fun productMetrics(): ProductMetricsViewModel = hiltViewModel()
 }

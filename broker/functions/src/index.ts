@@ -9,6 +9,7 @@ import { onRequest } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import type { Express } from "express";
 import { createApp, type Deps } from "./app.ts";
+import { aggregateRecentDays } from "./admin/metrics.ts";
 import { reconcilePending } from "./clients/logmeal-sync.ts";
 import { loadConfig, REGION } from "./config.ts";
 import { checkCredits } from "./cost/credit-check.ts";
@@ -93,4 +94,13 @@ export const reconcileClients = onSchedule({ ...runtime, schedule: "every 60 min
  */
 export const checkLogMealCredits = onSchedule({ ...runtime, schedule: "every 6 hours", timeZone: "Europe/Berlin", maxInstances: 1 }, async () => {
   await checkCredits(getDeps());
+});
+
+/**
+ * Daily: pilot-level product metric sums per day for the admin console (WBS 10.4, §6.4). The
+ * last 8 days are recomputed each night, so reports sent late are counted too.
+ */
+export const aggregateMetrics = onSchedule({ ...runtime, schedule: "every day 04:30", timeZone: "Europe/Berlin", maxInstances: 1 }, async () => {
+  const days = await aggregateRecentDays(getDeps());
+  logger.info("aggregateMetrics", { daysWithReports: days });
 });
