@@ -28,6 +28,13 @@ Dev and prod are tested separately, because they behave differently:
 >
 > Steps that depend on this say so.
 
+> **Dev: clearing storage needs a new App Check debug token.** The dev build uses App Check's debug provider. Its token lives in the app's storage, so clearing storage creates a new one, which Firebase rejects until it is registered. Until then, every AI action shows "Couldn't check AI access".
+>
+> After each clear storage:
+> 1. Open the app once, so it creates the new token.
+> 2. Register it. Either ask Claude, or run `adb logcat -d | findstr "Debug token was rejected"`, copy the ID, and add it in the Firebase console: **App Check** → **Apps** → the Android app → ⋮ → **Manage debug tokens**.
+> 3. Force-stop the app and open it again.
+
 Mark each row ✅ or ❌, and note what you saw for any ❌.
 
 ---
@@ -78,7 +85,7 @@ Mark each row ✅ or ❌, and note what you saw for any ❌.
 | --- | --- | --- | --- |
 | A4.1 | In the console, open the client and click **Grant pictures / reset trial**. Set Extra = 5 and leave reset off. Confirm **without** a reason. | Apply stays disabled until the reason has 3 or more characters. | |
 | A4.2 | Enter the reason "manual test" and click **Apply**. | Status goes back to **Trial**, the allowance is +5, and history shows "pictures granted" and "status trial" with your `admin:…` actor and the reason. | |
-| A4.3 | In the app, tap **Take a photo**. | Because of the status cache, S-19 can still appear for up to an hour. To skip the wait, clear storage (Android Settings → Apps → Snackshot dev → Storage → Clear storage; meals on this test phone are deleted), then pass Welcome and tap **Take a photo**. The camera opens with "5 of N free pictures left": the same client and the same count. | |
+| A4.3 | In the app, tap **Take a photo**. | Because of the status cache, S-19 can still appear for up to an hour. To skip the wait, clear storage (Android Settings → Apps → Snackshot dev → Storage → Clear storage; meals on this test phone are deleted), then pass Welcome, register the new App Check debug token (see the note at the top), force-stop the app, and tap **Take a photo**. The camera opens with "5 of N free pictures left": the same client and the same count. | |
 
 ### A5. Waitlist, S-20 and approval (9.1, 9.2, 9.3)
 
@@ -87,11 +94,11 @@ Dev never fills the pilot, so the waitlist is set by hand.
 | # | Step | Expected | Result |
 | --- | --- | --- | --- |
 | A5.1 | In Firestore, set the client's **`status`** to `waitlisted`. | — | |
-| A5.2 | In the app, clear storage as in A4.3, pass Welcome, and tap **Take a photo**. | **S-20** opens: "AI recognition is in a closed pilot", "On the waitlist", **Quick add** and **Close**. | |
+| A5.2 | In the app, clear storage as in A4.3 (with the debug token step), pass Welcome, and tap **Take a photo**. | **S-20** opens: "AI recognition is in a closed pilot", "On the waitlist", **Quick add** and **Close**. | |
 | A5.3 | Open **Settings**. | The AI row reads "On the waitlist"; tapping it opens S-20. | |
 | A5.4 | In the console, open **Waitlist**. | The client is #1 with the time it started waiting. The pilot pill shows the places used. | |
 | A5.5 | Click **Approve**, enter a reason, then **Approve**. | The client leaves the list. Its detail shows **Trial**, and history has "status trial" with your reason. | |
-| A5.6 | In the app, after clearing storage again (or waiting an hour), tap **Take a photo**. | The camera opens. AI is on again. | |
+| A5.6 | In the app, after clearing storage again (with the debug token step) or waiting an hour, tap **Take a photo**. | The camera opens. AI is on again. | |
 
 ### A6. Other console actions on dev (9.2, 9.3)
 
@@ -105,7 +112,7 @@ On dev, LogMeal isn't changed by these actions (test APIUser), so check the cons
 | A6.4 | **Unmark as test**, then **Mark as test**. | The `test` tag goes and comes back; history shows both. | |
 | A6.5 | On **Clients**, use the **Status** filter and the search box (part of the client ID). | Only matching rows show. | |
 | A6.6 | Open **Metrics**. | The tiles read "—". "No reports in this period…" appears, because the app starts sending reports with WBS 10. **Per week** and **Show test devices** work without errors. | |
-| A6.7 | **Delete client** with a reason. Then, in the app, clear storage and tap **Take a photo**. | The console says "Client deleted". The app gets a **new** client ID in the console, with the **same pictures used** as before: the device kept its count. | |
+| A6.7 | **Delete client** with a reason. Then, in the app, clear storage (with the debug token step) and tap **Take a photo**. | The console says "Client deleted". The app gets a **new** client ID in the console, with the **same pictures used** as before: the device kept its count. | |
 
 ### A7. Clean up dev
 
@@ -150,4 +157,5 @@ Repeat A1–A3 and A5 on a prod install, with these differences:
 ## Known limits found while writing this
 
 - **Approval reaches the phone late.** After a waitlist approval or a console change, the app can show the old state for up to an hour (the status cache). For pilot users, that means AI turns on within the hour, not immediately. Possible follow-up: a shorter cache for Waitlisted and Trial ended, or a "Check again" action on S-20.
+- **Clearing storage on dev breaks AI until the new App Check debug token is registered.** This affects only debug builds; prod uses Play Integrity.
 - **Dev cannot fill the pilot.** On dev, the waitlist can only be set by hand, because every dev client is a test client.
