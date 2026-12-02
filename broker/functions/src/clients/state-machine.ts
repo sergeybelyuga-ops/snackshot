@@ -50,6 +50,8 @@ export async function transition(deps: Deps, clientId: string, to: TargetStatus,
       const snap = await tx.get(r.client(clientId));
       if (!snap.exists) throw new HttpError(404, "client_not_found", "Client not found");
       const client = snap.data() as ClientDoc;
+      // Back to Trial without free pictures left is an ended trial (approve, resume, promotion).
+      if (to === "trial" && client.picturesUsed >= client.pictureAllowance) to = "trial_ended";
       if (client.status === to) return false; // idempotent
       const permitted = options.admin ? client.status !== "cancelled" && client.status !== "provisioning" : ALLOWED[client.status].includes(to);
       if (!permitted) throw new TransitionError(client.status, to);

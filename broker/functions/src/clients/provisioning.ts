@@ -7,6 +7,7 @@ import { LogMealError } from "../logmeal/client.ts";
 import { writeAudit } from "../store/audit.ts";
 import { LeaseBusy, withClientLease } from "../store/lease.ts";
 import { type ClientDoc, type ClientStatus, type DeviceDoc, readSettings, refs, SLOT_STATUSES } from "../store/model.ts";
+import { syncUnderLease } from "./logmeal-sync.ts";
 
 export type ProvisionInput = { uid: string; deviceId: string; language: string; country: string };
 
@@ -182,9 +183,14 @@ export async function completeProvisioning(
     await logmeal.setProfile(client.logmealUserId!, client.language, client.country);
 
     const now = Timestamp.fromDate(deps.now());
-    // signUp creates the APIUser enabled, which matches both target statuses.
-    await ref.update({ status: target, statusReason: client.statusReason === "provisioning" ? "provisioned" : client.statusReason, statusChangedAt: now, logmealEnabled: true, logmealPending: false });
-    await writeAudit(db, { clientId, action: "provisioned", actor: "provision", reason: "provisioned", before: { status: "provisioning" }, after: { status: target, logmealUserId: client.logmealUserId } }, deps.now());
+    // A waitlisted device that used up its pictures before (the device counter) has no trial left.
+    const ended = target === "trial" && client.picturesUsed >= client.pictureAllowance;
+    const status = ended ? "trial_ended" : target;
+    const statusReason = ended ? "trial_allowance_used" : client.statusReason === "provisioning" ? "provisioned" : client.statusReason;
+    // signUp creates the APIUser enabled, which matches both target statuses; an ended trial disables it below.
+    await ref.update({ status, statusReason, statusChangedAt: now, logmealEnabled: true, logmealPending: ended });
+    await writeAudit(db, { clientId, action: "provisioned", actor: "provision", reason: "provisioned", before: { status: "provisioning" }, after: { status, logmealUserId: client.logmealUserId } }, deps.now());
+    if (ended) await syncUnderLease(deps, clientId).catch(() => false); // retried by the hourly job
   };
 
   try {

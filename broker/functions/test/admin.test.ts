@@ -151,6 +151,39 @@ describe("admin functions", () => {
     assert.equal(approved.body?.hasToken, true);
   });
 
+  it("a waitlisted client without free pictures comes off the waitlist as Trial ended", async () => {
+    const settings = getFirestore().collection("settings").doc("broker");
+    await settings.set({ maxClients: 0 }, { merge: true });
+    const waiting = await provisioned("phone-1");
+    assert.equal(waiting.status, "waitlisted");
+    await getFirestore().collection("clients").doc(waiting.clientId).update({ picturesUsed: 90 });
+
+    // Approved by an admin: Trial ended at once, and no APIUser is created for it.
+    await settings.set({ maxClients: 5 }, { merge: true });
+    const approved = await rpc("adminApproveWaitlist", { clientId: waiting.clientId, reason: "slot free" });
+    assert.equal(approved.body?.status, "trial_ended");
+    assert.equal(approved.body?.logmealUserId, null);
+    assert.equal(broker.fake.users.size, 0);
+
+    // Granting pictures then reopens the trial with an APIUser.
+    const granted = await rpc("adminGrantPictures", { clientId: waiting.clientId, extra: 5, reason: "pilot" });
+    assert.equal(granted.body?.status, "trial");
+    assert.equal(granted.body?.hasToken, true);
+  });
+
+  it("the automatic promotion of a waitlisted device without pictures also ends its trial", async () => {
+    const settings = getFirestore().collection("settings").doc("broker");
+    await settings.set({ maxClients: 0 }, { merge: true });
+    const waiting = await provisioned("phone-1");
+    await getFirestore().collection("clients").doc(waiting.clientId).update({ picturesUsed: 90 });
+    await settings.set({ maxClients: 5 }, { merge: true });
+
+    const again = await call(broker, "POST", "/v1/logmeal/provision", { idToken: waiting.idToken, body: { deviceId: deviceId("phone-1"), language: "eng", country: "RS" } });
+    assert.equal(again.body?.status, "trial_ended");
+    assert.deepEqual(again.body?.pictures, { used: 90, limit: 90 });
+    assert.equal(broker.fake.users.get((await clientDoc(waiting.clientId)).logmealUserId!)?.enabled, false);
+  });
+
   it("rejecting from the waitlist deletes the record but keeps the device counter", async () => {
     await getFirestore().collection("settings").doc("broker").set({ maxClients: 0 }, { merge: true });
     const waiting = await provisioned("phone-1");
