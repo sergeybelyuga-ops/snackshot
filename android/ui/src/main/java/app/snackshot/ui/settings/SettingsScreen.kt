@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -34,6 +35,8 @@ fun SettingsScreen(
     onHealthConnect: () -> Unit = {},
     aiStatus: AiStatus? = null,
     onAiStatus: () -> Unit = {},
+    metricsEnabled: Boolean? = null,
+    onMetricsEnabled: (Boolean) -> Unit = {},
 ) {
     SettingsPage(
         title = stringResource(R.string.nav_settings),
@@ -42,7 +45,7 @@ fun SettingsScreen(
         // A tab: the NavigationBar below handles the bottom inset.
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
     ) {
-        ListGroup(count = 4) { i, shape ->
+        ListGroup(count = 5) { i, shape ->
             when (i) {
                 0 -> ListRow(
                     title = stringResource(R.string.ai_settings_title),
@@ -60,6 +63,20 @@ fun SettingsScreen(
                     onClick = onHealthConnect,
                     leading = { RowIcon(R.drawable.ic_sync) },
                     trailing = { Chevron() },
+                )
+                3 -> ListRow(
+                    title = stringResource(R.string.settings_metrics_title),
+                    support = stringResource(R.string.settings_metrics_support),
+                    shape = shape,
+                    onClick = metricsEnabled?.let { on -> { onMetricsEnabled(!on) } },
+                    leading = { RowIcon(R.drawable.ic_nav_bar_chart) },
+                    trailing = {
+                        Switch(
+                            checked = metricsEnabled == true,
+                            onCheckedChange = null, // the whole row toggles, one touch target
+                            enabled = metricsEnabled != null,
+                        )
+                    },
                 )
                 2 -> ListRow(
                     title = stringResource(R.string.goals_title),

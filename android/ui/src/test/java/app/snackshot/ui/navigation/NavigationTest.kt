@@ -26,8 +26,10 @@ import app.snackshot.ui.FakeHealthConnectGateway
 import app.snackshot.ui.FakeHealthConnectStore
 import app.snackshot.ui.FakeImages
 import app.snackshot.ui.FakeMealRepository
+import app.snackshot.ui.FakeMetricsStore
 import app.snackshot.ui.FakePendingMeals
 import app.snackshot.ui.FakePendingReports
+import app.snackshot.ui.FakeSettings
 import app.snackshot.ui.FakeSyncProgress
 import app.snackshot.ui.FakeSyncStates
 import app.snackshot.ui.FakeTrialNotices
@@ -48,6 +50,7 @@ import app.snackshot.ui.meal.MealSaver
 import app.snackshot.ui.meal.PictureReporter
 import app.snackshot.ui.quickadd.QuickAddViewModel
 import app.snackshot.ui.review.MealReviewViewModel
+import app.snackshot.ui.settings.ProductMetricsViewModel
 import app.snackshot.ui.theme.SnackshotTheme
 import app.snackshot.ui.tmpDir
 import org.junit.Assert.assertEquals
@@ -139,6 +142,9 @@ class NavigationTest {
 
         @Composable
         override fun aiStatus(): AiStatusViewModel = viewModel { AiStatusViewModel(FakeAccess()) }
+
+        @Composable
+        override fun productMetrics(): ProductMetricsViewModel = viewModel { ProductMetricsViewModel(FakeSettings(), FakeMetricsStore()) }
 
         @Composable
         override fun history(): HistoryViewModel = viewModel {

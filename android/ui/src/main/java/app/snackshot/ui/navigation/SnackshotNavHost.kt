@@ -238,6 +238,8 @@ fun SnackshotNavHost(
                 val ai = viewModels.aiStatus()
                 val aiStatus by ai.status.collectAsStateWithLifecycle()
                 val aiSheet by ai.sheet.collectAsStateWithLifecycle()
+                val metrics = viewModels.productMetrics()
+                val metricsEnabled by metrics.enabled.collectAsStateWithLifecycle()
                 aiSheet?.let { sheet ->
                     AiAccessSheet(
                         sheet = sheet,
@@ -255,6 +257,8 @@ fun SnackshotNavHost(
                     onHealthConnect = { navController.navigate(HealthConnectRoute()) },
                     aiStatus = aiStatus,
                     onAiStatus = ai::open,
+                    metricsEnabled = metricsEnabled,
+                    onMetricsEnabled = metrics::setEnabled,
                     environmentName = environmentName,
                     onPrivacyDetails = { navController.navigate(PrivacyDetailsRoute) },
                     onNutritionPreferences = { navController.navigate(NutritionPreferencesRoute) },

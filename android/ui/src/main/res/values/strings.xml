@@ -138,6 +138,8 @@
     <string name="ai_close">Close</string>
 
     <!-- S-16 AI recognition row (doc 10 §4.12) -->
+    <string name="settings_metrics_title">Product metrics</string>
+    <string name="settings_metrics_support">Anonymous daily counts. No personal data, food names or photos.</string>
     <string name="ai_settings_title">AI recognition</string>
     <string name="ai_settings_not_started">Your first 90 AI pictures are free · no registration needed</string>
     <string name="ai_settings_trial">%1$d of %2$d free pictures left · no registration needed</string>

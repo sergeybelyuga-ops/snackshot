@@ -12,6 +12,7 @@ import app.snackshot.domain.access.AiAccessCache
 import app.snackshot.domain.access.LogMealTokenStore
 import app.snackshot.domain.access.PendingPictureReports
 import app.snackshot.domain.access.TrialNotices
+import app.snackshot.domain.metrics.MetricsSecret
 import app.snackshot.domain.onboarding.OnboardingRepository
 import app.snackshot.domain.settings.SettingsRepository
 import app.snackshot.domain.sync.HealthConnectStateStore
@@ -52,6 +53,9 @@ abstract class SettingsModule {
 
     @Binds
     abstract fun pendingPictureReports(impl: DataStorePendingPictureReports): PendingPictureReports
+
+    @Binds
+    abstract fun metricsSecret(impl: DataStoreMetricsSecret): MetricsSecret
 
     @Binds
     abstract fun trialNotices(impl: DataStoreTrialNotices): TrialNotices

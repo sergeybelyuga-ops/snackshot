@@ -6,6 +6,7 @@ import app.snackshot.access.firebase.FirebaseConfig
 import app.snackshot.access.firebase.FirebaseSetup
 import app.snackshot.datalocal.images.ImageRetentionCleaner
 import app.snackshot.domain.EnvironmentConfig
+import app.snackshot.metrics.MetricsUploadWorker
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -36,6 +37,8 @@ class SnackshotApplication : Application() {
             environment = environment,
             appCheck = FlavorFirebase.appCheckFactory(),
         )
+        // Product metrics: one anonymous report per finished day, when online (WBS 10.2).
+        MetricsUploadWorker.schedule(this)
         // Photo retention (doc 02 §8.4) at every start: a directory listing, cheap enough not to schedule.
         appScope.launch {
             runCatching { imageRetention.run() }

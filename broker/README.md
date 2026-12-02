@@ -51,11 +51,22 @@ Hosting forwards `/api/**` to the same function, so the console calls `/api/v1/a
 | `adminSetPictures` | Sets the picture limit and the pictures used (also on the device). With pictures left an ended trial goes back to Trial; with none left a trial ends. |
 | `adminApproveWaitlist` | Waitlisted to Trial, only into a free pilot place. |
 | `adminDeleteClient` | Deletes the APIUser and the record, which frees the place. The device keeps its count. This is also Reject on the Waitlist. |
-| `adminGetMetrics` | `metrics_daily` totals per day and per ISO week, with test reports hidden unless asked. |
+| `adminGetMetrics` | Pilot totals per day and per ISO week from the nightly `metrics_aggregates` (today from the raw reports), with test reports hidden unless asked. |
 
 Every change needs a `reason` of 3 to 200 characters. It goes into `audit`, with the actor `admin:<uid>`.
 
 The claim is granted with `node broker/scripts/set-admin.ts --project <projectId> --email <address>`. That script is owner-only, runs on the `snackshot` gcloud configuration, and never prints the access token.
+
+## Product metrics (WBS 10.3, 10.4, §6)
+
+- **`POST /v1/metrics`:** one anonymous report per device and day, with the same anonymous ID token and App Check as every app endpoint.
+  - The body is checked against an allow-list, and unknown fields are dropped.
+  - The report is stored in `metrics_daily/{reportId}` with no client, device or user identifier. The report id is SHA-256 of a secret that exists only on the device, plus the day, so a retried report is stored once, and different days can't be linked.
+  - Latency is rounded to 100 ms and time-to-log to whole seconds, on the server too.
+  - Outside prod every report is marked `test`.
+  - Reports expire after 400 days (Firestore TTL on `expireAt`).
+- **`aggregateMetrics`** runs every day at 04:30 Berlin time. It recomputes the last 8 days into `metrics_aggregates/{day}`: pilot-only and all-device sums. Reports that arrive late are counted the next night.
+- **`adminGetMetrics`** reads those sums. Days the job hasn't covered yet (today) are computed from the raw reports.
 
 ## Local loop
 
@@ -86,10 +97,11 @@ npm --prefix functions run lint; npm --prefix functions run typecheck
 | `state-machine.test.ts` | Allowed transitions, idempotency, audit, cancel, waitlist approval, LogMeal down and the hourly reconcile, per-client leases |
 | `cost.test.ts` | Kill switch (emulator and Remote Config), credit alarms per threshold and month |
 | `admin.test.ts` | Admin claim required (anonymous, e-mail and non-boolean claims refused), Clients list and pilot count, Client detail without tokens, status changes with reason and audit, Mark as test, setting the picture limit and used count, waitlist approve and reject, metrics per day and week |
+| `metrics.test.ts` | `POST /v1/metrics`: anonymous identity required, allow-list (unknown fields dropped, nothing identifying stored), idempotent by report id, schema refusals, `test` forced outside prod; the nightly aggregation and late reports |
 | `rules.test.ts` | Deny-all for every collection: signed out, anonymous app user, admin claim |
 | `e2e/api.e2e.ts` | The deployed function shape end to end |
 
-The `metrics` endpoint and its tests come with WBS 10.3.
+
 
 - **The tests use Node's built-in runner** (`node:test`), and Node runs the TypeScript directly. There is no bundler and no native binary, because Smart App Control on the dev PC blocks unsigned native modules such as Vitest's rolldown.
 - **LogMeal is the fake server, started in-process for each suite.** It's the same code the emulator uses, so no LogMeal call or secret is needed.

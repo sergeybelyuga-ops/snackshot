@@ -6,6 +6,7 @@ import app.snackshot.domain.EnvironmentConfig
 import app.snackshot.domain.access.AiAccessRepository
 import app.snackshot.domain.access.LogMealCredentialProvider
 import app.snackshot.domain.access.RecognitionLocaleSource
+import app.snackshot.domain.metrics.MetricsReportSender
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -29,6 +30,9 @@ abstract class AccessModule {
 
     @Binds
     abstract fun deviceIdSource(impl: DeviceId): DeviceIdSource
+
+    @Binds
+    abstract fun metricsReportSender(impl: BrokerMetricsSender): MetricsReportSender
 
     @Binds
     abstract fun recognitionLocale(impl: DeviceRecognitionLocale): RecognitionLocaleSource

@@ -55,6 +55,32 @@ private data class ProfileBody(val language: String, val country: String)
 @Serializable
 private data class PictureBody(val requestId: String)
 
+/** `POST /v1/metrics` body: the allow-listed fields of WBS §6.3, nothing else. */
+@Serializable
+data class MetricsReportDto(
+    val reportId: String,
+    val schema: Int,
+    val day: String,
+    val appVersion: String,
+    val locale: String,
+    val test: Boolean,
+    val photoRecognitions: Long,
+    val recognitionFailures: Long,
+    val quickAdds: Long,
+    val highConfidence: Long,
+    val savedZeroEdit: Long,
+    val savedGramsEdited: Long,
+    val savedNameChanged: Long,
+    val savedValuesChanged: Long,
+    val recognitionLatencyMs: PercentilesDto? = null,
+    val timeToLogSec: PercentilesDto? = null,
+    val mealsLogged: Long,
+    val daysWith2PlusMealsLast7: Int,
+)
+
+@Serializable
+data class PercentilesDto(val p50: Long, val p95: Long)
+
 @Serializable
 private data class ErrorDto(@SerialName("error") val code: String? = null)
 
@@ -85,6 +111,10 @@ class BrokerApi(baseUrl: String, private val client: OkHttpClient) {
 
     suspend fun picture(auth: BrokerAuth, requestId: String): PictureReportDto =
         call(auth, url(PICTURE), post(PictureBody.serializer(), PictureBody(requestId)), PictureReportDto.serializer())!!
+
+    suspend fun metrics(auth: BrokerAuth, report: MetricsReportDto) {
+        call<Unit>(auth, url(METRICS), post(MetricsReportDto.serializer(), report), null)
+    }
 
     suspend fun deleteAccount(auth: BrokerAuth) {
         call<Unit>(auth, url(ACCOUNT), Verb.Delete, null)
@@ -142,6 +172,7 @@ class BrokerApi(baseUrl: String, private val client: OkHttpClient) {
         const val PROFILE = "v1/logmeal/profile"
         const val PICTURE = "v1/logmeal/picture"
         const val ACCOUNT = "v1/account"
+        const val METRICS = "v1/metrics"
         val JSON = Json { ignoreUnknownKeys = true }
         val JSON_TYPE = "application/json".toMediaType()
     }

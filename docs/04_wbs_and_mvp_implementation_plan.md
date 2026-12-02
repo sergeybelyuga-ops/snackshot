@@ -178,6 +178,7 @@ flowchart TB
 
 ```json
 {
+  "reportId": "<64 hex: SHA-256 of an on-device secret and the day>",
   "schema": 1,
   "day": "2026-11-15",
   "appVersion": "1.0.0",
@@ -190,6 +191,7 @@ flowchart TB
   "savedZeroEdit": 3,
   "savedGramsEdited": 1,
   "savedNameChanged": 0,
+  "savedValuesChanged": 0,
   "recognitionLatencyMs": { "p50": 1800, "p95": 2900 },
   "timeToLogSec": { "p50": 14, "p95": 41 },
   "mealsLogged": 5,
@@ -197,7 +199,11 @@ flowchart TB
 }
 ```
 
-The broker stores it in `metrics_daily/{autoId}` exactly as validated. Latency values are rounded to 100 ms and time-to-log to whole seconds. `test` is `true` only on devices whose client is marked `isTest` (the owner's devices), so the console can exclude them from pilot totals ([12](Architecture/12_dev-and-test-environment.md) §3.4).
+The broker stores it in `metrics_daily/{reportId}` exactly as validated.
+- The `reportId` makes a retried report idempotent. It links nothing: it is derived from a random secret that never leaves the device, and differs every day.
+- `savedValuesChanged` counts AI results saved with typed-in nutrition values. It completes the Zero-Edit denominator.
+
+Latency values are rounded to 100 ms and time-to-log to whole seconds. `test` is `true` on devices whose client is marked `isTest` (the owner's devices) and in every dev or local build, so the console can exclude them from pilot totals ([12](Architecture/12_dev-and-test-environment.md) §3.4).
 
 ### 6.4 Reporting
 

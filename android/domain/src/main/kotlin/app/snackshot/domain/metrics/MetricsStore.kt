@@ -11,6 +11,9 @@ enum class MetricCounter(val key: String) {
     SAVED_ZERO_EDIT("savedZeroEdit"),
     SAVED_GRAMS_EDITED("savedGramsEdited"),
     SAVED_NAME_CHANGED("savedNameChanged"),
+
+    /** Nutrition values typed in, the name kept (MealEdit.VALUES_CHANGED); completes the Zero-Edit denominator. */
+    SAVED_VALUES_CHANGED("savedValuesChanged"),
     MEALS_LOGGED("mealsLogged"),
 }
 

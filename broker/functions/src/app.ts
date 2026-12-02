@@ -9,6 +9,7 @@ import { errorHandler, notFound } from "./http/errors.ts";
 import type { LogMealCompany } from "./logmeal/client.ts";
 import { adminRoutes } from "./routes/admin.ts";
 import { accountRoutes, logmealRoutes } from "./routes/logmeal.ts";
+import { metricsRoutes } from "./routes/metrics.ts";
 
 /** Everything a request handler needs; tests build it against the emulators and the fake LogMeal. */
 export type Deps = {
@@ -32,6 +33,7 @@ export function createApp(deps: Deps): Express {
   const v1 = express.Router();
   v1.use("/logmeal", logmealRoutes(deps));
   v1.use("/account", accountRoutes(deps));
+  v1.use("/metrics", metricsRoutes(deps));
   v1.use("/admin", adminRoutes(deps));
   app.use("/v1", v1);
   // The admin console calls the same API through the Hosting rewrite `/api/**` (same origin).

@@ -19,6 +19,7 @@ import app.snackshot.ui.FakeAccess
 import app.snackshot.ui.FakeImages
 import app.snackshot.ui.FakePendingMeals
 import app.snackshot.ui.FakePendingReports
+import app.snackshot.ui.FakeProductMetrics
 import app.snackshot.ui.MutableClock
 import app.snackshot.ui.TEST_NOW
 import app.snackshot.ui.TEST_ZONE
@@ -51,6 +52,7 @@ class RecognitionViewModelTest {
     private val clock = MutableClock()
     private val pending = FakePendingMeals()
     private val access = FakeAccess()
+    private val metrics = FakeProductMetrics()
     private val images by lazy { FakeImages(tmp.root) }
     private val recognizer = FakeRecognizer()
     private val preprocessor by lazy { FakePreprocessor(images) }
@@ -69,6 +71,7 @@ class RecognitionViewModelTest {
         pending = pending,
         images = images,
         reporter = PictureReporter(access, FakePendingReports(), this),
+        metrics = metrics,
         clock = clock,
         zone = { TEST_ZONE },
     )
@@ -102,6 +105,7 @@ class RecognitionViewModelTest {
         assertEquals(MealType.LUNCH, draft.mealType)
         assertEquals(s.imageRef, draft.imageRef)
         assertEquals(1, access.reported.size)
+        assertEquals("one successful recognition in the product metrics", listOf(true), metrics.recognitions)
     }
 
     @Test
@@ -123,6 +127,7 @@ class RecognitionViewModelTest {
         assertEquals(2, (pending.state.value as PendingMeal.AwaitingRecognition).failedAttempts)
         assertEquals(2, recognizer.calls)
         assertTrue("nothing is reported for failures", access.reported.isEmpty())
+        assertEquals("both attempts count, as failures", listOf(false, false), metrics.recognitions)
     }
 
     @Test

@@ -29,6 +29,8 @@ data class EnvironmentConfig(
     val appCheckProvider: AppCheckProvider,
     /** Test builds (local, dev) show the Atwater comparison next to LogMeal's energy (doc 03 §5). */
     val showAtwaterComparison: Boolean,
+    /** `versionName`, sent with the daily product metrics (WBS §6.3). */
+    val appVersion: String = "",
 ) {
     init {
         if (!useFirebaseEmulators) {

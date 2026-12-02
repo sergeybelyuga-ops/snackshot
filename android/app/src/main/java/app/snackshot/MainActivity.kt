@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import app.snackshot.domain.EnvironmentConfig
+import app.snackshot.domain.metrics.ProductMetrics
 import app.snackshot.domain.sync.SyncRequester
 import app.snackshot.ui.SnackshotApp
 import app.snackshot.ui.theme.SnackshotTheme
@@ -16,6 +17,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var environment: EnvironmentConfig
 
     @Inject lateinit var sync: SyncRequester
+
+    @Inject lateinit var metrics: ProductMetrics
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +36,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         sync.requestSync()
+        metrics.appOpened()
     }
 
     private companion object {
