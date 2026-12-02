@@ -27,6 +27,7 @@ import app.snackshot.ui.FakeHealthConnectStore
 import app.snackshot.ui.FakeImages
 import app.snackshot.ui.FakeMealRepository
 import app.snackshot.ui.FakePendingMeals
+import app.snackshot.ui.FakePendingReports
 import app.snackshot.ui.FakeSyncProgress
 import app.snackshot.ui.FakeSyncStates
 import app.snackshot.ui.FakeTrialNotices
@@ -44,6 +45,7 @@ import app.snackshot.ui.history.HistoryViewModel
 import app.snackshot.ui.home.HomeViewModel
 import app.snackshot.ui.meal.MealDeleter
 import app.snackshot.ui.meal.MealSaver
+import app.snackshot.ui.meal.PictureReporter
 import app.snackshot.ui.quickadd.QuickAddViewModel
 import app.snackshot.ui.review.MealReviewViewModel
 import app.snackshot.ui.theme.SnackshotTheme
@@ -96,6 +98,7 @@ class NavigationTest {
                     tmpDir(),
                 ),
                 MealDeleter(meals), hcStore, FakeSyncProgress(), FakeTrialNotices(),
+                PictureReporter(FakeAccess(), FakePendingReports()),
             ) {
                 TEST_ZONE
             }

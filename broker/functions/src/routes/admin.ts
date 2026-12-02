@@ -1,6 +1,6 @@
 import { Router, type Request } from "express";
 import type { Deps } from "../app.ts";
-import { ADMIN_TARGETS, approveWaitlist, deleteClient, getClient, grantPictures, listClients, setStatus, setTest } from "../admin/clients.ts";
+import { ADMIN_TARGETS, approveWaitlist, deleteClient, getClient, listClients, setPictures, setStatus, setTest } from "../admin/clients.ts";
 import { getMetrics } from "../admin/metrics.ts";
 import type { TargetStatus } from "../clients/state-machine.ts";
 import { adminOf, requireAdmin } from "../http/auth.ts";
@@ -59,12 +59,11 @@ export function adminRoutes(deps: Deps): Router {
     res.json(await setTest(deps, clientId(body), body.isTest, action(req, body)));
   });
 
-  router.post("/adminGrantPictures", async (req, res) => {
+  router.post("/adminSetPictures", async (req, res) => {
     const body = objectBody(req.body);
-    const extra = body.extra ?? 0;
-    if (typeof extra !== "number") throw badRequest("extra must be a number");
-    if (body.reset !== undefined && typeof body.reset !== "boolean") throw badRequest("reset must be true or false");
-    res.json(await grantPictures(deps, clientId(body), { extra, reset: body.reset === true }, action(req, body)));
+    const { pictureAllowance, picturesUsed } = body;
+    if (typeof pictureAllowance !== "number" || typeof picturesUsed !== "number") throw badRequest("pictureAllowance and picturesUsed are required numbers");
+    res.json(await setPictures(deps, clientId(body), { pictureAllowance, picturesUsed }, action(req, body)));
   });
 
   router.post("/adminApproveWaitlist", async (req, res) => {

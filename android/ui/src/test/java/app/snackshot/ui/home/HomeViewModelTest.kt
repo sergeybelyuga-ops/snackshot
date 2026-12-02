@@ -17,6 +17,7 @@ import app.snackshot.ui.FakeGoals
 import app.snackshot.ui.FakeHealthConnectStore
 import app.snackshot.ui.FakeImages
 import app.snackshot.ui.FakeMealRepository
+import app.snackshot.ui.FakePendingReports
 import app.snackshot.ui.FakeSyncProgress
 import app.snackshot.ui.FakeTrialNotices
 import app.snackshot.ui.MutableClock
@@ -25,6 +26,7 @@ import app.snackshot.ui.access.AiSheet
 import app.snackshot.ui.healthconnect.PromptStep
 import app.snackshot.ui.healthconnect.SyncProgress
 import app.snackshot.ui.meal.MealDeleter
+import app.snackshot.ui.meal.PictureReporter
 import app.snackshot.ui.quickAddMeal
 import app.snackshot.ui.state.UiState
 import app.snackshot.ui.tmpDir
@@ -60,6 +62,9 @@ class HomeViewModelTest {
     private val access = FakeAccess()
     private val healthConnect = FakeHealthConnectStore()
     private val notices = FakeTrialNotices()
+    private val pendingReports = FakePendingReports()
+
+    private fun TestScope.reporter() = PictureReporter(access, pendingReports, backgroundScope)
 
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
 
@@ -72,7 +77,7 @@ class HomeViewModelTest {
                 FakeImages(
                     tmpDir(),
                 ),
-                MealDeleter(meals), healthConnect, FakeSyncProgress(), notices,
+                MealDeleter(meals), healthConnect, FakeSyncProgress(), notices, reporter(),
             ) {
                 TEST_ZONE
             }
@@ -153,16 +158,27 @@ class HomeViewModelTest {
     fun `pull to refresh syncs when connected and shows the sync time for two seconds`() = runTest(dispatcher) {
         val progress = FakeSyncProgress()
         val vm =
-            HomeViewModel(meals, goals, access, clock, FakeImages(tmpDir()), MealDeleter(meals), healthConnect, progress, notices) {
+            HomeViewModel(
+                meals, goals, access, clock,
+                FakeImages(
+                    tmpDir(),
+                ),
+                MealDeleter(meals), healthConnect, progress, notices, reporter(),
+            ) {
                 TEST_ZONE
             }
         backgroundScope.launch { vm.syncChip.collect {} }
         runCurrent()
 
+        pendingReports.ids += "request-offline-1"
         vm.refresh()
         runCurrent()
         assertEquals("not connected: nothing to sync", 0, progress.syncs)
         assertFalse(vm.refreshing.value)
+        // The broker is asked every time, connected or not, and waiting reports go out.
+        assertEquals(1, access.refreshNowCalls)
+        assertEquals(listOf("request-offline-1"), access.reported)
+        assertTrue(pendingReports.ids.isEmpty())
 
         healthConnect.value.value = HealthConnectState(choice = HealthConnectChoice.CONNECTED)
         vm.refresh()
@@ -180,7 +196,13 @@ class HomeViewModelTest {
     fun `the sync chip follows the Health Connect choice and the last sync`() = runTest(dispatcher) {
         val progress = FakeSyncProgress()
         val vm =
-            HomeViewModel(meals, goals, access, clock, FakeImages(tmpDir()), MealDeleter(meals), healthConnect, progress, notices) {
+            HomeViewModel(
+                meals, goals, access, clock,
+                FakeImages(
+                    tmpDir(),
+                ),
+                MealDeleter(meals), healthConnect, progress, notices, reporter(),
+            ) {
                 TEST_ZONE
             }
         backgroundScope.launch { vm.syncChip.collect {} }

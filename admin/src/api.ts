@@ -86,7 +86,8 @@ export function adminApi(firebase: Firebase) {
     getClient: (clientId: string) => call<ClientDetail>("adminGetClient", { clientId }),
     setStatus: (clientId: string, status: ClientStatus, reason: string) => call<ClientDetail>("adminSetStatus", { clientId, status, reason }),
     setTest: (clientId: string, isTest: boolean, reason: string) => call<ClientDetail>("adminSetTest", { clientId, isTest, reason }),
-    grantPictures: (clientId: string, extra: number, reset: boolean, reason: string) => call<ClientDetail>("adminGrantPictures", { clientId, extra, reset, reason }),
+    setPictures: (clientId: string, pictureAllowance: number, picturesUsed: number, reason: string) =>
+      call<ClientDetail>("adminSetPictures", { clientId, pictureAllowance, picturesUsed, reason }),
     approveWaitlist: (clientId: string, reason: string) => call<ClientDetail>("adminApproveWaitlist", { clientId, reason }),
     deleteClient: (clientId: string, reason: string) => call<void>("adminDeleteClient", { clientId, reason }),
     getMetrics: (from: string, to: string, includeTest: boolean) => call<Metrics>("adminGetMetrics", { from, to, includeTest }),

@@ -28,6 +28,7 @@ import app.snackshot.ui.healthconnect.PromptStep
 import app.snackshot.ui.healthconnect.SyncProgressSource
 import app.snackshot.ui.meal.MealDeleter
 import app.snackshot.ui.meal.MealListItem
+import app.snackshot.ui.meal.PictureReporter
 import app.snackshot.ui.meal.toListItem
 import app.snackshot.ui.state.UiError
 import app.snackshot.ui.state.UiState
@@ -41,6 +42,7 @@ import javax.inject.Inject
 import javax.inject.Provider
 import kotlin.math.roundToInt
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -111,6 +113,7 @@ class HomeViewModel @Inject constructor(
     private val healthConnect: HealthConnectStateStore,
     private val syncProgress: SyncProgressSource,
     private val notices: TrialNotices,
+    private val reporter: PictureReporter,
     private val zone: Provider<ZoneId>,
 ) : ViewModel() {
     private val attempts = MutableStateFlow(0)
@@ -181,7 +184,11 @@ class HomeViewModel @Inject constructor(
 
     init {
         // At app start: a stale AI status is refreshed in the background (doc 11 §8, cached ~1 h).
-        viewModelScope.launch { runCatching { access.refreshIfStale() } }
+        // Picture reports that couldn't be sent before go out now.
+        viewModelScope.launch {
+            runCatching { access.refreshIfStale() }
+            reporter.flush()
+        }
         // The heads-up once, when a reported picture leaves 10 or fewer (doc 10 §2.3).
         viewModelScope.launch {
             val low = combine(access.access, notices.headsUpShown) { a, shown -> if (shown) 0 else lowLeft(a) }
@@ -293,27 +300,38 @@ class HomeViewModel @Inject constructor(
 
     private val _refreshing = MutableStateFlow(false)
 
-    /** Pull to refresh on Home: a Health Connect sync is running. */
+    /** Pull to refresh on Home: Health Connect and the broker are being brought up to date. */
     val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
 
     private val justSynced = MutableStateFlow(false)
 
-    /** Pull to refresh: syncs when connected; afterwards the chip reads "Synced at 15:42" for a moment. */
+    /**
+     * Pull to refresh: syncs with Health Connect when connected and, at the same time, sends any
+     * waiting picture reports and asks the broker for the AI status now, instead of waiting for the
+     * hourly check. Afterwards the chip reads "Synced at 15:42" for a moment.
+     */
     fun refresh() {
         if (_refreshing.value) return
         viewModelScope.launch {
             _refreshing.value = true
+            var synced = false
             try {
-                if (healthConnect.state.first().choice != HealthConnectChoice.CONNECTED) return@launch
-                val outcome = syncProgress.syncNow()
-                if (outcome is SyncOutcome.Done) {
-                    justSynced.value = true
-                    _refreshing.value = false
-                    delay(JUST_SYNCED_MS)
-                    justSynced.value = false
+                coroutineScope {
+                    launch {
+                        reporter.flush()
+                        runCatching { access.refreshNow() }
+                    }
+                    if (healthConnect.state.first().choice == HealthConnectChoice.CONNECTED) {
+                        synced = syncProgress.syncNow() is SyncOutcome.Done
+                    }
                 }
             } finally {
                 _refreshing.value = false
+            }
+            if (synced) {
+                justSynced.value = true
+                delay(JUST_SYNCED_MS)
+                justSynced.value = false
             }
         }
     }

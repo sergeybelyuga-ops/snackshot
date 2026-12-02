@@ -150,8 +150,10 @@ private fun CalorieRing(kcal: Int, target: Int?, progress: Float, modifier: Modi
             val inset = stroke / 2
             val arcSize = GeometrySize(size.width - stroke, size.height - stroke)
             drawArc(track, 0f, 360f, useCenter = false, topLeft = Offset(inset, inset), size = arcSize, style = Stroke(stroke))
-            if (target != null && kcal > 0 && progress > 0f) {
-                val sweep = 360f * (kcal.toFloat() / target).coerceIn(0f, 1f) * progress
+            if (kcal > 0 && progress > 0f) {
+                // Without a goal there is nothing to compare with: the ring fills to show what was eaten.
+                val share = if (target != null) (kcal.toFloat() / target).coerceIn(0f, 1f) else 1f
+                val sweep = 360f * share * progress
                 drawArc(
                     value,
                     90f,

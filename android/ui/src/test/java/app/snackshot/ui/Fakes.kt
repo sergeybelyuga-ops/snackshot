@@ -4,6 +4,7 @@ import app.snackshot.domain.access.AccessCheck
 import app.snackshot.domain.access.AiAccess
 import app.snackshot.domain.access.AiAccessRepository
 import app.snackshot.domain.access.AiAccessStatus
+import app.snackshot.domain.access.PendingPictureReports
 import app.snackshot.domain.access.PictureAllowance
 import app.snackshot.domain.access.TrialNotices
 import app.snackshot.domain.meal.MealEdit
@@ -108,6 +109,13 @@ class FakeAccess : AiAccessRepository {
         return refreshResult
     }
 
+    var refreshNowCalls = 0
+
+    override suspend fun refreshNow(): AccessCheck? {
+        refreshNowCalls++
+        return refreshResult
+    }
+
     val reported = mutableListOf<String>()
 
     override suspend fun reportPicture(requestId: String): AccessCheck {
@@ -122,6 +130,20 @@ class FakeAccess : AiAccessRepository {
     companion object {
         fun access(status: AiAccessStatus = AiAccessStatus.TRIAL, used: Int = 0, aiEnabled: Boolean = true) =
             AiAccess(status, null, PictureAllowance(used, 90), isTest = true, aiEnabled = aiEnabled, checkedAt = TEST_NOW)
+    }
+}
+
+class FakePendingReports : PendingPictureReports {
+    val ids = linkedSetOf<String>()
+
+    override suspend fun all(): Set<String> = ids.toSet()
+
+    override suspend fun add(requestId: String) {
+        ids += requestId
+    }
+
+    override suspend fun remove(requestId: String) {
+        ids -= requestId
     }
 }
 

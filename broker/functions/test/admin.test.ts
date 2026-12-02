@@ -109,7 +109,7 @@ describe("admin functions", () => {
     assert.deepEqual((await rpc("adminListClients", {})).body?.pilot, { used: 0, max: 5 });
   });
 
-  it("extra pictures reopen an ended trial; a reset also clears the device counter", async () => {
+  it("the picture limit and the used count can be set; the status follows", async () => {
     const { clientId, idToken } = await provisioned("phone-1");
     await getFirestore().collection("clients").doc(clientId).update({ picturesUsed: 89 });
     await call(broker, "POST", "/v1/logmeal/picture", { idToken, body: { requestId: "request-0001" } });
@@ -117,16 +117,27 @@ describe("admin functions", () => {
     const userId = (await clientDoc(clientId)).logmealUserId!;
     assert.equal(broker.fake.users.get(userId)?.enabled, false);
 
-    assert.equal((await rpc("adminGrantPictures", { clientId, reason: "thanks" })).status, 400, "nothing granted");
-    const granted = await rpc("adminGrantPictures", { clientId, extra: 10, reason: "pilot feedback" });
-    assert.equal(granted.body?.status, "trial");
-    assert.equal(granted.body?.pictureAllowance, 100);
-    assert.equal(broker.fake.users.get(userId)?.enabled, true);
+    assert.equal((await rpc("adminSetPictures", { clientId, pictureAllowance: 100, picturesUsed: 90 })).status, 400, "a reason is required");
+    assert.equal((await rpc("adminSetPictures", { clientId, pictureAllowance: -1, picturesUsed: 0, reason: "nope" })).status, 400);
+    assert.equal((await rpc("adminSetPictures", { clientId, pictureAllowance: 1.5, picturesUsed: 0, reason: "nope" })).status, 400);
 
-    const reset = await rpc("adminGrantPictures", { clientId, reset: true, reason: "new pilot round" });
+    // More pictures than used: the ended trial reopens and the APIUser is enabled again.
+    const raised = await rpc("adminSetPictures", { clientId, pictureAllowance: 100, picturesUsed: 90, reason: "pilot feedback" });
+    assert.equal(raised.body?.status, "trial");
+    assert.equal(raised.body?.pictureAllowance, 100);
+    assert.equal(broker.fake.users.get(userId)?.enabled, true);
+    assert.equal(raised.body?.history.find((h: { action: string }) => h.action === "pictures_set")?.reason, "pilot feedback");
+
+    // The used count goes down, also on the device, so a reinstall doesn't bring it back.
+    const reset = await rpc("adminSetPictures", { clientId, pictureAllowance: 90, picturesUsed: 0, reason: "new pilot round" });
     assert.equal(reset.body?.picturesUsed, 0);
     const device = (await refs(getFirestore()).device(deviceId("phone-1")).get()).data() as DeviceDoc;
     assert.equal(device.picturesUsed, 0);
+
+    // No pictures left: the running trial ends and the APIUser is disabled.
+    const ended = await rpc("adminSetPictures", { clientId, pictureAllowance: 5, picturesUsed: 5, reason: "end it" });
+    assert.equal(ended.body?.status, "trial_ended");
+    assert.equal(broker.fake.users.get(userId)?.enabled, false);
   });
 
   it("approving the waitlist needs a free slot; delete frees one", async () => {
@@ -165,8 +176,8 @@ describe("admin functions", () => {
     assert.equal(approved.body?.logmealUserId, null);
     assert.equal(broker.fake.users.size, 0);
 
-    // Granting pictures then reopens the trial with an APIUser.
-    const granted = await rpc("adminGrantPictures", { clientId: waiting.clientId, extra: 5, reason: "pilot" });
+    // Raising the limit then reopens the trial with an APIUser.
+    const granted = await rpc("adminSetPictures", { clientId: waiting.clientId, pictureAllowance: 95, picturesUsed: 90, reason: "pilot" });
     assert.equal(granted.body?.status, "trial");
     assert.equal(granted.body?.hasToken, true);
   });
