@@ -89,16 +89,17 @@ Mark each row ✅ or ❌, and note what you saw for any ❌.
 
 ### A5. Waitlist, S-20 and approval (9.1, 9.2, 9.3)
 
-Dev never fills the pilot, so the waitlist is set by hand.
+Dev never fills the pilot, so the waitlist is set by hand. When a place is free, the broker promotes a waitlisted client automatically at its next AI action ("AI will turn on automatically when a place frees up"). On dev a place is always free, so the pilot cap is set to 0 for this part.
 
 | # | Step | Expected | Result |
 | --- | --- | --- | --- |
-| A5.1 | In Firestore, set the client's **`status`** to `waitlisted`. | — | |
-| A5.2 | In the app, clear storage as in A4.3 (with the debug token step), pass Welcome, and tap **Take a photo**. | **S-20** opens: "AI recognition is in a closed pilot", "On the waitlist", **Quick add** and **Close**. | |
+| A5.1 | In Firestore:<br>1. In `settings/broker`, add or set **`maxClients`** = `0` (number).<br>2. In `clients/<client ID>`, set **`status`** = `waitlisted`, **`statusReason`** = `pilot_full`, and add **`waitlistedAt`** = now (timestamp).<br>3. Make sure the client has pictures left (`pictureAllowance` > `picturesUsed`). | — | |
+| A5.2 | In the app, clear storage as in A4.3 (with the debug token step), or ask Claude to reset only the app's settings file. Pass Welcome and tap **Take a photo**. | **S-20** opens: "AI recognition is in a closed pilot", "On the waitlist", **Quick add** and **Close**. | |
 | A5.3 | Open **Settings**. | The AI row reads "On the waitlist"; tapping it opens S-20. | |
 | A5.4 | In the console, open **Waitlist**. | The client is #1 with the time it started waiting. The pilot pill shows the places used. | |
 | A5.5 | Click **Approve**, enter a reason, then **Approve**. | The client leaves the list. Its detail shows **Trial**, and history has "status trial" with your reason. | |
-| A5.6 | In the app, after clearing storage again (with the debug token step) or waiting an hour, tap **Take a photo**. | The camera opens. AI is on again. | |
+| A5.6 | In the app, after resetting the status cache again (or waiting an hour), tap **Take a photo**. | The camera opens. AI is on again. | |
+| A5.7 | In Firestore, set `settings/broker` **`maxClients`** back to `5`. | — | |
 
 ### A6. Other console actions on dev (9.2, 9.3)
 
@@ -158,4 +159,5 @@ Repeat A1–A3 and A5 on a prod install, with these differences:
 
 - **Approval reaches the phone late.** After a waitlist approval or a console change, the app can show the old state for up to an hour (the status cache). For pilot users, that means AI turns on within the hour, not immediately. Possible follow-up: a shorter cache for Waitlisted and Trial ended, or a "Check again" action on S-20.
 - **Clearing storage on dev breaks AI until the new App Check debug token is registered.** This affects only debug builds; prod uses Play Integrity.
+- **Fixed in #44:** a waitlisted client whose pictures were used up came off the waitlist as Trial with 0 left, and the camera opened. It now becomes Trial ended.
 - **Dev cannot fill the pilot.** On dev, the waitlist can only be set by hand, because every dev client is a test client.
