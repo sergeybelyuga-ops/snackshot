@@ -39,5 +39,10 @@ object ImageRetention {
     fun isExpired(storedAt: Instant, now: Instant, keep: Duration): Boolean = storedAt.plus(keep) < now
 }
 
+/** Applies the retention policy now: at app start and when the policy changes in Settings. */
+fun interface ImageRetentionJob {
+    suspend fun run(): RetentionReport
+}
+
 /** Result of one retention run, for logs and tests. Counts only; no file names. */
 data class RetentionReport(val expiredDeleted: Int, val orphansDeleted: Int, val capturesDeleted: Int, val mealRefsCleared: Int)

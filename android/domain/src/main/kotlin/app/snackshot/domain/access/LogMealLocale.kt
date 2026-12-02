@@ -33,6 +33,9 @@ object LogMealLocale {
     /** The codes LogMeal accepts. */
     val supportedLanguages: Set<String> = LANGUAGES.values.toSet()
 
+    /** The ISO 639-1 code of a LogMeal language, to show its name (`spa` → `es`). */
+    fun isoLanguage(code: String): String? = LANGUAGES.entries.firstOrNull { it.value == code && it.key != "iw" }?.key
+
     private val COUNTRY = Regex("[A-Z]{2}")
 
     /**

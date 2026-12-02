@@ -50,6 +50,7 @@ import app.snackshot.ui.meal.MealSaver
 import app.snackshot.ui.meal.PictureReporter
 import app.snackshot.ui.quickadd.QuickAddViewModel
 import app.snackshot.ui.review.MealReviewViewModel
+import app.snackshot.ui.settings.PreferencesViewModel
 import app.snackshot.ui.settings.ProductMetricsViewModel
 import app.snackshot.ui.theme.SnackshotTheme
 import app.snackshot.ui.tmpDir
@@ -147,6 +148,18 @@ class NavigationTest {
         override fun productMetrics(): ProductMetricsViewModel = viewModel { ProductMetricsViewModel(FakeSettings(), FakeMetricsStore()) }
 
         @Composable
+        override fun preferences(): PreferencesViewModel = viewModel {
+            PreferencesViewModel(
+                FakeSettings(),
+                { app.snackshot.domain.access.RecognitionLocale("eng", "RS") },
+                FakeAccess(),
+                { app.snackshot.domain.meal.RetentionReport(0, 0, 0, 0) },
+                {},
+                FakeHealthConnectGateway(),
+            )
+        }
+
+        @Composable
         override fun history(): HistoryViewModel = viewModel {
             HistoryViewModel(createSavedStateHandle(), meals, FakeImages(tmpDir()), MealDeleter(meals), clock) { TEST_ZONE }
         }
@@ -190,7 +203,7 @@ class NavigationTest {
             tab(label).performClick()
             tab(label).assertIsSelected()
         }
-        compose.onNodeWithText("Build: local").assertIsDisplayed()
+        compose.onNodeWithText("Build: local").performScrollTo().assertIsDisplayed()
         tab("Home").performClick()
         compose.onNodeWithText("Recent meals").assertIsDisplayed()
     }

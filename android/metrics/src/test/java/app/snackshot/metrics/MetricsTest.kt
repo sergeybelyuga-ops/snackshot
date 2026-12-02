@@ -173,6 +173,8 @@ private class Settings : SettingsRepository {
     override suspend fun setTheme(theme: ThemePreference) = Unit
 
     override suspend fun setRecognitionLocale(language: String?, country: String?) = Unit
+
+    override suspend fun setImageRetention(choice: app.snackshot.domain.settings.ImageRetentionChoice) = Unit
 }
 
 private class MemoryStore : MetricsStore {

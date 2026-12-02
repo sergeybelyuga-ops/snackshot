@@ -1,5 +1,6 @@
 package app.snackshot.access
 
+import android.util.Log
 import app.snackshot.access.broker.BrokerApi
 import app.snackshot.access.broker.BrokerAuth
 import app.snackshot.access.broker.BrokerHttpException
@@ -92,6 +93,9 @@ class BrokerAiAccessRepository @Inject constructor(
 
     override suspend fun deleteAccount(): Boolean = mutex.withLock {
         if (session.isSignedIn) {
+            // A renewed anonymous sign-in isn't attached yet: attach it first (by device ID), so
+            // the broker deletes this device's record instead of answering "nothing to delete".
+            if (cache.read() != null) runCatching { provision() }
             try {
                 brokerCall { api.deleteAccount(it) }
             } catch (e: BrokerHttpException) {
@@ -195,6 +199,13 @@ class BrokerAiAccessRepository @Inject constructor(
 
     /** The user-facing failure for [e], or null for a programming error that must surface. */
     private fun failure(e: Exception, cached: AiAccess?): AccessCheck.Failed? {
+        // The kind of failure only: never a token or a response body.
+        Log.w(
+            TAG,
+            "Broker call failed: ${e.javaClass.simpleName} ${(e as? BrokerHttpException)?.let {
+                "${it.status} ${it.code}"
+            } ?: (e as? BrokerSessionException)?.message.orEmpty()}",
+        )
         val error = when (e) {
             is IOException -> AccessError.OFFLINE
             is BrokerHttpException -> when (e.code) {
@@ -209,6 +220,7 @@ class BrokerAiAccessRepository @Inject constructor(
     }
 
     private companion object {
+        const val TAG = "SnackshotAccess"
         const val NOT_PROVISIONED = "not_provisioned"
         const val CLIENT_BUSY = "client_busy"
         const val AI_DISABLED = "ai_disabled"

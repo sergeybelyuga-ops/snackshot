@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.snackshot.domain.settings.AppSettings
+import app.snackshot.domain.settings.ImageRetentionChoice
 import app.snackshot.domain.settings.SettingsRepository
 import app.snackshot.domain.settings.ThemePreference
 import javax.inject.Inject
@@ -22,6 +23,8 @@ class DataStoreSettingsRepository @Inject constructor(@SettingsStore private val
             theme = prefs[THEME]?.let { name -> ThemePreference.entries.firstOrNull { it.name == name } } ?: ThemePreference.SYSTEM,
             recognitionLanguage = prefs[LANGUAGE],
             recognitionCountry = prefs[COUNTRY],
+            imageRetention = prefs[RETENTION]?.let { name -> ImageRetentionChoice.entries.firstOrNull { it.name == name } }
+                ?: ImageRetentionChoice.DAYS_365,
         )
     }.distinctUntilChanged()
 
@@ -42,7 +45,12 @@ class DataStoreSettingsRepository @Inject constructor(@SettingsStore private val
         }
     }
 
+    override suspend fun setImageRetention(choice: ImageRetentionChoice) {
+        store.edit { it[RETENTION] = choice.name }
+    }
+
     private companion object {
+        val RETENTION = stringPreferencesKey("image_retention")
         val PRODUCT_METRICS = booleanPreferencesKey("product_metrics_enabled")
         val THEME = stringPreferencesKey("theme")
         val LANGUAGE = stringPreferencesKey("recognition_language")
