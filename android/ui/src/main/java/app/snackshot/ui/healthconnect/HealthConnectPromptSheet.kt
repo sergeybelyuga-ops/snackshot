@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -61,7 +63,13 @@ fun HealthConnectPromptSheet(
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = if (prompt.step == PromptStep.ASK) onLater else onDone, sheetState = sheet) {
         Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Spacing.content).padding(bottom = Spacing.content),
+            // Scrolls with large fonts, so Connect and Keep on device are always reachable (doc 10 §5.2).
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(horizontal = Spacing.content)
+                .padding(bottom = Spacing.content),
             verticalArrangement = Arrangement.spacedBy(Spacing.content),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {

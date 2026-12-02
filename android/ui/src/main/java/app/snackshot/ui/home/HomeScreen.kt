@@ -231,7 +231,7 @@ fun HomeScreen(
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.brand_mark)) },
+                title = { Text(stringResource(R.string.brand_mark), modifier = Modifier.semantics { heading() }) },
                 actions = { SyncStatus(syncChip, lastSyncTime, onSyncChip, Modifier.padding(end = Spacing.content)) },
             )
         },

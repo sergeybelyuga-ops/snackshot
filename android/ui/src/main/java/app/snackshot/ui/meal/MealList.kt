@@ -257,14 +257,14 @@ private fun MacroDots(carbs: Int?, fat: Int?, protein: Int?) {
             // The dot's color names the macro (carbs, fat, protein); the row's description says it in words.
             listOf(carbs to colors.macroCarbs, fat to colors.macroFat, protein to colors.macroProtein).forEachIndexed { i, (grams, color) ->
                 if (i > 0) append("   ")
-                withStyle(SpanStyle(color = color)) { append("● ") }
-                append(if (grams == null) dash else "$grams $unit")
+                // Non-breaking spaces keep each "● 40 g" whole; with large fonts the line wraps
+                // between macros instead of cutting values off (doc 10 §5.2).
+                withStyle(SpanStyle(color = color)) { append("● ") }
+                append(if (grams == null) dash else "$grams $unit")
             }
         },
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
     )
 }
 

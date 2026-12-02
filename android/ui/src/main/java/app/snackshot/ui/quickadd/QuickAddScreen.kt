@@ -121,7 +121,7 @@ fun QuickAddScreen(state: QuickAddState, actions: QuickAddActions, modifier: Mod
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.quick_add_title)) },
+                title = { Text(stringResource(R.string.quick_add_title), modifier = Modifier.semantics { heading() }) },
                 navigationIcon = {
                     IconButton(onClick = actions.onBack) {
                         Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
