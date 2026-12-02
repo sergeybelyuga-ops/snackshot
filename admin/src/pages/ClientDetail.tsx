@@ -6,7 +6,7 @@ import { ActionDialog, dateTime, ErrorNote, StatusBadge, useLoad } from "../ui.t
 type Action =
   | { kind: "status"; to: ClientStatus; label: string; danger?: boolean; text: string }
   | { kind: "test" }
-  | { kind: "grant" }
+  | { kind: "pictures" }
   | { kind: "delete" };
 
 /** Client detail (doc 11 §8.1): the record, its audit history and the admin actions. */
@@ -89,7 +89,7 @@ export function ClientDetailPage({ api, clientId }: { api: AdminApi; clientId: s
                 <button
                   className="button"
                   disabled={left <= 0}
-                  title={left <= 0 ? "No free pictures left: grant pictures first" : undefined}
+                  title={left <= 0 ? "No free pictures left: change pictures first" : undefined}
                   onClick={() => setAction({ kind: "status", to: "trial", label: "Resume", text: "The client goes back to the free trial and the APIUser is enabled again." })}
                 >
                   Resume
@@ -106,8 +106,8 @@ export function ClientDetailPage({ api, clientId }: { api: AdminApi; clientId: s
                 </button>
               )}
               {client.status !== "waitlisted" && (
-                <button className="button" onClick={() => setAction({ kind: "grant" })}>
-                  Grant pictures / reset trial
+                <button className="button" onClick={() => setAction({ kind: "pictures" })}>
+                  Change pictures
                 </button>
               )}
               <button className="button" onClick={() => setAction({ kind: "test" })}>
@@ -195,8 +195,9 @@ function change(before: Record<string, unknown> | null, after: Record<string, un
 
 function Dialog(props: { api: AdminApi; client: ClientDetail; action: Action; onDone: (c: ClientDetail) => void; onDeleted: () => void; onClose: () => void }) {
   const { api, client, action } = props;
-  const [extra, setExtra] = useState(10);
-  const [reset, setReset] = useState(false);
+  const [allowance, setAllowance] = useState(client.pictureAllowance);
+  const [used, setUsed] = useState(client.picturesUsed);
+  const count = (value: string) => Math.min(10_000, Math.max(0, Math.floor(Number(value) || 0)));
   const id = <code>{client.id}</code>;
 
   switch (action.kind) {
@@ -227,25 +228,37 @@ function Dialog(props: { api: AdminApi; client: ClientDetail; action: Action; on
           onClose={props.onClose}
         />
       );
-    case "grant":
+    case "pictures": {
+      const left = allowance - used;
+      const changed = allowance !== client.pictureAllowance || used !== client.picturesUsed;
       return (
         <ActionDialog
-          title="Grant pictures or reset the trial"
-          description={<p>An ended trial with pictures left goes back to Trial and its APIUser is enabled again.</p>}
-          confirmLabel="Apply"
-          onConfirm={async (reason) => props.onDone(await api.grantPictures(client.id, extra, reset, reason))}
+          title="Change pictures"
+          description={
+            <p>
+              Sets the free-picture limit and the pictures used to these values. The device keeps the used count, so a reinstall gets the same number. With pictures left an ended trial goes back to
+              Trial; with none left the trial ends.
+            </p>
+          }
+          confirmLabel="Save"
+          disabled={!changed}
+          onConfirm={async (reason) => props.onDone(await api.setPictures(client.id, allowance, used, reason))}
           onClose={props.onClose}
         >
-          <label className="field">
-            <span>Extra pictures (allowance now {client.pictureAllowance})</span>
-            <input type="number" min={0} max={1000} value={extra} onChange={(e) => setExtra(Math.max(0, Math.floor(Number(e.target.value) || 0)))} />
-          </label>
-          <label className="check">
-            <input type="checkbox" checked={reset} onChange={(e) => setReset(e.target.checked)} />
-            Reset pictures used to 0 (also on the device, so a reinstall doesn't bring the old count back)
-          </label>
+          <div className="field-row">
+            <label className="field">
+              <span>Picture limit</span>
+              <input type="number" min={0} max={10000} value={allowance} onChange={(e) => setAllowance(count(e.target.value))} />
+            </label>
+            <label className="field">
+              <span>Pictures used</span>
+              <input type="number" min={0} max={10000} value={used} onChange={(e) => setUsed(count(e.target.value))} />
+            </label>
+          </div>
+          <p className={left > 0 ? "muted" : "warn"}>{left > 0 ? `${left} pictures left after saving.` : "No pictures left after saving: the trial ends."}</p>
         </ActionDialog>
       );
+    }
     case "delete":
       return (
         <ActionDialog

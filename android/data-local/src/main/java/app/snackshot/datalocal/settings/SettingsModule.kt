@@ -10,6 +10,7 @@ import app.snackshot.datalocal.secure.DataStoreLogMealTokenStore
 import app.snackshot.datalocal.secure.KeystoreKeys
 import app.snackshot.domain.access.AiAccessCache
 import app.snackshot.domain.access.LogMealTokenStore
+import app.snackshot.domain.access.PendingPictureReports
 import app.snackshot.domain.access.TrialNotices
 import app.snackshot.domain.onboarding.OnboardingRepository
 import app.snackshot.domain.settings.SettingsRepository
@@ -48,6 +49,9 @@ abstract class SettingsModule {
 
     @Binds
     abstract fun aiAccessCache(impl: DataStoreAiAccessCache): AiAccessCache
+
+    @Binds
+    abstract fun pendingPictureReports(impl: DataStorePendingPictureReports): PendingPictureReports
 
     @Binds
     abstract fun trialNotices(impl: DataStoreTrialNotices): TrialNotices

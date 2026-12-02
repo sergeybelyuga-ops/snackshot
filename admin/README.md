@@ -5,7 +5,7 @@ The owner's console for the LogMeal Access Broker (doc 11 §8.1, F-33, WBS 9.3).
 | Page | What |
 | --- | --- |
 | Clients | All clients, newest first. Filter by status, search by client ID, device or LogMeal user. Shows how many pilot places are used. |
-| Client detail | The record and its audit history. Actions: Pause, Resume, Suspend, Grant pictures or reset the trial, Mark or unmark as test, Cancel access, and Delete. Each action asks for a reason, which is kept in the audit log. |
+| Client detail | The record and its audit history. Actions: Pause, Resume, Suspend, Change pictures (limit and used count), Mark or unmark as test, Cancel access, and Delete. Each action asks for a reason, which is kept in the audit log. |
 | Waitlist | Waiting clients in order. Approve (only into a free pilot place) or Reject. |
 | Metrics | Pilot totals per day or per week, with test devices shown or hidden. The app starts sending reports with WBS 10. |
 

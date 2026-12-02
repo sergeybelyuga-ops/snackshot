@@ -132,35 +132,35 @@ export async function setTest(deps: Deps, clientId: string, isTest: boolean, act
   return getClient(deps, clientId);
 }
 
-const MAX_GRANT = 1000;
+const MAX_PICTURES = 10_000;
 
 /**
- * `adminGrantPictures`: adds [extra] pictures to the allowance, or with [reset] starts the trial
- * over (pictures used back to 0, also on the device, so a reinstall doesn't bring the old count
- * back). A trial that ended and has pictures again goes back to Trial.
+ * `adminSetPictures`: sets the picture limit and the pictures used to exact values. The device
+ * counter follows the used count, so a reinstall gets the same number back. With pictures left an
+ * ended trial reopens; with none left a running trial ends.
  */
-export async function grantPictures(deps: Deps, clientId: string, grant: { extra: number; reset: boolean }, action: AdminAction) {
-  if (!Number.isInteger(grant.extra) || grant.extra < 0 || grant.extra > MAX_GRANT) throw badRequest(`extra must be an integer from 0 to ${MAX_GRANT}`);
-  if (grant.extra === 0 && !grant.reset) throw badRequest("Grant extra pictures, reset the trial, or both");
+export async function setPictures(deps: Deps, clientId: string, values: { pictureAllowance: number; picturesUsed: number }, action: AdminAction) {
+  for (const [name, value] of Object.entries(values)) {
+    if (!Number.isInteger(value) || value < 0 || value > MAX_PICTURES) throw badRequest(`${name} must be an integer from 0 to ${MAX_PICTURES}`);
+  }
   const r = refs(deps.db);
-  const reopen = await withClientLease(deps.db, clientId, deps.now, () =>
+  const after = await withClientLease(deps.db, clientId, deps.now, () =>
     deps.db.runTransaction(async (tx) => {
       const client = (await tx.get(r.client(clientId))).data() as ClientDoc;
       const deviceSnap = await tx.get(r.device(client.deviceId));
       if (client.status === "cancelled") throw new HttpError(409, "invalid_transition", "A cancelled client cannot get pictures");
-      const update: Partial<ClientDoc> = { pictureAllowance: client.pictureAllowance + grant.extra };
-      if (grant.reset) {
-        update.picturesUsed = 0;
-        const device = deviceSnap.data() as DeviceDoc | undefined;
-        if (device) tx.set(r.device(client.deviceId), { ...device, picturesUsed: 0 } satisfies DeviceDoc);
-      }
+      const update: Partial<ClientDoc> = { pictureAllowance: values.pictureAllowance, picturesUsed: values.picturesUsed };
+      const device = deviceSnap.data() as DeviceDoc | undefined;
+      if (device) tx.set(r.device(client.deviceId), { ...device, picturesUsed: values.picturesUsed } satisfies DeviceDoc);
       tx.update(r.client(clientId), update);
-      const after = { ...client, ...update };
-      writeAudit(deps.db, { clientId, action: grant.reset ? "trial_reset" : "pictures_granted", ...action, before: client, after }, deps.now(), tx);
-      return after.status === "trial_ended" && after.picturesUsed < after.pictureAllowance;
+      const next = { ...client, ...update };
+      writeAudit(deps.db, { clientId, action: "pictures_set", ...action, before: client, after: next }, deps.now(), tx);
+      return next;
     }),
   );
-  if (reopen) await transition(deps, clientId, "trial", { ...action, admin: true });
+  const left = after.picturesUsed < after.pictureAllowance;
+  if (after.status === "trial_ended" && left) await transition(deps, clientId, "trial", { ...action, admin: true });
+  if (after.status === "trial" && !left) await transition(deps, clientId, "trial_ended", { ...action, admin: true });
   return getClient(deps, clientId);
 }
 

@@ -36,6 +36,8 @@ export function ActionDialog(props: {
   description: ReactNode;
   confirmLabel: string;
   danger?: boolean;
+  /** Keeps Confirm disabled, for example while nothing was changed. */
+  disabled?: boolean;
   children?: ReactNode;
   onConfirm: (reason: string) => Promise<void>;
   onClose: () => void;
@@ -47,7 +49,7 @@ export function ActionDialog(props: {
   useEffect(() => {
     ref.current?.showModal();
   }, []);
-  const valid = reason.trim().length >= 3;
+  const valid = reason.trim().length >= 3 && !props.disabled;
 
   return (
     <dialog ref={ref} className="dialog" onClose={props.onClose} aria-labelledby="dialog-title">
@@ -72,7 +74,7 @@ export function ActionDialog(props: {
         <div className="dialog-text">{props.description}</div>
         {props.children}
         <label className="field">
-          <span>Reason (kept in the audit log)</span>
+          <span>Reason, required (kept in the audit log)</span>
           <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} required minLength={3} autoFocus />
         </label>
         <ErrorNote error={error} />

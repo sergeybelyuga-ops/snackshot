@@ -75,7 +75,6 @@ import app.snackshot.ui.state.SnackshotSnackbarHost
 import app.snackshot.ui.state.UiError
 import app.snackshot.ui.state.UiState
 import app.snackshot.ui.theme.Size
-import app.snackshot.ui.theme.SnackshotTheme
 import app.snackshot.ui.theme.Spacing
 import java.text.NumberFormat
 
@@ -271,7 +270,6 @@ fun HomeScreen(
                                 .padding(horizontal = Spacing.content),
                             verticalArrangement = Arrangement.spacedBy(Spacing.section),
                         ) {
-                            trial?.let { TrialChip(it) }
                             if (content == null) {
                                 SummarySkeleton()
                             } else {
@@ -333,40 +331,6 @@ private fun SyncStatus(chip: SyncChip, lastSyncTime: String?, onClick: () -> Uni
     ) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
         Text(label, style = MaterialTheme.typography.labelLarge)
-    }
-}
-
-/**
- * "57 of 90 free pictures left" while the trial runs (doc 10 §4.4). With 10 or fewer it turns to the
- * warning colour and says so in words too, never by colour alone.
- */
-@Composable
-private fun TrialChip(pictures: PictureAllowance) {
-    val low = pictures.isLow
-    val warning = SnackshotTheme.colors.statusBelow
-    val container = if (low) warning.container else MaterialTheme.colorScheme.surfaceContainerHigh
-    val content = if (low) warning.content else MaterialTheme.colorScheme.onSurfaceVariant
-    val text = if (low) {
-        stringResource(R.string.home_trial_low, pictures.left, pictures.limit)
-    } else {
-        stringResource(R.string.camera_trial, pictures.left, pictures.limit)
-    }
-    Row(
-        Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(container)
-            .heightIn(min = 32.dp)
-            .padding(horizontal = Spacing.medium, vertical = Spacing.grid),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.small),
-    ) {
-        Icon(
-            painterResource(if (low) R.drawable.ic_info else R.drawable.ic_photo_library),
-            contentDescription = null,
-            tint = content,
-            modifier = Modifier.size(18.dp),
-        )
-        Text(text, style = MaterialTheme.typography.labelLarge, color = content)
     }
 }
 

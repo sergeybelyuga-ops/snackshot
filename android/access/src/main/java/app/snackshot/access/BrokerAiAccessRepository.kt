@@ -57,6 +57,10 @@ class BrokerAiAccessRepository @Inject constructor(
         if (cache.read() == null) null else check(provisionIfMissing = false, force = false)
     }
 
+    override suspend fun refreshNow(): AccessCheck? = mutex.withLock {
+        if (cache.read() == null) null else check(provisionIfMissing = false, force = true)
+    }
+
     override suspend fun reportPicture(requestId: String): AccessCheck = mutex.withLock {
         val cached = cache.read() ?: return@withLock check(provisionIfMissing = true, force = false)
         try {

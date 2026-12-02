@@ -18,6 +18,7 @@ import app.snackshot.domain.nutrition.NutritionValues
 import app.snackshot.ui.FakeAccess
 import app.snackshot.ui.FakeImages
 import app.snackshot.ui.FakePendingMeals
+import app.snackshot.ui.FakePendingReports
 import app.snackshot.ui.MutableClock
 import app.snackshot.ui.TEST_NOW
 import app.snackshot.ui.TEST_ZONE
@@ -67,7 +68,7 @@ class RecognitionViewModelTest {
         calibrator = PortionCalibrator.PROVIDER_ONLY,
         pending = pending,
         images = images,
-        reporter = PictureReporter(access, this),
+        reporter = PictureReporter(access, FakePendingReports(), this),
         clock = clock,
         zone = { TEST_ZONE },
     )

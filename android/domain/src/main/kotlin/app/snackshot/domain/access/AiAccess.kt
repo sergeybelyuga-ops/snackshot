@@ -35,6 +35,18 @@ data class PictureAllowance(val used: Int, val limit: Int) {
     }
 }
 
+/**
+ * Picture reports not yet accepted by the broker (offline, broker busy). They are sent again at
+ * app start and on pull to refresh, so a used picture is always counted once (idempotent ids).
+ */
+interface PendingPictureReports {
+    suspend fun all(): Set<String>
+
+    suspend fun add(requestId: String)
+
+    suspend fun remove(requestId: String)
+}
+
 /** One-time notices about the free trial, kept on the device (doc 10 §2.3). */
 interface TrialNotices {
     /** The "only 10 free pictures left" heads-up was shown. */
@@ -112,6 +124,9 @@ interface AiAccessRepository {
 
     /** At app start: refreshes a stale status. Does nothing (returns null) before the first AI action. */
     suspend fun refreshIfStale(): AccessCheck?
+
+    /** Pull to refresh on Home: asks the broker now, whatever the cache says. Null before the first AI action. */
+    suspend fun refreshNow(): AccessCheck?
 
     /** Reports one successful recognition; idempotent by [requestId] (8–64 letters, digits, `-`, `_`). */
     suspend fun reportPicture(requestId: String): AccessCheck

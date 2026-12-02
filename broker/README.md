@@ -48,7 +48,7 @@ Hosting forwards `/api/**` to the same function, so the console calls `/api/v1/a
 | `adminGetClient` | The record and its last 50 audit records. Says whether a token is stored, never what it is. |
 | `adminSetStatus` | Pause, resume, suspend, cancel and so on, through the state machine. |
 | `adminSetTest` | Mark as test. The client stops taking a pilot place; LogMeal isn't touched. |
-| `adminGrantPictures` | Extra pictures and/or a trial reset (also on the device). An ended trial with pictures left goes back to Trial. |
+| `adminSetPictures` | Sets the picture limit and the pictures used (also on the device). With pictures left an ended trial goes back to Trial; with none left a trial ends. |
 | `adminApproveWaitlist` | Waitlisted to Trial, only into a free pilot place. |
 | `adminDeleteClient` | Deletes the APIUser and the record, which frees the place. The device keeps its count. This is also Reject on the Waitlist. |
 | `adminGetMetrics` | `metrics_daily` totals per day and per ISO week, with test reports hidden unless asked. |
@@ -85,7 +85,7 @@ npm --prefix functions run lint; npm --prefix functions run typecheck
 | `pictures.test.ts` | Picture idempotency (also concurrent), trial end at 90 and disable, in-flight pictures, Delete all data |
 | `state-machine.test.ts` | Allowed transitions, idempotency, audit, cancel, waitlist approval, LogMeal down and the hourly reconcile, per-client leases |
 | `cost.test.ts` | Kill switch (emulator and Remote Config), credit alarms per threshold and month |
-| `admin.test.ts` | Admin claim required (anonymous, e-mail and non-boolean claims refused), Clients list and pilot count, Client detail without tokens, status changes with reason and audit, Mark as test, granted pictures and trial reset, waitlist approve and reject, metrics per day and week |
+| `admin.test.ts` | Admin claim required (anonymous, e-mail and non-boolean claims refused), Clients list and pilot count, Client detail without tokens, status changes with reason and audit, Mark as test, setting the picture limit and used count, waitlist approve and reject, metrics per day and week |
 | `rules.test.ts` | Deny-all for every collection: signed out, anonymous app user, admin claim |
 | `e2e/api.e2e.ts` | The deployed function shape end to end |
 
