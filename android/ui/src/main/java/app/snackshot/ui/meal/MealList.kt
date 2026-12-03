@@ -116,7 +116,11 @@ fun MealRow(
     val fat = meal.values.fatGrams?.roundToInt()
     val protein = meal.values.proteinGrams?.roundToInt()
     val grams = meal.grams?.roundToInt()?.takeIf { showGrams }
-    val description = stringResource(R.string.home_a11y_meal, name, type, time, kcal, protein ?: 0, carbs ?: 0, fat ?: 0)
+    val macros = listOf(R.string.a11y_protein to protein, R.string.a11y_carbs to carbs, R.string.a11y_fat to fat).map { (label, grams) ->
+        val macro = stringResource(label)
+        if (grams == null) stringResource(R.string.a11y_macro_unknown, macro) else stringResource(R.string.a11y_macro_grams, macro, grams)
+    }
+    val description = stringResource(R.string.home_a11y_meal, name, type, time, kcal, macros.joinToString(", "))
     val openLabel = stringResource(R.string.meal_open)
     val editLabel = stringResource(R.string.meal_menu_edit)
     val deleteLabel = stringResource(R.string.meal_menu_delete)
@@ -257,14 +261,14 @@ private fun MacroDots(carbs: Int?, fat: Int?, protein: Int?) {
             // The dot's color names the macro (carbs, fat, protein); the row's description says it in words.
             listOf(carbs to colors.macroCarbs, fat to colors.macroFat, protein to colors.macroProtein).forEachIndexed { i, (grams, color) ->
                 if (i > 0) append("   ")
-                withStyle(SpanStyle(color = color)) { append("● ") }
-                append(if (grams == null) dash else "$grams $unit")
+                // Non-breaking spaces keep each "● 40 g" whole; with large fonts the line wraps
+                // between macros instead of cutting values off (doc 10 §5.2).
+                withStyle(SpanStyle(color = color)) { append("● ") }
+                append(if (grams == null) dash else "$grams $unit")
             }
         },
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
     )
 }
 

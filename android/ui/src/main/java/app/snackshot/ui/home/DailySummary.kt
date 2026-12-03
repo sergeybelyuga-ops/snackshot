@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -223,16 +224,17 @@ private fun MacroPill(line: MacroLine, sumGrams: Double, progress: Float) {
     val fillColor = lerp(base, line.color, if (dark) 0.62f else 0.38f)
     val iconTint = if (dark) line.color else lerp(line.color, Color.Black, 0.35f)
 
+    // At least 56 dp, taller with large fonts so the values are never cut (doc 10 §5.2).
     Box(
         Modifier
             .fillMaxWidth()
-            .height(PILL_HEIGHT)
+            .heightIn(min = PILL_HEIGHT)
             .clip(RoundedCornerShape(PILL_CORNER))
             .background(trackColor),
     ) {
-        if (fraction > 0f) Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).background(fillColor))
+        if (fraction > 0f) Box(Modifier.matchParentSize()) { Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).background(fillColor)) }
         Row(
-            Modifier.fillMaxSize().padding(horizontal = Spacing.small),
+            Modifier.fillMaxWidth().heightIn(min = PILL_HEIGHT).padding(horizontal = Spacing.small, vertical = Spacing.grid),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {

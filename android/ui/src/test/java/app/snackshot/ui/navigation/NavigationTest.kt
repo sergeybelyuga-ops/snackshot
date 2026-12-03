@@ -36,6 +36,7 @@ import app.snackshot.ui.FakeTrialNotices
 import app.snackshot.ui.MutableClock
 import app.snackshot.ui.TEST_ZONE
 import app.snackshot.ui.access.AiStatusViewModel
+import app.snackshot.ui.assertActionsAccessible
 import app.snackshot.ui.capture.CameraViewModel
 import app.snackshot.ui.capture.RecognitionViewModel
 import app.snackshot.ui.dashboard.DashboardViewModel
@@ -48,6 +49,7 @@ import app.snackshot.ui.home.HomeViewModel
 import app.snackshot.ui.meal.MealDeleter
 import app.snackshot.ui.meal.MealSaver
 import app.snackshot.ui.meal.PictureReporter
+import app.snackshot.ui.quickAddMeal
 import app.snackshot.ui.quickadd.QuickAddViewModel
 import app.snackshot.ui.review.MealReviewViewModel
 import app.snackshot.ui.settings.PreferencesViewModel
@@ -119,7 +121,7 @@ class NavigationTest {
         @Composable
         override fun goalDetail(): GoalDetailViewModel = viewModel { GoalDetailViewModel(createSavedStateHandle(), goals) }
 
-        // The capture flow has its own tests; navigation here never opens it.
+        // The camera flow has its own tests; navigation here never opens it.
         @Composable
         override fun camera(): CameraViewModel = error("not used")
 
@@ -127,7 +129,19 @@ class NavigationTest {
         override fun recognition(): RecognitionViewModel = error("not used")
 
         @Composable
-        override fun review(): MealReviewViewModel = error("not used")
+        override fun review(): MealReviewViewModel = viewModel {
+            MealReviewViewModel(
+                createSavedStateHandle(),
+                meals,
+                MealDeleter(meals),
+                FakePendingMeals(),
+                FakeImages(tmpDir()),
+                MealSaver(meals, clock),
+                clock,
+            ) {
+                TEST_ZONE
+            }
+        }
 
         @Composable
         override fun dashboard(): DashboardViewModel = viewModel {
@@ -287,5 +301,46 @@ class NavigationTest {
         compose.onNodeWithText("Clear all goals?").assertIsDisplayed()
         compose.onNodeWithText("Clear goal").performClick()
         assertTrue(goals.state.value.isEmpty)
+    }
+
+    /**
+     * WBS 11.2 (doc 10 §5.1): on every screen reachable from the tabs, each clickable element has a
+     * label for TalkBack and a touch target of at least 48 × 48 dp.
+     */
+    @Test
+    fun `every action on the main screens has a label and a 48 dp touch target`() {
+        meals.meals.value = listOf(quickAddMeal("a", clock.instant().minusSeconds(3_600), kcal = 420.0, name = "Soup"))
+        launch(welcomeCompleted = false)
+        compose.assertActionsAccessible("Welcome")
+        compose.onNodeWithText("Privacy details").performClick()
+        compose.assertActionsAccessible("Privacy details")
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("Continue").performClick()
+        compose.assertActionsAccessible("Home")
+        compose.onNodeWithContentDescription("Soup", substring = true).performClick()
+        compose.assertActionsAccessible("Meal review (saved)")
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithContentDescription(
+            "Take a photo",
+            substring = true,
+        ).performCustomAccessibilityActionWithLabel("Switch to Manual add")
+        compose.onNodeWithContentDescription("Manual add", substring = true).performClick()
+        compose.assertActionsAccessible("Quick add")
+        compose.onNodeWithText("Cancel").performClick()
+        for (label in listOf("Dashboard", "History", "Settings")) {
+            tab(label).performClick()
+            compose.assertActionsAccessible(label)
+        }
+        for (page in listOf(
+            "Google Health Connect",
+            "Image retention policy",
+            "Theme",
+            "Recognition language and region",
+            "Nutrition preferences",
+        )) {
+            compose.onNodeWithText(page).performScrollTo().performClick()
+            compose.assertActionsAccessible(page)
+            compose.onNodeWithContentDescription("Back").performClick()
+        }
     }
 }

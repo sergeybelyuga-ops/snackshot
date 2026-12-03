@@ -68,7 +68,15 @@ fun SettingsPage(
         contentWindowInsets = contentWindowInsets,
         topBar = {
             TopAppBar(
-                title = { Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal)) },
+                title = {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal),
+                        modifier = Modifier.semantics {
+                            heading()
+                        },
+                    )
+                },
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) {
