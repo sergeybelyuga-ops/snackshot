@@ -116,7 +116,11 @@ fun MealRow(
     val fat = meal.values.fatGrams?.roundToInt()
     val protein = meal.values.proteinGrams?.roundToInt()
     val grams = meal.grams?.roundToInt()?.takeIf { showGrams }
-    val description = stringResource(R.string.home_a11y_meal, name, type, time, kcal, protein ?: 0, carbs ?: 0, fat ?: 0)
+    val macros = listOf(R.string.a11y_protein to protein, R.string.a11y_carbs to carbs, R.string.a11y_fat to fat).map { (label, grams) ->
+        val macro = stringResource(label)
+        if (grams == null) stringResource(R.string.a11y_macro_unknown, macro) else stringResource(R.string.a11y_macro_grams, macro, grams)
+    }
+    val description = stringResource(R.string.home_a11y_meal, name, type, time, kcal, macros.joinToString(", "))
     val openLabel = stringResource(R.string.meal_open)
     val editLabel = stringResource(R.string.meal_menu_edit)
     val deleteLabel = stringResource(R.string.meal_menu_delete)

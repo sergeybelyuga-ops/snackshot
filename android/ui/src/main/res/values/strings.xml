@@ -102,7 +102,13 @@
     <string name="home_empty_title">No meals yet</string>
     <string name="home_empty_body">Log your first meal with the button below: take a photo, pick one from your gallery, or add it by hand.</string>
     <string name="home_meal_meta">%1$s · %2$s</string>
-    <string name="home_a11y_meal">%1$s, %2$s at %3$s, %4$d kilocalories, protein %5$d grams, carbs %6$d grams, fat %7$d grams</string>
+    <string name="home_a11y_meal">%1$s, %2$s at %3$s, %4$d kilocalories, %5$s</string>
+    <!-- One macro in a meal's TalkBack description; an empty value is "not entered", never 0 (doc 10 §5.1). -->
+    <string name="a11y_macro_grams">%1$s %2$d grams</string>
+    <string name="a11y_macro_unknown">%1$s not entered</string>
+    <string name="a11y_protein">protein</string>
+    <string name="a11y_carbs">carbs</string>
+    <string name="a11y_fat">fat</string>
     <string name="home_sync_local">On device</string>
     <string name="home_error">Couldn\'t load your meals</string>
     <string name="home_error_detail">Your meals are still on this phone. Try again, or add a meal with Quick add.</string>
