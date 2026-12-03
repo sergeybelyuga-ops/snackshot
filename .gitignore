@@ -30,3 +30,6 @@ broker/seed/emulator-export/
 # IDE
 .idea/
 *.iml
+
+# E2E smoke screenshots (tools/e2e/smoke.py)
+tools/e2e/out/
