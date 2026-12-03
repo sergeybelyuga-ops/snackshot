@@ -288,10 +288,12 @@ class BrokerAiAccessRepositoryTest {
         server.enqueue(view())
         repository.ensureAccess()
         take()
+        server.enqueue(view()) // provision first: attaches a renewed anonymous sign-in to this device's record
         server.enqueue(MockResponse.Builder().code(204).build())
 
         assertTrue(repository.deleteAccount())
 
+        assertEquals("/api/v1/logmeal/provision", take().path)
         val request = take()
         assertEquals("DELETE", request.method)
         assertEquals("/api/v1/account", request.path)

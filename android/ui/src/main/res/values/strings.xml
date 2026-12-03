@@ -139,7 +139,7 @@
 
     <!-- S-16 AI recognition row (doc 10 §4.12) -->
     <string name="settings_metrics_title">Product metrics</string>
-    <string name="settings_metrics_support">Anonymous daily counts. No personal data, food names or photos.</string>
+    <string name="settings_metrics_support">Anonymous daily counts, no personal data</string>
     <string name="ai_settings_title">AI recognition</string>
     <string name="ai_settings_not_started">Your first 90 AI pictures are free · no registration needed</string>
     <string name="ai_settings_trial">%1$d of %2$d free pictures left · no registration needed</string>
@@ -604,4 +604,40 @@
     <string name="hc_disconnect_title">Disconnect Health Connect?</string>
     <string name="hc_disconnect_text">Meals stay on this device. Snackshot stops syncing with Health Connect and gives up its access. Meals already in Health Connect are not deleted.</string>
     <string name="hc_disconnect">Disconnect</string>
+
+    <!-- S-16 Theme, Image retention, Recognition language, S-17 Delete all data (WBS 11.1) -->
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_theme_system_support">Follows your phone\'s setting</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_retention_title">Image retention policy</string>
+    <string name="settings_retention_intro">Meal photos are kept only on this phone. Choose how long. Meals always keep their values, with or without a photo.</string>
+    <string name="settings_retention_30">Keep for 30 days</string>
+    <string name="settings_retention_30_support">Older photos are deleted automatically</string>
+    <string name="settings_retention_365">Keep for 365 days</string>
+    <string name="settings_retention_365_support">Default</string>
+    <string name="settings_retention_none">Do not keep photos</string>
+    <string name="settings_retention_none_support">Deleted when the meal is saved</string>
+    <string name="settings_retention_note">The original camera picture is always deleted right after processing.</string>
+    <string name="settings_retention_confirm_title">Delete older photos?</string>
+    <string name="settings_retention_confirm_30">Photos older than 30 days are deleted now. Their meals stay, with all values.</string>
+    <string name="settings_retention_confirm_none">All meal photos on this phone are deleted now. Their meals stay, with all values.</string>
+    <string name="settings_retention_confirm_action">Delete photos</string>
+    <string name="settings_locale_title">Recognition language and region</string>
+    <string name="settings_locale_intro">AI recognition uses them to name dishes and find regional food. Only the language and region are sent, nothing else about you.</string>
+    <string name="settings_locale_language">Language</string>
+    <string name="settings_locale_country">Region</string>
+    <string name="settings_locale_follow_phone">Same as this phone</string>
+    <string name="settings_locale_now">Now: %1$s</string>
+    <string name="settings_locale_search">Search</string>
+    <string name="settings_locale_saving">Updating AI recognition…</string>
+    <string name="settings_locale_failed">Saved on this phone, but AI recognition couldn\'t be updated. Check your connection and try again.</string>
+    <string name="settings_delete_title_short">Delete all data</string>
+    <string name="settings_delete_support">Meals, photos, goals and settings on this phone, and your AI access record</string>
+    <string name="settings_delete_title">Delete all data?</string>
+    <string name="settings_delete_text">Your meals, photos, goals and settings are deleted from this phone, and your AI access record from the Snackshot service. The free pictures you used are not reset. Meals already shared with Google Health Connect stay there; Snackshot stops sharing. This can\'t be undone.</string>
+    <string name="settings_delete_action">Delete</string>
+    <string name="settings_delete_working">Deleting…</string>
+    <string name="settings_delete_failed">Couldn\'t reach the Snackshot service. Nothing was deleted. Check your connection and try again.</string>
 </resources>

@@ -1,5 +1,7 @@
 package app.snackshot.ui.navigation
 
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -17,7 +19,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,7 +50,12 @@ import app.snackshot.ui.home.HomeRoute
 import app.snackshot.ui.privacy.PrivacyDetailsScreen
 import app.snackshot.ui.quickadd.QuickAddRoute as QuickAddScreenRoute
 import app.snackshot.ui.review.MealReviewRoute as MealReviewScreenRoute
+import app.snackshot.ui.settings.DeleteAllDialog
+import app.snackshot.ui.settings.DeleteState
+import app.snackshot.ui.settings.RecognitionLocaleScreenRoute
+import app.snackshot.ui.settings.RetentionScreenRoute
 import app.snackshot.ui.settings.SettingsScreen
+import app.snackshot.ui.settings.ThemeScreenRoute
 import app.snackshot.ui.welcome.WelcomeScreen
 import kotlin.reflect.KClass
 
@@ -232,6 +243,11 @@ fun SnackshotNavHost(
                     onPrivacyDetails = { navController.navigate(PrivacyDetailsRoute) },
                 )
             }
+            composable<ThemeRoute> { ThemeScreenRoute(viewModels.preferences(), onBack = { navController.popBackStack() }) }
+            composable<RetentionRoute> { RetentionScreenRoute(viewModels.preferences(), onBack = { navController.popBackStack() }) }
+            composable<RecognitionLocaleRoute> {
+                RecognitionLocaleScreenRoute(viewModels.preferences(), onBack = { navController.popBackStack() })
+            }
             composable<SettingsRoute> {
                 val goals by viewModels.nutritionPreferences().goals.collectAsStateWithLifecycle()
                 val healthConnect by viewModels.healthConnect().state.collectAsStateWithLifecycle()
@@ -240,6 +256,24 @@ fun SnackshotNavHost(
                 val aiSheet by ai.sheet.collectAsStateWithLifecycle()
                 val metrics = viewModels.productMetrics()
                 val metricsEnabled by metrics.enabled.collectAsStateWithLifecycle()
+                val prefs = viewModels.preferences()
+                val preferences by prefs.state.collectAsStateWithLifecycle()
+                val recognitionLocale by prefs.effectiveLocale.collectAsStateWithLifecycle()
+                val deleteState by prefs.delete.collectAsStateWithLifecycle()
+                var confirmDelete by rememberSaveable { mutableStateOf(false) }
+                val context = LocalContext.current
+                // Everything is gone: start again as a new install, at Welcome.
+                LaunchedEffect(deleteState) { if (deleteState == DeleteState.DONE) restartApp(context) }
+                if (confirmDelete || deleteState == DeleteState.DELETING || deleteState == DeleteState.FAILED) {
+                    DeleteAllDialog(
+                        state = deleteState,
+                        onConfirm = prefs::deleteAll,
+                        onDismiss = {
+                            confirmDelete = false
+                            prefs.deleteDismissed()
+                        },
+                    )
+                }
                 aiSheet?.let { sheet ->
                     AiAccessSheet(
                         sheet = sheet,
@@ -259,6 +293,12 @@ fun SnackshotNavHost(
                     onAiStatus = ai::open,
                     metricsEnabled = metricsEnabled,
                     onMetricsEnabled = metrics::setEnabled,
+                    preferences = preferences,
+                    recognitionLocale = recognitionLocale,
+                    onRetention = { navController.navigate(RetentionRoute) },
+                    onTheme = { navController.navigate(ThemeRoute) },
+                    onRecognitionLocale = { navController.navigate(RecognitionLocaleRoute) },
+                    onDeleteAll = { confirmDelete = true },
                     environmentName = environmentName,
                     onPrivacyDetails = { navController.navigate(PrivacyDetailsRoute) },
                     onNutritionPreferences = { navController.navigate(NutritionPreferencesRoute) },
@@ -307,4 +347,11 @@ private fun NavHostController.navigateToTab(tab: Tab) {
         launchSingleTop = true
         restoreState = true
     }
+}
+
+/** After "Delete all data": a fresh process, so no screen or cache keeps anything from before. */
+private fun restartApp(context: Context) {
+    val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
+    context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+    Runtime.getRuntime().exit(0)
 }

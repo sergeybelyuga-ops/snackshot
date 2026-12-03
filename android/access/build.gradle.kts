@@ -18,6 +18,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // Plain JVM tests: android.util.Log calls are no-ops there.
+    testOptions.unitTests.isReturnDefaultValues = true
 }
 
 dependencies {

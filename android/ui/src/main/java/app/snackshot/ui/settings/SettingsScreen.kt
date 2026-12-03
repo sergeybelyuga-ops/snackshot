@@ -10,8 +10,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
+import app.snackshot.domain.access.RecognitionLocale
 import app.snackshot.domain.nutrition.NutritionGoals
+import app.snackshot.domain.settings.AppSettings
 import app.snackshot.ui.R
 import app.snackshot.ui.access.AiStatus
 import app.snackshot.ui.healthconnect.HealthConnectUiState
@@ -21,8 +24,7 @@ import app.snackshot.ui.home.formatInt
 import app.snackshot.ui.theme.Spacing
 
 /**
- * S-16 Settings hub (prototype `s16_settings.html`, `view-settings`). Only the sections that work
- * today are shown; image retention and theme arrive with their increments (WBS 11.1).
+ * S-16 Settings hub (prototype `s16_settings.html`, `view-settings`, doc 10 §4.12, WBS 11.1).
  */
 @Composable
 fun SettingsScreen(
@@ -37,6 +39,12 @@ fun SettingsScreen(
     onAiStatus: () -> Unit = {},
     metricsEnabled: Boolean? = null,
     onMetricsEnabled: (Boolean) -> Unit = {},
+    preferences: AppSettings? = null,
+    recognitionLocale: RecognitionLocale? = null,
+    onRetention: () -> Unit = {},
+    onTheme: () -> Unit = {},
+    onRecognitionLocale: () -> Unit = {},
+    onDeleteAll: () -> Unit = {},
 ) {
     SettingsPage(
         title = stringResource(R.string.nav_settings),
@@ -45,9 +53,10 @@ fun SettingsScreen(
         // A tab: the NavigationBar below handles the bottom inset.
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
     ) {
-        ListGroup(count = 5) { i, shape ->
-            when (i) {
-                0 -> ListRow(
+        // Order of the prototype (`s16_settings.html`), plus recognition language and product metrics (doc 10 §4.12).
+        val rows = buildList<@Composable (Shape) -> Unit> {
+            add { shape ->
+                ListRow(
                     title = stringResource(R.string.ai_settings_title),
                     support = aiStatus?.let { aiSummary(it) },
                     shape = shape,
@@ -56,7 +65,9 @@ fun SettingsScreen(
                     leading = { RowIcon(R.drawable.ic_photo_camera) },
                     trailing = { if (aiStatus?.opensSheet == true) Chevron() },
                 )
-                1 -> ListRow(
+            }
+            add { shape ->
+                ListRow(
                     title = stringResource(R.string.hc_settings_title),
                     support = healthConnect?.let { healthConnectSummary(it) },
                     shape = shape,
@@ -64,7 +75,49 @@ fun SettingsScreen(
                     leading = { RowIcon(R.drawable.ic_sync) },
                     trailing = { Chevron() },
                 )
-                3 -> ListRow(
+            }
+            add { shape ->
+                ListRow(
+                    title = stringResource(R.string.settings_retention_title),
+                    support = preferences?.let { stringResource(retentionName(it.imageRetention)) },
+                    shape = shape,
+                    onClick = onRetention,
+                    leading = { RowIcon(R.drawable.ic_photo_library) },
+                    trailing = { Chevron() },
+                )
+            }
+            add { shape ->
+                ListRow(
+                    title = stringResource(R.string.goals_title),
+                    support = goalsSummary(goals),
+                    shape = shape,
+                    onClick = onNutritionPreferences,
+                    leading = { RowIcon(R.drawable.ic_nutrition) },
+                    trailing = { Chevron() },
+                )
+            }
+            add { shape ->
+                ListRow(
+                    title = stringResource(R.string.settings_theme_title),
+                    support = preferences?.let { stringResource(themeName(it.theme)) },
+                    shape = shape,
+                    onClick = onTheme,
+                    leading = { RowIcon(R.drawable.ic_contrast) },
+                    trailing = { Chevron() },
+                )
+            }
+            add { shape ->
+                ListRow(
+                    title = stringResource(R.string.settings_locale_title),
+                    support = recognitionLocale?.let { "${languageName(it.language)} · ${countryName(it.country)}" },
+                    shape = shape,
+                    onClick = onRecognitionLocale,
+                    leading = { RowIcon(R.drawable.ic_language) },
+                    trailing = { Chevron() },
+                )
+            }
+            add { shape ->
+                ListRow(
                     title = stringResource(R.string.settings_metrics_title),
                     support = stringResource(R.string.settings_metrics_support),
                     shape = shape,
@@ -78,15 +131,9 @@ fun SettingsScreen(
                         )
                     },
                 )
-                2 -> ListRow(
-                    title = stringResource(R.string.goals_title),
-                    support = goalsSummary(goals),
-                    shape = shape,
-                    onClick = onNutritionPreferences,
-                    leading = { RowIcon(R.drawable.ic_nutrition) },
-                    trailing = { Chevron() },
-                )
-                else -> ListRow(
+            }
+            add { shape ->
+                ListRow(
                     title = stringResource(R.string.welcome_privacy_details),
                     support = stringResource(R.string.settings_privacy_support),
                     shape = shape,
@@ -95,6 +142,16 @@ fun SettingsScreen(
                     trailing = { Chevron() },
                 )
             }
+        }
+        ListGroup(count = rows.size) { i, shape -> rows[i](shape) }
+        ListGroup(count = 1) { _, shape ->
+            ListRow(
+                title = stringResource(R.string.settings_delete_title_short),
+                support = stringResource(R.string.settings_delete_support),
+                shape = shape,
+                onClick = onDeleteAll,
+                leading = { RowIcon(R.drawable.ic_delete) },
+            )
         }
         Footnote(R.drawable.ic_smartphone, stringResource(R.string.settings_storage_note))
         Text(

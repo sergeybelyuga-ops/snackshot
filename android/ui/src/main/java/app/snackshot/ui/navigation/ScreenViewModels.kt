@@ -13,6 +13,7 @@ import app.snackshot.ui.history.HistoryViewModel
 import app.snackshot.ui.home.HomeViewModel
 import app.snackshot.ui.quickadd.QuickAddViewModel
 import app.snackshot.ui.review.MealReviewViewModel
+import app.snackshot.ui.settings.PreferencesViewModel
 import app.snackshot.ui.settings.ProductMetricsViewModel
 
 /**
@@ -55,6 +56,9 @@ interface ScreenViewModels {
 
     @Composable
     fun productMetrics(): ProductMetricsViewModel
+
+    @Composable
+    fun preferences(): PreferencesViewModel
 }
 
 object HiltScreenViewModels : ScreenViewModels {
@@ -93,4 +97,7 @@ object HiltScreenViewModels : ScreenViewModels {
 
     @Composable
     override fun productMetrics(): ProductMetricsViewModel = hiltViewModel()
+
+    @Composable
+    override fun preferences(): PreferencesViewModel = hiltViewModel()
 }

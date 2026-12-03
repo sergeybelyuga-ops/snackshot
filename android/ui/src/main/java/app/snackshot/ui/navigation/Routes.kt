@@ -16,6 +16,13 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object SettingsRoute
 
+/** S-16 sub-pages (WBS 11.1). */
+@Serializable data object ThemeRoute
+
+@Serializable data object RetentionRoute
+
+@Serializable data object RecognitionLocaleRoute
+
 /** S-09. [fromDraft]: opened from a failed recognition, keeping its photo and time (doc 10 §4.8). */
 @Serializable data class QuickAddRoute(val fromDraft: Boolean = false)
 

@@ -8,9 +8,14 @@ import app.snackshot.datalocal.db.SnackshotDatabase
 import app.snackshot.datalocal.testMeal
 import app.snackshot.datalocal.testReviewDraft
 import app.snackshot.domain.meal.MealId
+import app.snackshot.domain.meal.MealSource
 import app.snackshot.domain.meal.PendingMeal
 import app.snackshot.domain.meal.PendingMealStore
 import app.snackshot.domain.meal.RetentionReport
+import app.snackshot.domain.settings.AppSettings
+import app.snackshot.domain.settings.ImageRetentionChoice
+import app.snackshot.domain.settings.SettingsRepository
+import app.snackshot.domain.settings.ThemePreference
 import java.io.File
 import java.time.Clock
 import java.time.Duration
@@ -58,7 +63,22 @@ class ImageRetentionCleanerTest {
         }
     }
 
-    private val cleaner by lazy { ImageRetentionCleaner(dirs, db, pending, clock) }
+    private val settingsFlow = MutableStateFlow(AppSettings())
+    private val settings = object : SettingsRepository {
+        override val settings = settingsFlow
+
+        override suspend fun setProductMetricsEnabled(enabled: Boolean) = Unit
+
+        override suspend fun setTheme(theme: ThemePreference) = Unit
+
+        override suspend fun setRecognitionLocale(language: String?, country: String?) = Unit
+
+        override suspend fun setImageRetention(choice: ImageRetentionChoice) {
+            settingsFlow.value = settingsFlow.value.copy(imageRetention = choice)
+        }
+    }
+
+    private val cleaner by lazy { ImageRetentionCleaner(dirs, db, pending, clock, settings) }
 
     @After fun close() = db.close()
 
@@ -83,6 +103,26 @@ class ImageRetentionCleanerTest {
         assertEquals("No sync change for a photo", versionBefore, db.syncState().get("old")!!.clientRecordVersion)
         assertEquals(recent, meals.getMeal(MealId("recent"))!!.imageRef)
         assertNotNull(images.fileFor(recent))
+    }
+
+    @Test
+    fun `with 30 days or no photos kept, older photos go at once, the draft's photo stays`() = runTest {
+        val month = photo(Duration.ofDays(31))
+        val week = photo(Duration.ofDays(7))
+        meals.save(testMeal("month", month))
+        meals.save(testMeal("week", week))
+        settings.setImageRetention(ImageRetentionChoice.DAYS_30)
+
+        assertEquals(1, cleaner.run().expiredDeleted)
+        assertNull(images.fileFor(month))
+        assertNotNull(images.fileFor(week))
+
+        val draft = photo(Duration.ZERO)
+        pendingFlow.value = PendingMeal.AwaitingRecognition(MealSource.PHOTO, draft, now, ZoneOffset.UTC)
+        settings.setImageRetention(ImageRetentionChoice.NONE)
+        assertEquals(1, cleaner.run().expiredDeleted)
+        assertNull(images.fileFor(week))
+        assertNotNull("the draft is still being reviewed", images.fileFor(draft))
     }
 
     @Test

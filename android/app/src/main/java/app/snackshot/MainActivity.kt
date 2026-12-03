@@ -1,16 +1,26 @@
 package app.snackshot
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import app.snackshot.domain.EnvironmentConfig
 import app.snackshot.domain.metrics.ProductMetrics
+import app.snackshot.domain.settings.SettingsRepository
+import app.snackshot.domain.settings.ThemePreference
 import app.snackshot.domain.sync.SyncRequester
 import app.snackshot.ui.SnackshotApp
 import app.snackshot.ui.theme.SnackshotTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.flow.map
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -20,13 +30,28 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var metrics: ProductMetrics
 
+    @Inject lateinit var settings: SettingsRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // Health Connect's privacy-policy links (permissions rationale) open S-01A Privacy details.
         val showPrivacy = intent?.action in PRIVACY_ACTIONS
         setContent {
-            SnackshotTheme {
+            // S-16 Theme: the phone's setting unless Light or Dark was chosen.
+            val theme by remember { settings.settings.map { it.theme } }.collectAsState(initial = ThemePreference.SYSTEM)
+            val dark = when (theme) {
+                ThemePreference.SYSTEM -> isSystemInDarkTheme()
+                ThemePreference.LIGHT -> false
+                ThemePreference.DARK -> true
+            }
+            // The status and navigation bar icons follow the app's theme, not only the phone's.
+            DisposableEffect(dark) {
+                val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose {}
+            }
+            SnackshotTheme(darkTheme = dark) {
                 SnackshotApp(environmentName = environment.name, openPrivacyDetails = showPrivacy)
             }
         }

@@ -123,9 +123,21 @@ class FakeAccess : AiAccessRepository {
         return next
     }
 
-    override suspend fun updateProfile(language: String, country: String) = true
+    var profileOk = true
+    val profiles = mutableListOf<Pair<String, String>>()
 
-    override suspend fun deleteAccount() = true
+    override suspend fun updateProfile(language: String, country: String): Boolean {
+        profiles += language to country
+        return profileOk
+    }
+
+    var deleteOk = true
+    var deleteCalls = 0
+
+    override suspend fun deleteAccount(): Boolean {
+        deleteCalls++
+        return deleteOk
+    }
 
     companion object {
         fun access(status: AiAccessStatus = AiAccessStatus.TRIAL, used: Int = 0, aiEnabled: Boolean = true) =
@@ -312,6 +324,10 @@ class FakeSettings(initial: app.snackshot.domain.settings.AppSettings = app.snac
 
     override suspend fun setRecognitionLocale(language: String?, country: String?) {
         value.value = value.value.copy(recognitionLanguage = language, recognitionCountry = country)
+    }
+
+    override suspend fun setImageRetention(choice: app.snackshot.domain.settings.ImageRetentionChoice) {
+        value.value = value.value.copy(imageRetention = choice)
     }
 }
 
