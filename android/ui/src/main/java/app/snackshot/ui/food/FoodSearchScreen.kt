@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -128,7 +127,7 @@ fun FoodSearchScreen(
     modifier: Modifier = Modifier,
 ) {
     Scaffold(modifier = modifier, contentWindowInsets = WindowInsets.safeDrawing) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize().imePadding()) {
+        Column(Modifier.padding(padding).fillMaxSize()) {
             SearchBar(content.query, onQuery, onBack, Modifier.padding(horizontal = Spacing.content, vertical = Spacing.small))
             val list = PaddingValues(start = Spacing.content, end = Spacing.content, bottom = Spacing.section)
             when {

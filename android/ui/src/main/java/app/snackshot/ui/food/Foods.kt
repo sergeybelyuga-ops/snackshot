@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
@@ -168,7 +167,7 @@ fun FoodPickerDialog(
             },
         ) { padding ->
             Column(
-                Modifier.padding(padding).fillMaxSize().imePadding(),
+                Modifier.padding(padding).fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(Spacing.small),
             ) {
                 FoodSearchField(query, onQuery, Modifier.padding(horizontal = Spacing.content))
