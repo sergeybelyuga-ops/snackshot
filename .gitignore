@@ -12,6 +12,7 @@ docs/competitors_UI/video/
 
 # Android
 .gradle/
+.kotlin/
 build/
 local.properties
 *.jks
