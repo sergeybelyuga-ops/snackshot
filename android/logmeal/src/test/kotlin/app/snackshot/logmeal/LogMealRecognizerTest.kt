@@ -108,6 +108,34 @@ class LogMealRecognizerTest {
     }
 
     @Test
+    fun `a large item in the middle beats a slightly more likely one in the corner`() = runTest {
+        enqueueDish("cola", nutrition = "cola-center-fries-corner", segmentation = "cola-center-fries-corner")
+
+        val r = success().recognition
+
+        assertEquals("cola drink", r.foodName)
+        assertEquals(RecognitionRef(1000007, 1), r.ref)
+        assertEquals(370.0, r.grams)
+        assertTrue(r.items.isEmpty(), "the fries at the edge are not on this plate")
+        assertEquals(2, r.otherItems)
+    }
+
+    @Test
+    fun `a mixed plate is one meal with the foods on the plate, corner specks left out`() = runTest {
+        enqueueDish("plate", nutrition = "mixed-plate-egg-bacon-lettuce", segmentation = "mixed-plate-egg-bacon-lettuce")
+
+        val r = success().recognition
+
+        assertEquals("Fried egg, bacon meat, lettuce", r.foodName)
+        assertEquals(listOf("fried egg", "bacon meat", "lettuce"), r.items.map { it.name })
+        assertEquals(126.4, r.items[0].grams, 0.01, "both eggs are one entry")
+        assertEquals(306.4, r.grams!!, 0.01)
+        assertEquals(464.7, r.values.energyKcal!!, 0.1)
+        assertEquals(RecognitionRef(1000006, 1), r.ref)
+        assertEquals(3, r.otherItems, "6 items found, 3 foods logged")
+    }
+
+    @Test
     fun `each step is traced with its duration, never the token or the food`() = runTest {
         val lines = mutableListOf<String>()
         val traced = LogMealRecognizer(LogMealApi(server.url("/").toString(), OkHttpClient()), credentials, trace = { lines += it })

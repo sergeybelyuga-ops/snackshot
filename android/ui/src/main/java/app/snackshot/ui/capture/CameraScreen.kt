@@ -15,6 +15,7 @@ import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
+import androidx.camera.core.UseCaseGroup
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -60,10 +61,13 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
@@ -79,13 +83,16 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.snackshot.domain.meal.CropBox
 import app.snackshot.ui.R
 import app.snackshot.ui.theme.Size
 import app.snackshot.ui.theme.SnackshotTheme
 import app.snackshot.ui.theme.Spacing
 import app.snackshot.ui.theme.StatusColors
 import java.io.File
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 private enum class CameraPanel { NONE, PERMISSION, DENIED, NO_CAMERA, FAILED }
 
@@ -97,7 +104,7 @@ private enum class CameraPanel { NONE, PERMISSION, DENIED, NO_CAMERA, FAILED }
 @Composable
 fun CameraRoute(
     viewModel: CameraViewModel,
-    onCaptured: (File) -> Unit,
+    onCaptured: (File, CropBox?) -> Unit,
     onGallery: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -133,6 +140,10 @@ fun CameraRoute(
     }
 
     var flash by rememberSaveable { mutableStateOf(false) }
+
+    /** Where the preview and the viewfinder are on screen, to keep only the viewfinder of the photo. */
+    var previewBounds by remember { mutableStateOf<Rect?>(null) }
+    var finderBounds by remember { mutableStateOf<Rect?>(null) }
     var busy by remember { mutableStateOf(false) }
 
     /** The bound camera; until then the shutter is off and "Starting camera…" shows. */
@@ -142,11 +153,12 @@ fun CameraRoute(
     val capture = remember {
         ImageCapture.Builder()
             .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
-            // About 2 MP is plenty for a 1000 px upload and keeps capture and decoding fast.
+            // About 8 MP: only the viewfinder is kept (roughly a third of the photo's width on a tall
+            // screen), and it should still reach the 1000 px upload.
             .setResolutionSelector(
                 ResolutionSelector.Builder()
                     .setResolutionStrategy(
-                        ResolutionStrategy(PixelSize(1600, 1200), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER),
+                        ResolutionStrategy(PixelSize(3264, 2448), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER),
                     )
                     .build(),
             )
@@ -169,7 +181,7 @@ fun CameraRoute(
                 object : ImageCapture.OnImageSavedCallback {
                     override fun onImageSaved(output: ImageCapture.OutputFileResults) {
                         busy = false
-                        onCaptured(file)
+                        onCaptured(file, viewfinderCrop(previewBounds, finderBounds))
                     }
 
                     override fun onError(exception: ImageCaptureException) {
@@ -184,7 +196,12 @@ fun CameraRoute(
 
     Box(modifier.fillMaxSize().background(Color.Black)) {
         if (panel == CameraPanel.NONE) {
-            CameraPreview(capture, onReady = { camera = it }, onFailed = { panel = CameraPanel.FAILED })
+            CameraPreview(
+                capture,
+                onReady = { camera = it },
+                onFailed = { panel = CameraPanel.FAILED },
+                modifier = Modifier.onGloballyPositioned { previewBounds = it.boundsInRoot() },
+            )
             // Scrims keep the white controls readable over a bright preview (prototype `.preview-scrim`).
             Box(
                 Modifier.fillMaxWidth().height(160.dp).align(Alignment.TopCenter)
@@ -224,7 +241,7 @@ fun CameraRoute(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(Spacing.medium),
                     ) {
-                        Viewfinder(Modifier.padding(bottom = Spacing.medium))
+                        Viewfinder(Modifier.padding(bottom = Spacing.medium).onGloballyPositioned { finderBounds = it.boundsInRoot() })
                         if (!ready) ScrimLabel(stringResource(R.string.camera_starting))
                         ScrimLabel(stringResource(R.string.camera_hint))
                         trial?.let {
@@ -262,7 +279,7 @@ fun CameraRoute(
 }
 
 @Composable
-private fun CameraPreview(capture: ImageCapture, onReady: (Camera) -> Unit, onFailed: () -> Unit) {
+private fun CameraPreview(capture: ImageCapture, onReady: (Camera) -> Unit, onFailed: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val view = remember {
@@ -284,7 +301,14 @@ private fun CameraPreview(capture: ImageCapture, onReady: (Camera) -> Unit, onFa
                 p.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) -> CameraSelector.DEFAULT_FRONT_CAMERA
                 else -> throw IllegalStateException("No camera")
             }
-            onReady(p.bindToLifecycle(owner, selector, preview, capture))
+            // The photo is what the preview shows (the screen crops the sides of a 4:3 photo); without
+            // this, food the user never saw at the edges was sent for recognition.
+            val viewPort = withTimeoutOrNull(VIEWPORT_WAIT_MS) {
+                while (view.viewPort == null) delay(FRAME_MS)
+                view.viewPort
+            }
+            val group = UseCaseGroup.Builder().addUseCase(preview).addUseCase(capture).apply { viewPort?.let(::setViewPort) }.build()
+            onReady(p.bindToLifecycle(owner, selector, group))
         } catch (e: IllegalArgumentException) {
             // No back camera.
             onFailed()
@@ -297,8 +321,30 @@ private fun CameraPreview(capture: ImageCapture, onReady: (Camera) -> Unit, onFa
         }
     }
     DisposableEffect(Unit) { onDispose { provider?.unbindAll() } }
-    AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
+    AndroidView(factory = { view }, modifier = modifier.fillMaxSize())
 }
+
+/**
+ * The viewfinder as a share of the photo, with [CROP_MARGIN] around it: the photo matches the
+ * preview (ViewPort), so screen positions map straight onto it. Null when not measured yet.
+ */
+private fun viewfinderCrop(preview: Rect?, finder: Rect?): CropBox? {
+    if (preview == null || finder == null || preview.width <= 0f || preview.height <= 0f) return null
+    val inner = runCatching {
+        CropBox(
+            ((finder.left - preview.left) / preview.width).coerceIn(0f, 1f),
+            ((finder.top - preview.top) / preview.height).coerceIn(0f, 1f),
+            ((finder.right - preview.left) / preview.width).coerceIn(0f, 1f),
+            ((finder.bottom - preview.top) / preview.height).coerceIn(0f, 1f),
+        )
+    }.getOrNull() ?: return null
+    return CropBox.around(inner, CROP_MARGIN)
+}
+
+/** Food a little past the viewfinder's corners still counts: framing on a phone is never exact. */
+private const val CROP_MARGIN = 0.15f
+private const val VIEWPORT_WAIT_MS = 1_000L
+private const val FRAME_MS = 16L
 
 /** The framing guide: four rounded corners in the primary color. */
 @Composable

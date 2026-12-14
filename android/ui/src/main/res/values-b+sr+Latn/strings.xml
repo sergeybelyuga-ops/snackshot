@@ -319,6 +319,8 @@
     <string name="review_missing_carbs">ugljeni hidrati</string>
     <string name="review_missing_fat">masti</string>
     <string name="review_missing_protein">proteini</string>
+    <string name="review_plate_title">Na tanjiru</string>
+    <string name="review_plate_text">Odčekirajte hranu koja nije vaša. Grami i vrednosti se ažuriraju.</string>
     <string name="review_portion">Veličina porcije</string>
     <string name="review_portion_a11y">Veličina porcije u gramima</string>
     <string name="review_grams_less">Smanji porciju za %1$d grama</string>
