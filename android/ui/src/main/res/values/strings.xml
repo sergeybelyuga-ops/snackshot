@@ -24,7 +24,7 @@
     <string name="welcome_loading_body">Restoring your settings and any unfinished meal on this device.</string>
     <string name="welcome_error_title">Couldn\'t open local storage</string>
     <string name="welcome_error_body">Snackshot couldn\'t start its on-device database. Nothing was deleted or sent anywhere. Try again, or restart the app.</string>
-    <string name="brand_mark">Snackshot</string>
+    <string name="brand_mark" translatable="false">Snackshot</string>
 
     <!-- S-01A Privacy details (prototype s01a_privacy.html + language/country and product metrics, doc 10 §4.3) -->
     <string name="privacy_title">Privacy details</string>
@@ -618,6 +618,13 @@
     <string name="settings_theme_system_support">Follows your phone\'s setting</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
+    <string name="settings_language_title">App language</string>
+    <string name="settings_language_intro">The language of Snackshot’s screens. Dish names from AI recognition follow Recognition language and region.</string>
+    <string name="settings_language_system">System default</string>
+    <string name="settings_language_system_support">Follows your phone’s language</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_russian" translatable="false">Русский</string>
+    <string name="language_serbian_latin" translatable="false">Srpski (latinica)</string>
     <string name="settings_retention_title">Image retention policy</string>
     <string name="settings_retention_intro">Meal photos are kept only on this phone. Choose how long. Meals always keep their values, with or without a photo.</string>
     <string name="settings_retention_30">Keep for 30 days</string>

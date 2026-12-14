@@ -378,4 +378,4 @@ All documents were aligned with decisions 6 and 7 on 18 November 2026. The HTML 
 
 ## 11. Out of scope of this plan
 
-Post-MVP features (F-04, F-05, F-06, F-07, F-08, F-10, F-13, F-14, F-15, F-21, F-24, F-25, F-27), synchronization of goals with Google Health Connect, Google Play Billing payments ([11](Architecture/11_logmeal-access-token-management.md) §6.4), the full admin console (dashboard, audit UI, settings UI, LogMeal sync), and iOS / Kotlin Multiplatform extraction are planned separately.
+Post-MVP features (F-04, F-05, F-06, F-07, F-08, F-10, F-13 recipes, F-14, F-15, F-21, F-24, F-25, F-27, and from the pilot feedback of 14 December 2026: F-34 goal calculator, F-35 remembered entry action, F-36 saving a recognized meal as a named food), synchronization of goals with Google Health Connect, Google Play Billing payments ([11](Architecture/11_logmeal-access-token-management.md) §6.4), the full admin console (dashboard, audit UI, settings UI, LogMeal sync), and iOS / Kotlin Multiplatform extraction are planned separately.

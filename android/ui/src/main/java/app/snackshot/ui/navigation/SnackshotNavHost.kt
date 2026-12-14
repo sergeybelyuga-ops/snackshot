@@ -54,6 +54,7 @@ import app.snackshot.ui.home.HomeRoute
 import app.snackshot.ui.privacy.PrivacyDetailsScreen
 import app.snackshot.ui.quickadd.QuickAddRoute as QuickAddScreenRoute
 import app.snackshot.ui.review.MealReviewRoute as MealReviewScreenRoute
+import app.snackshot.ui.settings.AppLanguageScreenRoute
 import app.snackshot.ui.settings.DeleteAllDialog
 import app.snackshot.ui.settings.DeleteState
 import app.snackshot.ui.settings.RecognitionLocaleScreenRoute
@@ -248,6 +249,7 @@ fun SnackshotNavHost(
                 )
             }
             composable<ThemeRoute> { ThemeScreenRoute(viewModels.preferences(), onBack = { navController.popBackStack() }) }
+            composable<LanguageRoute> { AppLanguageScreenRoute(onBack = { navController.popBackStack() }) }
             composable<MyFoodsRoute> { MyFoodsScreenRoute(viewModels.myFoods(), onBack = { navController.popBackStack() }) }
             composable<RetentionRoute> { RetentionScreenRoute(viewModels.preferences(), onBack = { navController.popBackStack() }) }
             composable<RecognitionLocaleRoute> {
@@ -302,6 +304,7 @@ fun SnackshotNavHost(
                     recognitionLocale = recognitionLocale,
                     onRetention = { navController.navigate(RetentionRoute) },
                     onMyFoods = { navController.navigate(MyFoodsRoute) },
+                    onLanguage = { navController.navigate(LanguageRoute) },
                     onTheme = { navController.navigate(ThemeRoute) },
                     onRecognitionLocale = { navController.navigate(RecognitionLocaleRoute) },
                     onDeleteAll = { confirmDelete = true },

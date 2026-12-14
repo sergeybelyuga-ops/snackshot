@@ -1,6 +1,7 @@
 package app.snackshot.ui.settings
 
 import android.text.format.Formatter
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -79,6 +80,29 @@ internal fun themeName(theme: ThemePreference) = when (theme) {
     ThemePreference.SYSTEM -> R.string.settings_theme_system
     ThemePreference.LIGHT -> R.string.settings_theme_light
     ThemePreference.DARK -> R.string.settings_theme_dark
+}
+
+// ---------------------------------------------------------------- App language
+
+@Composable
+fun AppLanguageScreenRoute(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val activity = LocalActivity.current
+    val current = remember(context) { AppLanguages.current(context) }
+    SettingsPage(title = stringResource(R.string.settings_language_title), onBack = onBack) {
+        IntroText(stringResource(R.string.settings_language_intro))
+        val choices = AppLanguage.entries
+        ListGroup(count = choices.size) { i, shape ->
+            val choice = choices[i]
+            ChoiceRow(
+                title = stringResource(choice.label),
+                support = if (choice == AppLanguage.SYSTEM) stringResource(R.string.settings_language_system_support) else null,
+                selected = choice == current,
+                shape = shape,
+                onClick = { if (choice != current) activity?.let { AppLanguages.set(it, choice) } },
+            )
+        }
+    }
 }
 
 // ---------------------------------------------------------------- Image retention

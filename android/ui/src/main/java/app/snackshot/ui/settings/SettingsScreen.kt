@@ -9,8 +9,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import app.snackshot.domain.access.RecognitionLocale
 import app.snackshot.domain.nutrition.NutritionGoals
@@ -43,6 +45,7 @@ fun SettingsScreen(
     recognitionLocale: RecognitionLocale? = null,
     onRetention: () -> Unit = {},
     onMyFoods: () -> Unit = {},
+    onLanguage: () -> Unit = {},
     onTheme: () -> Unit = {},
     onRecognitionLocale: () -> Unit = {},
     onDeleteAll: () -> Unit = {},
@@ -114,6 +117,17 @@ fun SettingsScreen(
                     shape = shape,
                     onClick = onTheme,
                     leading = { RowIcon(R.drawable.ic_contrast) },
+                    trailing = { Chevron() },
+                )
+            }
+            add { shape ->
+                val context = LocalContext.current
+                ListRow(
+                    title = stringResource(R.string.settings_language_title),
+                    support = stringResource(remember(context) { AppLanguages.current(context) }.label),
+                    shape = shape,
+                    onClick = onLanguage,
+                    leading = { RowIcon(R.drawable.ic_language) },
                     trailing = { Chevron() },
                 )
             }
