@@ -1,5 +1,6 @@
 package app.snackshot.datalocal.db
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
@@ -15,9 +16,12 @@ import androidx.room.migration.Migration
         NutritionGoalsEntity::class,
         MetricCounterEntity::class,
         MetricSampleEntity::class,
+        CustomFoodEntity::class,
     ],
     version = SnackshotDatabase.VERSION,
     exportSchema = true,
+    // 2: My foods (F-13), a new table only.
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class SnackshotDatabase : RoomDatabase() {
     abstract fun meals(): MealDao
@@ -28,8 +32,10 @@ abstract class SnackshotDatabase : RoomDatabase() {
 
     abstract fun metrics(): MetricsDao
 
+    abstract fun customFoods(): CustomFoodDao
+
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
         const val FILE_NAME = "snackshot.db"
 
         /** Every hand-written migration, in order. Room's AutoMigrations are declared on @Database. */

@@ -397,3 +397,47 @@ class FakePhotoStorage(var photos: Int = 0, var bytes: Long = 0) : app.snackshot
         return report
     }
 }
+
+/** My foods in memory, with the same name matching and order as the Room store. */
+class FakeCustomFoods(initial: List<app.snackshot.domain.food.CustomFood> = emptyList()) : app.snackshot.domain.food.CustomFoodRepository {
+    val foods = MutableStateFlow(initial)
+    private var next = 0
+
+    override fun search(query: String): Flow<List<app.snackshot.domain.food.CustomFood>> = foods.map { list ->
+        val key = app.snackshot.domain.food.CustomFood.keyOf(query)
+        list.filter { app.snackshot.domain.food.CustomFood.keyOf(it.name).contains(key) }
+            .sortedWith(compareByDescending<app.snackshot.domain.food.CustomFood> { it.timesUsed }.thenByDescending { it.lastUsedAt })
+    }
+
+    override suspend fun save(
+        name: String,
+        servingGrams: Double?,
+        values: app.snackshot.domain.nutrition.NutritionValues,
+    ): app.snackshot.domain.food.CustomFood {
+        val key = app.snackshot.domain.food.CustomFood.keyOf(name)
+        val existing = foods.value.firstOrNull { app.snackshot.domain.food.CustomFood.keyOf(it.name) == key }
+        val food = app.snackshot.domain.food.CustomFood(
+            id = existing?.id ?: app.snackshot.domain.food.FoodId("food-${next++}"),
+            name = app.snackshot.domain.food.CustomFood.displayName(name),
+            servingGrams = servingGrams,
+            values = values,
+            createdAt = existing?.createdAt ?: Instant.EPOCH,
+            lastUsedAt = Instant.EPOCH,
+            timesUsed = existing?.timesUsed ?: 0,
+        )
+        foods.value = foods.value.filterNot { it.id == food.id } + food
+        return food
+    }
+
+    override suspend fun markUsed(id: app.snackshot.domain.food.FoodId) {
+        foods.value = foods.value.map { if (it.id == id) it.copy(timesUsed = it.timesUsed + 1) else it }
+    }
+
+    override suspend fun delete(id: app.snackshot.domain.food.FoodId) {
+        foods.value = foods.value.filterNot { it.id == id }
+    }
+
+    override suspend fun restore(food: app.snackshot.domain.food.CustomFood) {
+        foods.value = foods.value + food
+    }
+}

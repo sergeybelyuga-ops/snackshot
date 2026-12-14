@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import app.snackshot.domain.meal.MealSource
 import app.snackshot.domain.meal.MealType
 import app.snackshot.domain.nutrition.NutritionValues
+import app.snackshot.ui.FakeCustomFoods
 import app.snackshot.ui.FakeMealRepository
 import app.snackshot.ui.FakePendingMeals
 import app.snackshot.ui.MutableClock
@@ -14,6 +15,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -34,12 +36,13 @@ class QuickAddViewModelTest {
     private val clock = MutableClock()
     private val meals = FakeMealRepository()
     private val handle = SavedStateHandle()
+    private val foods = FakeCustomFoods()
 
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
 
     @After fun tearDown() = Dispatchers.resetMain()
 
-    private fun viewModel(h: SavedStateHandle = handle) = QuickAddViewModel(h, MealSaver(meals, clock), clock, FakePendingMeals()) {
+    private fun viewModel(h: SavedStateHandle = handle) = QuickAddViewModel(h, MealSaver(meals, clock), clock, FakePendingMeals(), foods) {
         TEST_ZONE
     }
 
@@ -183,5 +186,58 @@ class QuickAddViewModelTest {
         advanceUntilIdle()
         assertNotNull(vm.saved.value)
         assertEquals(1, meals.meals.value.size)
+    }
+
+    @Test
+    fun `Save to My foods keeps the food, and needs a name`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onSaveFood(true)
+        vm.onEnergy("97")
+        vm.onProtein("9")
+        vm.save()
+        advanceUntilIdle()
+        assertEquals(FieldError.NAME_REQUIRED, vm.state.value.errors[QuickAddField.NAME])
+        assertNull(vm.saved.value)
+
+        vm.onName("Greek yogurt")
+        vm.onGrams("100")
+        vm.save()
+        advanceUntilIdle()
+
+        assertNotNull(vm.saved.value)
+        val food = foods.foods.value.single()
+        assertEquals("Greek yogurt", food.name)
+        assertEquals(100.0, food.servingGrams!!, 0.0)
+        assertEquals(97.0, food.values.energyKcal!!, 0.0)
+        assertEquals(1, food.timesUsed)
+    }
+
+    @Test
+    fun `a chosen food fills the form, and its values follow the serving size until one is typed`() = runTest(dispatcher) {
+        val yogurt = foods.save("Greek yogurt", 100.0, NutritionValues(97.0, 9.0, 4.0, 5.0))
+        val vm = viewModel()
+        vm.hasFoods.launchIn(backgroundScope)
+        advanceUntilIdle()
+        assertTrue(vm.hasFoods.value)
+
+        vm.chooseFood(yogurt)
+        assertEquals("Greek yogurt", vm.state.value.form.name)
+        assertEquals("100", vm.state.value.form.grams)
+        assertTrue(vm.state.value.scalesWithServing)
+
+        vm.onGrams("150")
+        assertEquals("146", vm.state.value.form.energy)
+        assertEquals("13.5", vm.state.value.form.protein)
+        assertEquals("7.5", vm.state.value.form.fat)
+
+        vm.onEnergy("140")
+        vm.onGrams("200")
+        assertEquals("a typed value isn't rescaled", "140", vm.state.value.form.energy)
+        assertFalse(vm.state.value.scalesWithServing)
+
+        vm.save()
+        advanceUntilIdle()
+        assertEquals("the chosen food moves up", 1, foods.foods.value.single().timesUsed)
+        assertEquals(1, foods.foods.value.size)
     }
 }
