@@ -18,6 +18,9 @@ Recorded LogMeal responses shared by every fake: Android `MockWebServer`, broker
 | `segmentation-complete/ok-single-dish-banana.json` | `banana.jpg` | 196 g | banana 74 % | |
 | `segmentation-complete/ok-single-dish-bread.json` | `bread.jpg` | 24 g | whole grain bread 60 % | lowest confidence so far |
 | `segmentation-complete/one-tomato-three-items.json` | `tomato.jpg` | 140 g | 3 items: tomato 70 %, tangerine 52 %, raf tomato 49 % | **one** tomato over-segmented into three items, use for multi-item UI and for "remove item" |
+| `segmentation-complete/mixed-plate-egg-bacon-lettuce.json` | not committed | | 6 items: fried egg 76 % (middle), bacon, lettuce, a second fried egg, a 2 % ratatouille speck, a cherry tomato at the edge | recorded 14 Dec 2026; a mixed plate (F-04 light) |
+| `segmentation-complete/cola-center-fries-corner.json` | not committed | | cola drink 68 % in the middle (25 % of the photo), french fries 69 % in a corner (4 %), yogurt | recorded 14 Dec 2026; the corner item that used to win |
+| `nutritional-info/{mixed-plate-egg-bacon-lettuce,cola-center-fries-corner}.json` | same | | per item: fried egg 63.2 g, bacon 30 g, lettuce 150 g, ratatouille 503.65 g; cola 370 g, fries 188 g | standard portions, not measurements |
 | `nutritional-info/ok-{apple,tangerine,banana,bread}.json` | same | | `serving_size` 182 / 100 / 118 / 60 g | |
 | `nutritional-info/one-tomato-three-items.json` | `tomato.jpg` | | `serving_size` 346 g, 3 × `nutritional_info_per_item` | |
 | `nutritional-info/apple-after-confirm-116g.json` | `apple.jpg` | | 116 g, 60 kcal | after `quantity/confirm-ok.json` |
@@ -26,7 +29,7 @@ Recorded LogMeal responses shared by every fake: Android `MockWebServer`, broker
 | `errors/401-empty-body.txt` | | | HTTP 401, **empty body** | invalid token; error parsing must not assume JSON |
 | `info-limitations.json` | | | plan limits | free endpoint |
 
-The files are kept as LogMeal returns them, apart from scrubbing. Matching `imageId`s: apple 1000001, tomato 1000002, tangerine 1000003, banana 1000004, bread 1000005.
+The files are kept as LogMeal returns them, apart from scrubbing. Matching `imageId`s: apple 1000001, tomato 1000002, tangerine 1000003, banana 1000004, bread 1000005, mixed plate 1000006, cola 1000007.
 
 ### Response headers (not in the JSON files)
 
@@ -34,7 +37,7 @@ The files are kept as LogMeal returns them, apart from scrubbing. Matching `imag
 
 ### Still to record
 
-`segmentation-complete/ok-mixed-plate.json` (a real plate with several foods), `errors/403-116.json` (disabled APIUser), `errors/429.json`, `errors/500.json`. Record them with the test APIUser when needed (they cost at most one credit each), scrub, and add rows above.
+`errors/403-116.json` (disabled APIUser), `errors/429.json`, `errors/500.json`. Record them with the test APIUser when needed (they cost at most one credit each), scrub, and add rows above.
 
 ## Scrubbing rules
 

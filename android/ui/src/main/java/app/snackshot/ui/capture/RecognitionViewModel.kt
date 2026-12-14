@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.snackshot.domain.meal.CropBox
 import app.snackshot.domain.meal.FoodRecognizer
 import app.snackshot.domain.meal.InvalidPhoto
 import app.snackshot.domain.meal.MealDraft
@@ -127,7 +128,7 @@ class RecognitionViewModel @Inject constructor(
         val fresh = handle.get<Boolean>(KEY_PROCESSED) != true && (capture?.exists() == true || picked != null)
         if (!fresh) return resume(manualRetry = false)
 
-        val photo = if (capture != null) PhotoSource.Capture(capture) else PhotoSource.Picked(picked!!)
+        val photo = if (capture != null) PhotoSource.Capture(capture, CropBox.decode(handle[ARG_CROP])) else PhotoSource.Picked(picked!!)
         val capturedAt = clock.instant()
         when (val result = preprocessor.process(photo)) {
             is PreprocessResult.Invalid -> _state.update {
@@ -272,6 +273,7 @@ class RecognitionViewModel @Inject constructor(
     companion object {
         const val ARG_SOURCE = "source"
         const val ARG_CAPTURE = "capturePath"
+        const val ARG_CROP = "crop"
         const val ARG_PICKED = "pickedUri"
         private const val KEY_PROCESSED = "processed"
         private const val SLOW_AFTER_MS = 3_000L

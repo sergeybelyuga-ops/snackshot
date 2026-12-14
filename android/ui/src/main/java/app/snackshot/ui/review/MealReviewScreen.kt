@@ -20,12 +20,14 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -110,6 +112,7 @@ fun MealReviewRoute(
             onGrams = viewModel::onGrams,
             onStep = viewModel::stepGrams,
             onMealType = viewModel::onMealType,
+            onPlateItem = viewModel::onPlateItem,
             onMissingValue = viewModel::onMissingValue,
             onApplyEdit = viewModel::applyEdit,
             onReset = viewModel::reset,
@@ -131,6 +134,7 @@ class ReviewActions(
     val onGrams: (String) -> Unit = {},
     val onStep: (up: Boolean) -> Unit = {},
     val onMealType: (MealType) -> Unit = {},
+    val onPlateItem: (index: Int, included: Boolean) -> Unit = { _, _ -> },
     val onMissingValue: (NutrientField, String) -> Unit = { _, _ -> },
     val onApplyEdit: (NutritionEdit) -> Boolean = { true },
     val onReset: () -> Unit = {},
@@ -211,6 +215,7 @@ fun MealReviewScreen(state: ReviewState, zone: ZoneId, actions: ReviewActions, m
             }
             if (draft != null) {
                 TitleBlock(draft, state, zone)
+                if (draft.items.size >= 2) PlateItems(draft, actions.onPlateItem)
                 Hint(state, onQuickAdd = actions.onQuickAdd)
                 Values(draft, state, actions)
                 MacroSplit(draft, state, actions.onMissingValue)
@@ -250,6 +255,51 @@ fun MealReviewScreen(state: ReviewState, zone: ZoneId, actions: ReviewActions, m
             },
             onDismiss = { confirmDelete = false },
         )
+    }
+}
+
+/**
+ * A mixed plate: the foods AI recognized, each with its share of the portion. Unticking one leaves
+ * it out of the meal; the last one stays.
+ */
+@Composable
+private fun PlateItems(draft: MealDraft, onItem: (Int, Boolean) -> Unit) {
+    val scale = draft.basis?.let { b -> draft.grams?.let { it / b.grams } } ?: 1.0
+    val included = draft.items.count { it.included }
+    Column {
+        Text(
+            stringResource(R.string.review_plate_title),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            stringResource(R.string.review_plate_text),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        draft.items.forEachIndexed { i, item ->
+            val locked = item.included && included == 1
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = Size.minTouchTarget)
+                    .toggleable(value = item.included, enabled = !locked, role = Role.Checkbox, onValueChange = { onItem(i, it) }),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(checked = item.included, onCheckedChange = null, enabled = !locked)
+                Text(
+                    item.name.replaceFirstChar { it.uppercaseChar() },
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f).padding(start = Spacing.small),
+                )
+                val kcal = item.values.energyKcal?.let { " · ${(it * scale).roundToInt()} ${stringResource(R.string.unit_kcal)}" }.orEmpty()
+                Text(
+                    "${(item.grams * scale).roundToInt()} ${stringResource(R.string.unit_g)}$kcal",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
 

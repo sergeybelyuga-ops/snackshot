@@ -4,7 +4,7 @@
 // One implementation for every consumer: the Android local flavor (via adb reverse), the
 // broker emulator (LOGMEAL_MODE=fake), and the broker tests (started in-process).
 //
-//   node tools/fake-logmeal/server.ts [--port 8090] [--scenario apple|banana|bread|tangerine|tomato|
+//   node tools/fake-logmeal/server.ts [--port 8090] [--scenario apple|banana|bread|tangerine|tomato|plate|cola|
 //                                      401|403-116|429|500] [--delay 2500]
 //
 // Per request, the header `X-Fake-Scenario` overrides the startup scenario.
@@ -28,6 +28,8 @@ const DISHES: Record<string, Dish> = {
   tangerine: { imageId: 1000003, segmentation: "ok-single-dish-tangerine", nutrition: "ok-tangerine" },
   banana: { imageId: 1000004, segmentation: "ok-single-dish-banana", nutrition: "ok-banana" },
   bread: { imageId: 1000005, segmentation: "ok-single-dish-bread", nutrition: "ok-bread" },
+  plate: { imageId: 1000006, segmentation: "mixed-plate-egg-bacon-lettuce", nutrition: "mixed-plate-egg-bacon-lettuce" },
+  cola: { imageId: 1000007, segmentation: "cola-center-fries-corner", nutrition: "cola-center-fries-corner" },
 };
 const ERROR_SCENARIOS = ["401", "403-116", "429", "500"];
 

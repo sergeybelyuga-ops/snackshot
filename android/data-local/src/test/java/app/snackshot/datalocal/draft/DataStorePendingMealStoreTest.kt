@@ -12,7 +12,11 @@ import app.snackshot.datalocal.testMeal
 import app.snackshot.datalocal.testReviewDraft
 import app.snackshot.domain.meal.MealDraft
 import app.snackshot.domain.meal.MealSource
+import app.snackshot.domain.meal.MealType
+import app.snackshot.domain.meal.NutritionEstimate
 import app.snackshot.domain.meal.PendingMeal
+import app.snackshot.domain.meal.PlateItem
+import app.snackshot.domain.nutrition.NutritionValues
 import java.io.File
 import java.time.Clock
 import java.time.Instant
@@ -62,6 +66,27 @@ class DataStorePendingMealStoreTest {
     fun `the draft survives process death`() = runTest {
         val ref = images.saveProcessed(TEST_JPEG)
         val draft = PendingMeal.Reviewing(testReviewDraft(ref).withGrams(200.0))
+        process { it.save(draft) }
+        process { assertEquals(draft, it.pending.first()) }
+    }
+
+    @Test
+    fun `a mixed plate survives process death with its foods, also unticked ones`() = runTest {
+        val ref = images.saveProcessed(TEST_JPEG)
+        val items = listOf(
+            PlateItem("fried egg", 63.2, NutritionValues(149.4, 6.9, 0.4, 13.2)),
+            PlateItem("bacon meat", 30.0, NutritionValues(140.4, 10.2, 0.5, 10.5)),
+        )
+        val plate = MealDraft.fromEstimate(
+            MealSource.PHOTO,
+            NutritionEstimate(PlateItem.nameOf(items), 93.2, PlateItem.totalOf(items), 0.76),
+            Instant.parse("2026-11-26T08:02:00Z"),
+            ZoneOffset.ofHours(1),
+            MealType.BREAKFAST,
+            ref,
+            items,
+        ).withItem(1, included = false)
+        val draft = PendingMeal.Reviewing(plate)
         process { it.save(draft) }
         process { assertEquals(draft, it.pending.first()) }
     }

@@ -2,6 +2,7 @@ package app.snackshot.logmeal
 
 import app.snackshot.domain.access.LogMealCredentialProvider
 import app.snackshot.domain.meal.FoodRecognizer
+import app.snackshot.domain.meal.PlateItem
 import app.snackshot.domain.meal.Recognition
 import app.snackshot.domain.meal.RecognitionFailure
 import app.snackshot.domain.meal.RecognitionOutcome
@@ -15,7 +16,8 @@ import okhttp3.Headers
 
 /**
  * LogMeal recognition (WBS 6.3): `segmentation/complete` → `nutritionalInfo`, mapped to one
- * [Recognition] per photo.
+ * [Recognition] per photo. [PlateSelection] picks the main food by probability, size and position
+ * and adds the other foods on the plate; they are logged together as one meal.
  *
  * Every call is retried once after a network or server error, and after LogMeal rejects the token
  * (401, 403/116) the broker is asked once for a new one ([LogMealCredentialProvider]). The token
@@ -40,28 +42,59 @@ class LogMealRecognizer(
         }
         val segmentation = decode(SegmentationDto.serializer(), segmented.body)
             ?: return RecognitionOutcome.Failure(RecognitionFailure.SERVICE)
-        val ranked = segmentation.items
-            .mapNotNull { item -> item.candidates.maxByOrNull { it.prob }?.takeIf { it.name.isNotBlank() }?.let { item to it } }
-            .sortedByDescending { (_, best) -> best.prob }
-        // One dish or product per photo (F-01): the most likely item; the rest are dropped.
-        val (item, best) = ranked.firstOrNull() ?: return RecognitionOutcome.Failure(RecognitionFailure.NO_FOOD)
+        val found = segmentation.segmented()
+        val selected = PlateSelection.select(found)
+        val main = selected.firstOrNull() ?: return RecognitionOutcome.Failure(RecognitionFailure.NO_FOOD)
 
         // A failed nutrition call still returns the recognized food: the review asks for the values (doc 10 §4.7).
         val nutrition = (timed("nutrition", { it is Step.Ok }) { session.call { api.nutrition(it, segmentation.imageId) } } as? Step.Ok)
             ?.let { decode(NutritionDto.serializer(), it.body) }
-        val portion = nutrition?.portionFor(item.position, onlyItem = segmentation.items.size == 1)
+        val mainPortion = nutrition?.portionFor(main.position, onlyItem = segmentation.items.size == 1)
+
+        // The other foods of the plate count only with their own complete portion; one food named
+        // twice (two eggs) is one entry with both portions.
+        val plate = selected.mapNotNull { s ->
+            val p = if (s === main) mainPortion else nutrition?.portionFor(s.position, onlyItem = false)
+            val grams = p?.grams ?: return@mapNotNull null
+            PlateItem(s.name, grams, p.values)
+        }.groupBy { it.name.lowercase() }.values.map { same ->
+            PlateItem(same.first().name, same.sumOf { it.grams }, PlateItem.totalOf(same))
+        }
+        val combined = plate.size >= 2 && plate.first().name.equals(main.name, ignoreCase = true)
 
         return RecognitionOutcome.Success(
             Recognition(
-                foodName = best.name.trim(),
-                confidence = best.prob.coerceIn(0.0, 1.0),
-                grams = portion?.grams,
-                values = portion?.values ?: NutritionValues.EMPTY,
-                ref = RecognitionRef(segmentation.imageId, item.position),
-                otherItems = ranked.size - 1,
+                foodName = if (combined) PlateItem.nameOf(plate) else main.name,
+                confidence = main.prob.coerceIn(0.0, 1.0),
+                grams = if (combined) plate.sumOf { it.grams } else mainPortion?.grams,
+                values = if (combined) PlateItem.totalOf(plate) else mainPortion?.values ?: NutritionValues.EMPTY,
+                ref = RecognitionRef(segmentation.imageId, main.position),
+                otherItems = found.size - (if (combined) plate.size else 1),
                 dailyRemaining = segmented.headers[HEADER_REMAINING]?.toIntOrNull(),
+                items = if (combined) plate else emptyList(),
             ),
         )
+    }
+
+    /** Each segmented item with its best candidate and its place in the photo. */
+    private fun SegmentationDto.segmented(): List<SegmentedItem> {
+        val width = size?.width?.takeIf { it > 0 }?.toDouble()
+        val height = size?.height?.takeIf { it > 0 }?.toDouble()
+        return items.mapNotNull { item ->
+            val best = item.candidates.maxByOrNull { it.prob }?.takeIf { it.name.isNotBlank() } ?: return@mapNotNull null
+            val box = item.box
+            // Without a box or size (older answers), every item counts as centered and as large as the photo.
+            val placed = box != null && width != null && height != null
+            SegmentedItem(
+                position = item.position,
+                name = best.name.trim(),
+                prob = best.prob,
+                cx = if (placed) (box!!.x + box.w / 2) / width!! else 0.5,
+                cy = if (placed) (box!!.y + box.h / 2) / height!! else 0.5,
+                area = if (placed) (box!!.w * box.h) / (width!! * height!!) else 1.0,
+                isDrink = best.foodType?.name.equals("drinks", ignoreCase = true),
+            )
+        }
     }
 
     override suspend fun confirmQuantity(ref: RecognitionRef, grams: Double): Boolean {

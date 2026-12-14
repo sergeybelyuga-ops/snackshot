@@ -172,8 +172,8 @@ fun SnackshotNavHost(
                 }
                 CameraScreenRoute(
                     viewModel = viewModels.camera(),
-                    onCaptured = { file ->
-                        navController.navigate(RecognitionRoute(MealSource.PHOTO.name, capturePath = file.path)) {
+                    onCaptured = { file, crop ->
+                        navController.navigate(RecognitionRoute(MealSource.PHOTO.name, capturePath = file.path, crop = crop?.encode())) {
                             popUpTo<CameraRoute> { inclusive = true }
                         }
                     },

@@ -322,6 +322,8 @@
     <string name="review_missing_carbs">carbs</string>
     <string name="review_missing_fat">fat</string>
     <string name="review_missing_protein">protein</string>
+    <string name="review_plate_title">On this plate</string>
+    <string name="review_plate_text">Untick a food that isn’t yours. Grams and values update.</string>
     <string name="review_portion">Portion size</string>
     <string name="review_portion_a11y">Portion size in grams</string>
     <string name="review_grams_less">Decrease portion by %1$d grams</string>

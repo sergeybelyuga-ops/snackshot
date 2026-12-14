@@ -4,11 +4,41 @@ import java.io.File
 
 /** Where a meal photo comes from (S-03 camera, S-04 gallery). */
 sealed interface PhotoSource {
-    /** A raw camera capture in [MealImageStore.newCaptureFile]; deleted once it is processed. */
-    data class Capture(val file: File) : PhotoSource
+    /**
+     * A raw camera capture in [MealImageStore.newCaptureFile]; deleted once it is processed.
+     * [crop] is the part of the photo to keep: the viewfinder, so food outside it isn't recognized.
+     */
+    data class Capture(val file: File, val crop: CropBox? = null) : PhotoSource
 
     /** A Photo Picker item (`content://`). The original is only read, never copied or changed. */
     data class Picked(val uri: String) : PhotoSource
+}
+
+/** A part of a photo in shares of its width and height (0..1 from the top left). */
+data class CropBox(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+    init {
+        require(left in 0f..1f && top in 0f..1f && right in 0f..1f && bottom in 0f..1f) { "Crop outside the photo: $this" }
+        require(right > left && bottom > top) { "Empty crop: $this" }
+    }
+
+    val width: Float get() = right - left
+    val height: Float get() = bottom - top
+
+    /** "l,t,r,b", for a navigation argument. */
+    fun encode() = "$left,$top,$right,$bottom"
+
+    companion object {
+        fun decode(text: String?): CropBox? = text?.split(',')?.mapNotNull { it.toFloatOrNull() }?.takeIf { it.size == 4 }
+            ?.let { (l, t, r, b) -> runCatching { CropBox(l, t, r, b) }.getOrNull() }
+
+        /** [inner] grown by [margin] of its size on each side, within the photo. */
+        fun around(inner: CropBox, margin: Float) = CropBox(
+            (inner.left - inner.width * margin).coerceAtLeast(0f),
+            (inner.top - inner.height * margin).coerceAtLeast(0f),
+            (inner.right + inner.width * margin).coerceAtMost(1f),
+            (inner.bottom + inner.height * margin).coerceAtMost(1f),
+        )
+    }
 }
 
 /** Why a photo can't be used. S-03/S-04 explain it and offer another photo or Quick add. */

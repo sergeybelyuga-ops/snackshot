@@ -37,7 +37,14 @@ import kotlinx.serialization.Serializable
  * S-05 recognition progress (WBS 6.4). [capturePath] (a camera capture) or [pickedUri] (a Photo
  * Picker item) starts a new recognition; with neither, it resumes the pending one.
  */
-@Serializable data class RecognitionRoute(val source: String, val capturePath: String? = null, val pickedUri: String? = null)
+@Serializable
+data class RecognitionRoute(
+    val source: String,
+    val capturePath: String? = null,
+    val pickedUri: String? = null,
+    /** The viewfinder part of the capture ([app.snackshot.domain.meal.CropBox.encode]). */
+    val crop: String? = null,
+)
 
 /** S-15 meal review: the pending draft, or a saved meal when [mealId] is set (saved mode, F-23). */
 @Serializable data class MealReviewRoute(val mealId: String? = null)

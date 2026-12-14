@@ -320,6 +320,8 @@
     <string name="review_missing_carbs">углеводы</string>
     <string name="review_missing_fat">жиры</string>
     <string name="review_missing_protein">белки</string>
+    <string name="review_plate_title">На тарелке</string>
+    <string name="review_plate_text">Снимите отметку с лишнего. Граммы и значения пересчитаются.</string>
     <string name="review_portion">Размер порции</string>
     <string name="review_portion_a11y">Размер порции в граммах</string>
     <string name="review_grams_less">Уменьшить порцию на %1$d г</string>

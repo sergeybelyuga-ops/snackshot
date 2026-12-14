@@ -1,0 +1,1733 @@
+{
+  "foodName": [
+    "fried egg",
+    "bacon meat",
+    "lettuce",
+    "ratatouille",
+    "cherry tomato",
+    "fried egg"
+  ],
+  "ids": [
+    430,
+    2105,
+    1226,
+    221,
+    1191,
+    430
+  ],
+  "imageId": 1000006,
+  "serving_size": 860.05,
+  "hasNutritionalInfo": true,
+  "nutritional_info": {
+    "totalNutrients": {
+      "RIBF": {
+        "label": "Riboflavin (B2)",
+        "unit": "mg",
+        "quantity": 0.8096295
+      },
+      "FAMS": {
+        "label": "Monounsaturated fats",
+        "unit": "g",
+        "quantity": 25.5226343
+      },
+      "P": {
+        "label": "Phosphorus",
+        "unit": "mg",
+        "quantity": 510.63520000000005
+      },
+      "F18D3CN3": {
+        "quantity": 0.1065,
+        "unit": "g",
+        "label": "Omega-3 ALA"
+      },
+      "NIA": {
+        "label": "Niacin (B3)",
+        "unit": "mg",
+        "quantity": 6.6004228
+      },
+      "F20D5": {
+        "label": "Omega-3 EPA",
+        "unit": "g",
+        "quantity": 0.0012
+      },
+      "THIA": {
+        "label": "Thiamin (B1)",
+        "unit": "mg",
+        "quantity": 0.6025176000000001
+      },
+      "TOCPHA": {
+        "label": "Vitamin E",
+        "unit": "mg",
+        "quantity": 6.93206
+      },
+      "FOLDFE": {
+        "label": "Folate equivalent (total)",
+        "unit": "µg",
+        "quantity": 351.1399
+      },
+      "CHOLE": {
+        "label": "Cholesterol",
+        "unit": "mg",
+        "quantity": 438.90000000000003
+      },
+      "K": {
+        "label": "Potassium",
+        "unit": "mg",
+        "quantity": 1763.8145
+      },
+      "ZN": {
+        "label": "Zinc",
+        "unit": "mg",
+        "quantity": 3.730643
+      },
+      "SUGAR": {
+        "label": "Sugars",
+        "unit": "g",
+        "quantity": 18.392166000000003
+      },
+      "VITD": {
+        "label": "Vitamin D",
+        "unit": "µg",
+        "quantity": 2.3200000000000003
+      },
+      "MG": {
+        "label": "Magnesium",
+        "unit": "mg",
+        "quantity": 115.47800000000001
+      },
+      "VITB12": {
+        "label": "Vitamin B12",
+        "unit": "µg",
+        "quantity": 1.306
+      },
+      "VITC": {
+        "label": "Vitamin C",
+        "unit": "mg",
+        "quantity": 97.86690999999999
+      },
+      "FE": {
+        "label": "Iron",
+        "unit": "mg",
+        "quantity": 6.495345
+      },
+      "CAFFN": {
+        "label": "Caffeine",
+        "unit": "mg",
+        "quantity": 0
+      },
+      "PROCNT": {
+        "label": "Protein",
+        "unit": "g",
+        "quantity": 31.228288000000003
+      },
+      "NA": {
+        "label": "Sodium",
+        "unit": "mg",
+        "quantity": 1235.5225083999999
+      },
+      "FASAT": {
+        "label": "Saturated fats",
+        "unit": "g",
+        "quantity": 10.621238900000002
+      },
+      "FATRN": {
+        "label": "Trans fat",
+        "unit": "g",
+        "quantity": 0.08499999999999999
+      },
+      "FOLFD": {
+        "label": "Folate (food)",
+        "unit": "µg",
+        "quantity": 351.1399
+      },
+      "FIBTG": {
+        "label": "Fiber",
+        "unit": "g",
+        "quantity": 12.83168
+      },
+      "VITK1": {
+        "label": "Vitamin K",
+        "unit": "µg",
+        "quantity": 198.34823999999998
+      },
+      "CA": {
+        "label": "Calcium",
+        "unit": "mg",
+        "quantity": 215.5487025
+      },
+      "CHOCDF": {
+        "label": "Carbs",
+        "unit": "g",
+        "quantity": 41.02800500000001
+      },
+      "F22D6": {
+        "label": "Omega-3 DHA",
+        "unit": "g",
+        "quantity": 0.06620000000000001
+      },
+      "FAPU": {
+        "label": "Polyunsaturated fats",
+        "unit": "g",
+        "quantity": 7.1444682
+      },
+      "ALC": {
+        "label": "Alcohol",
+        "unit": "g",
+        "quantity": 0
+      },
+      "FOLAC": {
+        "label": "Folic acid",
+        "unit": "µg",
+        "quantity": 0
+      },
+      "VITA_RAE": {
+        "label": "Vitamin A",
+        "unit": "µg",
+        "quantity": 984.5971999999999
+      },
+      "VITB6A": {
+        "label": "Vitamin B6",
+        "unit": "mg",
+        "quantity": 1.0705411999999999
+      },
+      "FAT": {
+        "label": "Fat",
+        "unit": "g",
+        "quantity": 45.81183
+      },
+      "SUGAR.added": {
+        "label": "Added sugars",
+        "unit": "g",
+        "quantity": 0
+      },
+      "ENERC_KCAL": {
+        "label": "Energy",
+        "unit": "kcal",
+        "quantity": 676.2351
+      }
+    },
+    "calories": 676.2351,
+    "dailyIntakeReference": {
+      "ENERC_KCAL": {
+        "label": "Energy",
+        "percent": 31.93738401531799,
+        "level": "NONE"
+      },
+      "CHOCDF": {
+        "label": "Carbs",
+        "percent": 17.223821203502045,
+        "level": "LOW"
+      },
+      "PROCNT": {
+        "label": "Protein",
+        "percent": 29.497132757437367,
+        "level": "MEDIUM"
+      },
+      "FAT": {
+        "label": "Fat",
+        "percent": 55.63572307234649,
+        "level": "HIGH"
+      },
+      "FASAT": {
+        "label": "Saturated fats",
+        "percent": 39.08744955877343,
+        "level": "HIGH"
+      },
+      "SUGAR": {
+        "label": "Sugars",
+        "percent": 58.8549312,
+        "level": "NONE"
+      },
+      "SUGAR.added": {
+        "label": "Added sugars",
+        "percent": 0,
+        "level": "LOW"
+      },
+      "NA": {
+        "label": "Sodium",
+        "percent": 82.36816722666666,
+        "level": "HIGH"
+      }
+    }
+  },
+  "nutritional_info_per_item": [
+    {
+      "food_item_position": 1,
+      "id": 430,
+      "serving_size": 63.2,
+      "nutritional_info": {
+        "totalNutrients": {
+          "RIBF": {
+            "label": "Riboflavin (B2)",
+            "unit": "mg",
+            "quantity": 0.25135
+          },
+          "FAMS": {
+            "label": "Monounsaturated fats",
+            "unit": "g",
+            "quantity": 7.84878
+          },
+          "P": {
+            "label": "Phosphorus",
+            "unit": "mg",
+            "quantity": 108.9
+          },
+          "F18D3CN3": {
+            "quantity": 0.0198,
+            "unit": "g",
+            "label": "Omega-3 ALA"
+          },
+          "NIA": {
+            "label": "Niacin (B3)",
+            "unit": "mg",
+            "quantity": 0.04125
+          },
+          "F20D5": {
+            "label": "Omega-3 EPA",
+            "unit": "g",
+            "quantity": 0
+          },
+          "THIA": {
+            "label": "Thiamin (B1)",
+            "unit": "mg",
+            "quantity": 0.022000000000000002
+          },
+          "TOCPHA": {
+            "label": "Vitamin E",
+            "unit": "mg",
+            "quantity": 1.7255
+          },
+          "FOLDFE": {
+            "label": "Folate equivalent (total)",
+            "unit": "µg",
+            "quantity": 25.85
+          },
+          "CHOLE": {
+            "label": "Cholesterol",
+            "unit": "mg",
+            "quantity": 204.60000000000002
+          },
+          "K": {
+            "label": "Potassium",
+            "unit": "mg",
+            "quantity": 75.99600000000001
+          },
+          "ZN": {
+            "label": "Zinc",
+            "unit": "mg",
+            "quantity": 0.7097000000000001
+          },
+          "SUGAR": {
+            "label": "Sugars",
+            "unit": "g",
+            "quantity": 0.20350000000000001
+          },
+          "VITD": {
+            "label": "Vitamin D",
+            "unit": "µg",
+            "quantity": 1.1
+          },
+          "MG": {
+            "label": "Magnesium",
+            "unit": "mg",
+            "quantity": 6.602
+          },
+          "VITB12": {
+            "label": "Vitamin B12",
+            "unit": "µg",
+            "quantity": 0.48950000000000005
+          },
+          "VITC": {
+            "label": "Vitamin C",
+            "unit": "mg",
+            "quantity": 0
+          },
+          "FE": {
+            "label": "Iron",
+            "unit": "mg",
+            "quantity": 1.0079600000000002
+          },
+          "CAFFN": {
+            "label": "Caffeine",
+            "unit": "mg",
+            "quantity": 0
+          },
+          "PROCNT": {
+            "label": "Protein",
+            "unit": "g",
+            "quantity": 6.908000000000001
+          },
+          "NA": {
+            "label": "Sodium",
+            "unit": "mg",
+            "quantity": 155.7760012
+          },
+          "FASAT": {
+            "label": "Saturated fats",
+            "unit": "g",
+            "quantity": 2.8239400000000003
+          },
+          "FATRN": {
+            "label": "Trans fat",
+            "unit": "g",
+            "quantity": 0.020900000000000002
+          },
+          "FOLFD": {
+            "label": "Folate (food)",
+            "unit": "µg",
+            "quantity": 25.85
+          },
+          "FIBTG": {
+            "label": "Fiber",
+            "unit": "g",
+            "quantity": 0
+          },
+          "VITK1": {
+            "label": "Vitamin K",
+            "unit": "µg",
+            "quantity": 4.981000000000001
+          },
+          "CA": {
+            "label": "Calcium",
+            "unit": "mg",
+            "quantity": 30.928000000000004
+          },
+          "CHOCDF": {
+            "label": "Carbs",
+            "unit": "g",
+            "quantity": 0.396
+          },
+          "F22D6": {
+            "label": "Omega-3 DHA",
+            "unit": "g",
+            "quantity": 0.031900000000000005
+          },
+          "FAPU": {
+            "label": "Polyunsaturated fats",
+            "unit": "g",
+            "quantity": 1.89289
+          },
+          "ALC": {
+            "label": "Alcohol",
+            "unit": "g",
+            "quantity": 0
+          },
+          "FOLAC": {
+            "label": "Folic acid",
+            "unit": "µg",
+            "quantity": 0
+          },
+          "VITA_RAE": {
+            "label": "Vitamin A",
+            "unit": "µg",
+            "quantity": 88
+          },
+          "VITB6A": {
+            "label": "Vitamin B6",
+            "unit": "mg",
+            "quantity": 0.09350000000000001
+          },
+          "FAT": {
+            "label": "Fat",
+            "unit": "g",
+            "quantity": 13.2305
+          },
+          "SUGAR.added": {
+            "label": "Added sugars",
+            "unit": "g",
+            "quantity": 0
+          },
+          "ENERC_KCAL": {
+            "label": "Energy",
+            "unit": "kcal",
+            "quantity": 149.37
+          }
+        },
+        "calories": 149.37,
+        "serving_size": 63.2,
+        "dailyIntakeReference": {
+          "ENERC_KCAL": {
+            "label": "Energy",
+            "percent": 7.054480091861615,
+            "level": "NONE"
+          },
+          "CHOCDF": {
+            "label": "Carbs",
+            "percent": 0.16624335491298708,
+            "level": "LOW"
+          },
+          "PROCNT": {
+            "label": "Protein",
+            "percent": 6.525051680334744,
+            "level": "LOW"
+          },
+          "FAT": {
+            "label": "Fat",
+            "percent": 16.067649646579937,
+            "level": "LOW"
+          },
+          "FASAT": {
+            "label": "Saturated fats",
+            "percent": 10.392442289100815,
+            "level": "LOW"
+          },
+          "SUGAR": {
+            "label": "Sugars",
+            "percent": 0.6512,
+            "level": "NONE"
+          },
+          "SUGAR.added": {
+            "label": "Added sugars",
+            "percent": 0,
+            "level": "LOW"
+          },
+          "NA": {
+            "label": "Sodium",
+            "percent": 10.385066746666666,
+            "level": "LOW"
+          }
+        }
+      },
+      "hasNutritionalInfo": true,
+      "nutri_score": {
+        "nutri_score_category": "A",
+        "nutri_score_standardized": 77
+      },
+      "hasNutriScore": true
+    },
+    {
+      "food_item_position": 2,
+      "id": 2105,
+      "serving_size": 30,
+      "nutritional_info": {
+        "totalNutrients": {
+          "K": {
+            "quantity": 149.7,
+            "unit": "mg",
+            "label": "Potassium"
+          },
+          "RIBF": {
+            "quantity": 0.0696,
+            "unit": "mg",
+            "label": "Riboflavin (B2)"
+          },
+          "FAMS": {
+            "quantity": 4.659,
+            "unit": "g",
+            "label": "Monounsaturated fats"
+          },
+          "F18D3CN3": {
+            "quantity": 0.0669,
+            "unit": "g",
+            "label": "Omega-3 ALA"
+          },
+          "NIA": {
+            "quantity": 3.1371,
+            "unit": "mg",
+            "label": "Niacin (B3)"
+          },
+          "F20D5": {
+            "quantity": 0.0012,
+            "unit": "g",
+            "label": "Omega-3 EPA"
+          },
+          "TOCPHA": {
+            "quantity": 0.126,
+            "unit": "mg",
+            "label": "Vitamin E"
+          },
+          "THIA": {
+            "quantity": 0.168,
+            "unit": "mg",
+            "label": "Thiamin (B1)"
+          },
+          "FOLDFE": {
+            "quantity": 0,
+            "unit": "µg",
+            "label": "Folate equivalent (total)"
+          },
+          "CHOLE": {
+            "quantity": 29.7,
+            "unit": "mg",
+            "label": "Cholesterol"
+          },
+          "PROCNT": {
+            "quantity": 10.176,
+            "unit": "g",
+            "label": "Protein"
+          },
+          "ZN": {
+            "quantity": 0.9179999999999999,
+            "unit": "mg",
+            "label": "Zinc"
+          },
+          "SUGAR": {
+            "quantity": 0,
+            "unit": "g",
+            "label": "Sugars"
+          },
+          "VITD": {
+            "quantity": 0.12,
+            "unit": "µg",
+            "label": "Vitamin D"
+          },
+          "MG": {
+            "quantity": 9.299999999999999,
+            "unit": "mg",
+            "label": "Magnesium"
+          },
+          "VITB12": {
+            "quantity": 0.327,
+            "unit": "µg",
+            "label": "Vitamin B12"
+          },
+          "VITC": {
+            "quantity": 0,
+            "unit": "mg",
+            "label": "Vitamin C"
+          },
+          "FE": {
+            "quantity": 0.285,
+            "unit": "mg",
+            "label": "Iron"
+          },
+          "CAFFN": {
+            "quantity": 0,
+            "unit": "mg",
+            "label": "Caffeine"
+          },
+          "NA": {
+            "quantity": 505.2,
+            "unit": "mg",
+            "label": "Sodium"
+          },
+          "FASAT": {
+            "quantity": 3.5892,
+            "unit": "g",
+            "label": "Saturated fats"
+          },
+          "FATRN": {
+            "quantity": 0.043199999999999995,
+            "unit": "g",
+            "label": "Trans fat"
+          },
+          "FOLFD": {
+            "quantity": 0,
+            "unit": "µg",
+            "label": "Folate (food)"
+          },
+          "FIBTG": {
+            "quantity": 0,
+            "unit": "g",
+            "label": "Fiber"
+          },
+          "VITK1": {
+            "quantity": 0,
+            "unit": "µg",
+            "label": "Vitamin K"
+          },
+          "CA": {
+            "quantity": 3.3,
+            "unit": "mg",
+            "label": "Calcium"
+          },
+          "CHOCDF": {
+            "quantity": 0.51,
+            "unit": "g",
+            "label": "Carbs"
+          },
+          "F22D6": {
+            "quantity": 0.0024,
+            "unit": "g",
+            "label": "Omega-3 DHA"
+          },
+          "FAPU": {
+            "quantity": 1.8336,
+            "unit": "g",
+            "label": "Polyunsaturated fats"
+          },
+          "ALC": {
+            "quantity": 0,
+            "unit": "g",
+            "label": "Alcohol"
+          },
+          "FOLAC": {
+            "quantity": 0,
+            "unit": "µg",
+            "label": "Folic acid"
+          },
+          "VITA_RAE": {
+            "quantity": 3.3,
+            "unit": "µg",
+            "label": "Vitamin A"
+          },
+          "VITB6A": {
+            "quantity": 0.1605,
+            "unit": "mg",
+            "label": "Vitamin B6"
+          },
+          "FAT": {
+            "quantity": 10.527000000000001,
+            "unit": "g",
+            "label": "Fat"
+          },
+          "SUGAR.added": {
+            "quantity": 0,
+            "unit": "g",
+            "label": "Added sugars"
+          },
+          "ENERC_KCAL": {
+            "quantity": 140.4,
+            "unit": "kcal",
+            "label": "Energy"
+          },
+          "P": {
+            "quantity": 116.39999999999999,
+            "unit": "mg",
+            "label": "Phosphorus"
+          }
+        },
+        "calories": 140.4,
+        "serving_size": 30,
+        "dailyIntakeReference": {
+          "ENERC_KCAL": {
+            "label": "Energy",
+            "percent": 6.630842906188462,
+            "level": "NONE"
+          },
+          "CHOCDF": {
+            "label": "Carbs",
+            "percent": 0.21410129041824094,
+            "level": "LOW"
+          },
+          "PROCNT": {
+            "label": "Protein",
+            "percent": 9.611888520423618,
+            "level": "LOW"
+          },
+          "FAT": {
+            "label": "Fat",
+            "percent": 12.784410855942482,
+            "level": "LOW"
+          },
+          "FASAT": {
+            "label": "Saturated fats",
+            "percent": 13.208692062876917,
+            "level": "LOW"
+          },
+          "SUGAR": {
+            "label": "Sugars",
+            "percent": 0,
+            "level": "NONE"
+          },
+          "SUGAR.added": {
+            "label": "Added sugars",
+            "percent": 0,
+            "level": "LOW"
+          },
+          "NA": {
+            "label": "Sodium",
+            "percent": 33.68,
+            "level": "MEDIUM"
+          }
+        }
+      },
+      "hasNutritionalInfo": true,
+      "nutri_score": {
+        "nutri_score_category": "A",
+        "nutri_score_standardized": 81
+      },
+      "hasNutriScore": true
+    },
+    {
+      "food_item_position": 3,
+      "id": 1226,
+      "serving_size": 150,
+      "nutritional_info": {
+        "totalNutrients": {
+          "RIBF": {
+            "label": "Riboflavin (B2)",
+            "unit": "mg",
+            "quantity": 0.1005
+          },
+          "FAMS": {
+            "label": "Monounsaturated fats",
+            "unit": "g",
+            "quantity": 0.018000000000000002
+          },
+          "P": {
+            "label": "Phosphorus",
+            "unit": "mg",
+            "quantity": 45
+          },
+          "F18D3CN3": {
+            "quantity": 0,
+            "unit": "g",
+            "label": "Omega-3 ALA"
+          },
+          "F22D6": {
+            "label": "Omega-3 DHA",
+            "unit": "g",
+            "quantity": 0
+          },
+          "NIA": {
+            "label": "Niacin (B3)",
+            "unit": "mg",
+            "quantity": 0.46950000000000003
+          },
+          "F20D5": {
+            "label": "Omega-3 EPA",
+            "unit": "g",
+            "quantity": 0
+          },
+          "THIA": {
+            "label": "Thiamin (B1)",
+            "unit": "mg",
+            "quantity": 0.10799999999999998
+          },
+          "TOCPHA": {
+            "label": "Vitamin E",
+            "unit": "mg",
+            "quantity": 0.195
+          },
+          "FOLDFE": {
+            "label": "Folate equivalent (total)",
+            "unit": "µg",
+            "quantity": 204
+          },
+          "CHOLE": {
+            "label": "Cholesterol",
+            "unit": "mg",
+            "quantity": 0
+          },
+          "K": {
+            "label": "Potassium",
+            "unit": "mg",
+            "quantity": 370.5
+          },
+          "ZN": {
+            "label": "Zinc",
+            "unit": "mg",
+            "quantity": 0.34500000000000003
+          },
+          "SUGAR": {
+            "label": "Sugars",
+            "unit": "g",
+            "quantity": 1.785
+          },
+          "VITD": {
+            "label": "Vitamin D",
+            "unit": "µg",
+            "quantity": 0
+          },
+          "MG": {
+            "label": "Magnesium",
+            "unit": "mg",
+            "quantity": 21
+          },
+          "VITB12": {
+            "label": "Vitamin B12",
+            "unit": "µg",
+            "quantity": 0
+          },
+          "VITC": {
+            "label": "Vitamin C",
+            "unit": "mg",
+            "quantity": 6
+          },
+          "FE": {
+            "label": "Iron",
+            "unit": "mg",
+            "quantity": 1.455
+          },
+          "CAFFN": {
+            "label": "Caffeine",
+            "unit": "mg",
+            "quantity": 0
+          },
+          "PROCNT": {
+            "label": "Protein",
+            "unit": "g",
+            "quantity": 1.845
+          },
+          "NA": {
+            "label": "Sodium",
+            "unit": "mg",
+            "quantity": 12
+          },
+          "FASAT": {
+            "label": "Saturated fats",
+            "unit": "g",
+            "quantity": 0.058499999999999996
+          },
+          "FATRN": {
+            "label": "Trans fat",
+            "unit": "g",
+            "quantity": 0
+          },
+          "FOLFD": {
+            "label": "Folate (food)",
+            "unit": "µg",
+            "quantity": 204
+          },
+          "FIBTG": {
+            "label": "Fiber",
+            "unit": "g",
+            "quantity": 3.1500000000000004
+          },
+          "VITK1": {
+            "label": "Vitamin K",
+            "unit": "µg",
+            "quantity": 153.75
+          },
+          "CA": {
+            "label": "Calcium",
+            "unit": "mg",
+            "quantity": 49.5
+          },
+          "CHOCDF": {
+            "label": "Carbs",
+            "unit": "g",
+            "quantity": 4.9350000000000005
+          },
+          "FAPU": {
+            "label": "Polyunsaturated fats",
+            "unit": "g",
+            "quantity": 0.24
+          },
+          "ALC": {
+            "label": "Alcohol",
+            "unit": "g",
+            "quantity": 0
+          },
+          "FOLAC": {
+            "label": "Folic acid",
+            "unit": "µg",
+            "quantity": 0
+          },
+          "VITA_RAE": {
+            "label": "Vitamin A",
+            "unit": "µg",
+            "quantity": 654
+          },
+          "VITB6A": {
+            "label": "Vitamin B6",
+            "unit": "mg",
+            "quantity": 0.11099999999999999
+          },
+          "FAT": {
+            "label": "Fat",
+            "unit": "g",
+            "quantity": 0.44999999999999996
+          },
+          "SUGAR.added": {
+            "label": "Added sugars",
+            "unit": "g",
+            "quantity": 0
+          },
+          "ENERC_KCAL": {
+            "label": "Energy",
+            "unit": "kcal",
+            "quantity": 25.5
+          },
+          "GL": {
+            "quantity": 0.5712,
+            "unit": "",
+            "label": "Glycemic Load"
+          }
+        },
+        "calories": 25.5,
+        "serving_size": 150,
+        "dailyIntakeReference": {
+          "ENERC_KCAL": {
+            "label": "Energy",
+            "percent": 1.2043197586026055,
+            "level": "NONE"
+          },
+          "CHOCDF": {
+            "label": "Carbs",
+            "percent": 2.0717448396353317,
+            "level": "LOW"
+          },
+          "PROCNT": {
+            "label": "Protein",
+            "percent": 1.7427215330367112,
+            "level": "LOW"
+          },
+          "FAT": {
+            "label": "Fat",
+            "percent": 0.5464980417188293,
+            "level": "LOW"
+          },
+          "FASAT": {
+            "label": "Saturated fats",
+            "percent": 0.21528710734378126,
+            "level": "LOW"
+          },
+          "SUGAR": {
+            "label": "Sugars",
+            "percent": 5.712,
+            "level": "NONE"
+          },
+          "SUGAR.added": {
+            "label": "Added sugars",
+            "percent": 0,
+            "level": "LOW"
+          },
+          "NA": {
+            "label": "Sodium",
+            "percent": 0.8,
+            "level": "LOW"
+          }
+        }
+      },
+      "hasNutritionalInfo": true,
+      "nutri_score": {
+        "nutri_score_category": "A",
+        "nutri_score_standardized": 86
+      },
+      "hasNutriScore": true
+    },
+    {
+      "food_item_position": 4,
+      "id": 221,
+      "serving_size": 503.65,
+      "nutritional_info": {
+        "totalNutrients": {
+          "RIBF": {
+            "label": "Riboflavin (B2)",
+            "unit": "mg",
+            "quantity": 0.1273295
+          },
+          "FAMS": {
+            "label": "Monounsaturated fats",
+            "unit": "g",
+            "quantity": 5.1325743
+          },
+          "P": {
+            "label": "Phosphorus",
+            "unit": "mg",
+            "quantity": 119.4352
+          },
+          "F18D3CN3": {
+            "quantity": 0,
+            "unit": "g",
+            "label": "Omega-3 ALA"
+          },
+          "NIA": {
+            "label": "Niacin (B3)",
+            "unit": "mg",
+            "quantity": 2.6143228
+          },
+          "F20D5": {
+            "label": "Omega-3 EPA",
+            "unit": "g",
+            "quantity": 0
+          },
+          "THIA": {
+            "label": "Thiamin (B1)",
+            "unit": "mg",
+            "quantity": 0.2640176000000001
+          },
+          "TOCPHA": {
+            "label": "Vitamin E",
+            "unit": "mg",
+            "quantity": 2.8900600000000005
+          },
+          "FOLDFE": {
+            "label": "Folate equivalent (total)",
+            "unit": "µg",
+            "quantity": 87.93990000000001
+          },
+          "CHOLE": {
+            "label": "Cholesterol",
+            "unit": "mg",
+            "quantity": 0
+          },
+          "K": {
+            "label": "Potassium",
+            "unit": "mg",
+            "quantity": 973.1225
+          },
+          "ZN": {
+            "label": "Zinc",
+            "unit": "mg",
+            "quantity": 0.9632430000000002
+          },
+          "SUGAR": {
+            "label": "Sugars",
+            "unit": "g",
+            "quantity": 14.885166
+          },
+          "VITD": {
+            "label": "Vitamin D",
+            "unit": "µg",
+            "quantity": 0
+          },
+          "MG": {
+            "label": "Magnesium",
+            "unit": "mg",
+            "quantity": 66.474
+          },
+          "VITB12": {
+            "label": "Vitamin B12",
+            "unit": "µg",
+            "quantity": 0
+          },
+          "VITC": {
+            "label": "Vitamin C",
+            "unit": "mg",
+            "quantity": 85.01691
+          },
+          "FE": {
+            "label": "Iron",
+            "unit": "mg",
+            "quantity": 2.604425
+          },
+          "CAFFN": {
+            "label": "Caffeine",
+            "unit": "mg",
+            "quantity": 0
+          },
+          "PROCNT": {
+            "label": "Protein",
+            "unit": "g",
+            "quantity": 4.951288
+          },
+          "NA": {
+            "label": "Sodium",
+            "unit": "mg",
+            "quantity": 404.27050600000007
+          },
+          "FASAT": {
+            "label": "Saturated fats",
+            "unit": "g",
+            "quantity": 1.3116588999999996
+          },
+          "FATRN": {
+            "label": "Trans fat",
+            "unit": "g",
+            "quantity": 0
+          },
+          "FOLFD": {
+            "label": "Folate (food)",
+            "unit": "µg",
+            "quantity": 87.93990000000001
+          },
+          "FIBTG": {
+            "label": "Fiber",
+            "unit": "g",
+            "quantity": 9.08168
+          },
+          "VITK1": {
+            "label": "Vitamin K",
+            "unit": "µg",
+            "quantity": 30.68624
+          },
+          "CA": {
+            "label": "Calcium",
+            "unit": "mg",
+            "quantity": 95.8927025
+          },
+          "CHOCDF": {
+            "label": "Carbs",
+            "unit": "g",
+            "quantity": 32.846005000000005
+          },
+          "F22D6": {
+            "label": "Omega-3 DHA",
+            "unit": "g",
+            "quantity": 0
+          },
+          "FAPU": {
+            "label": "Polyunsaturated fats",
+            "unit": "g",
+            "quantity": 1.2435882
+          },
+          "ALC": {
+            "label": "Alcohol",
+            "unit": "g",
+            "quantity": 0
+          },
+          "FOLAC": {
+            "label": "Folic acid",
+            "unit": "µg",
+            "quantity": 0
+          },
+          "VITA_RAE": {
+            "label": "Vitamin A",
+            "unit": "µg",
+            "quantity": 130.2972
+          },
+          "VITB6A": {
+            "label": "Vitamin B6",
+            "unit": "mg",
+            "quantity": 0.5720411999999999
+          },
+          "FAT": {
+            "label": "Fat",
+            "unit": "g",
+            "quantity": 8.27383
+          },
+          "SUGAR.added": {
+            "label": "Added sugars",
+            "unit": "g",
+            "quantity": 0
+          },
+          "ENERC_KCAL": {
+            "label": "Energy",
+            "unit": "kcal",
+            "quantity": 202.5951
+          },
+          "GL": {
+            "quantity": 6.84839275,
+            "unit": "",
+            "label": "Glycemic Load"
+          }
+        },
+        "calories": 202.5951,
+        "serving_size": 503.65,
+        "dailyIntakeReference": {
+          "ENERC_KCAL": {
+            "label": "Energy",
+            "percent": 9.568207134355713,
+            "level": "NONE"
+          },
+          "CHOCDF": {
+            "label": "Carbs",
+            "percent": 13.78896481487058,
+            "level": "LOW"
+          },
+          "PROCNT": {
+            "label": "Protein",
+            "percent": 4.67681095602508,
+            "level": "LOW"
+          },
+          "FAT": {
+            "label": "Fat",
+            "percent": 10.04807087225445,
+            "level": "LOW"
+          },
+          "FASAT": {
+            "label": "Saturated fats",
+            "percent": 4.827064109448307,
+            "level": "LOW"
+          },
+          "SUGAR": {
+            "label": "Sugars",
+            "percent": 47.6325312,
+            "level": "NONE"
+          },
+          "SUGAR.added": {
+            "label": "Added sugars",
+            "percent": 0,
+            "level": "LOW"
+          },
+          "NA": {
+            "label": "Sodium",
+            "percent": 26.95136706666667,
+            "level": "MEDIUM"
+          }
+        }
+      },
+      "hasNutritionalInfo": true,
+      "nutri_score": {
+        "nutri_score_category": "A",
+        "nutri_score_standardized": 82
+      },
+      "hasNutriScore": true
+    },
+    {
+      "food_item_position": 5,
+      "id": 1191,
+      "serving_size": 50,
+      "nutritional_info": {
+        "totalNutrients": {
+          "RIBF": {
+            "label": "Riboflavin (B2)",
+            "unit": "mg",
+            "quantity": 0.0095
+          },
+          "FAMS": {
+            "label": "Monounsaturated fats",
+            "unit": "g",
+            "quantity": 0.0155
+          },
+          "P": {
+            "label": "Phosphorus",
+            "unit": "mg",
+            "quantity": 12
+          },
+          "F18D3CN3": {
+            "quantity": 0,
+            "unit": "g",
+            "label": "Omega-3 ALA"
+          },
+          "F22D6": {
+            "label": "Omega-3 DHA",
+            "unit": "g",
+            "quantity": 0
+          },
+          "NIA": {
+            "label": "Niacin (B3)",
+            "unit": "mg",
+            "quantity": 0.297
+          },
+          "F20D5": {
+            "label": "Omega-3 EPA",
+            "unit": "g",
+            "quantity": 0
+          },
+          "THIA": {
+            "label": "Thiamin (B1)",
+            "unit": "mg",
+            "quantity": 0.0185
+          },
+          "TOCPHA": {
+            "label": "Vitamin E",
+            "unit": "mg",
+            "quantity": 0.27
+          },
+          "FOLDFE": {
+            "label": "Folate equivalent (total)",
+            "unit": "µg",
+            "quantity": 7.5
+          },
+          "CHOLE": {
+            "label": "Cholesterol",
+            "unit": "mg",
+            "quantity": 0
+          },
+          "K": {
+            "label": "Potassium",
+            "unit": "mg",
+            "quantity": 118.5
+          },
+          "ZN": {
+            "label": "Zinc",
+            "unit": "mg",
+            "quantity": 0.085
+          },
+          "SUGAR": {
+            "label": "Sugars",
+            "unit": "g",
+            "quantity": 1.315
+          },
+          "VITC": {
+            "label": "Vitamin C",
+            "unit": "mg",
+            "quantity": 6.85
+          },
+          "VITD": {
+            "label": "Vitamin D",
+            "unit": "µg",
+            "quantity": 0
+          },
+          "MG": {
+            "label": "Magnesium",
+            "unit": "mg",
+            "quantity": 5.5
+          },
+          "VITB12": {
+            "label": "Vitamin B12",
+            "unit": "µg",
+            "quantity": 0
+          },
+          "FE": {
+            "label": "Iron",
+            "unit": "mg",
+            "quantity": 0.135
+          },
+          "CAFFN": {
+            "label": "Caffeine",
+            "unit": "mg",
+            "quantity": 0
+          },
+          "PROCNT": {
+            "label": "Protein",
+            "unit": "g",
+            "quantity": 0.44
+          },
+          "NA": {
+            "label": "Sodium",
+            "unit": "mg",
+            "quantity": 2.5
+          },
+          "FASAT": {
+            "label": "Saturated fats",
+            "unit": "g",
+            "quantity": 0.014
+          },
+          "FATRN": {
+            "label": "Trans fat",
+            "unit": "g",
+            "quantity": 0
+          },
+          "FOLFD": {
+            "label": "Folate (food)",
+            "unit": "µg",
+            "quantity": 7.5
+          },
+          "FIBTG": {
+            "label": "Fiber",
+            "unit": "g",
+            "quantity": 0.6
+          },
+          "VITK1": {
+            "label": "Vitamin K",
+            "unit": "µg",
+            "quantity": 3.95
+          },
+          "CA": {
+            "label": "Calcium",
+            "unit": "mg",
+            "quantity": 5
+          },
+          "CHOCDF": {
+            "label": "Carbs",
+            "unit": "g",
+            "quantity": 1.945
+          },
+          "FAPU": {
+            "label": "Polyunsaturated fats",
+            "unit": "g",
+            "quantity": 0.0415
+          },
+          "ALC": {
+            "label": "Alcohol",
+            "unit": "g",
+            "quantity": 0
+          },
+          "FOLAC": {
+            "label": "Folic acid",
+            "unit": "µg",
+            "quantity": 0
+          },
+          "SUGAR.added": {
+            "label": "Added sugars",
+            "unit": "g",
+            "quantity": 0
+          },
+          "VITA_RAE": {
+            "label": "Vitamin A",
+            "unit": "µg",
+            "quantity": 21
+          },
+          "VITB6A": {
+            "label": "Vitamin B6",
+            "unit": "mg",
+            "quantity": 0.04
+          },
+          "FAT": {
+            "label": "Fat",
+            "unit": "g",
+            "quantity": 0.1
+          },
+          "ENERC_KCAL": {
+            "label": "Energy",
+            "unit": "kcal",
+            "quantity": 9
+          }
+        },
+        "calories": 9,
+        "serving_size": 50,
+        "dailyIntakeReference": {
+          "ENERC_KCAL": {
+            "label": "Energy",
+            "percent": 0.4250540324479784,
+            "level": "NONE"
+          },
+          "CHOCDF": {
+            "label": "Carbs",
+            "percent": 0.816523548751919,
+            "level": "LOW"
+          },
+          "PROCNT": {
+            "label": "Protein",
+            "percent": 0.41560838728246774,
+            "level": "LOW"
+          },
+          "FAT": {
+            "label": "Fat",
+            "percent": 0.12144400927085097,
+            "level": "LOW"
+          },
+          "FASAT": {
+            "label": "Saturated fats",
+            "percent": 0.05152170090278526,
+            "level": "LOW"
+          },
+          "SUGAR": {
+            "label": "Sugars",
+            "percent": 4.208,
+            "level": "NONE"
+          },
+          "SUGAR.added": {
+            "label": "Added sugars",
+            "percent": 0,
+            "level": "LOW"
+          },
+          "NA": {
+            "label": "Sodium",
+            "percent": 0.16666666666666669,
+            "level": "LOW"
+          }
+        }
+      },
+      "hasNutritionalInfo": true,
+      "nutri_score": {
+        "nutri_score_category": "A",
+        "nutri_score_standardized": 82
+      },
+      "hasNutriScore": true
+    },
+    {
+      "food_item_position": 6,
+      "id": 430,
+      "serving_size": 63.2,
+      "nutritional_info": {
+        "totalNutrients": {
+          "RIBF": {
+            "label": "Riboflavin (B2)",
+            "unit": "mg",
+            "quantity": 0.25135
+          },
+          "FAMS": {
+            "label": "Monounsaturated fats",
+            "unit": "g",
+            "quantity": 7.84878
+          },
+          "P": {
+            "label": "Phosphorus",
+            "unit": "mg",
+            "quantity": 108.9
+          },
+          "F18D3CN3": {
+            "quantity": 0.0198,
+            "unit": "g",
+            "label": "Omega-3 ALA"
+          },
+          "NIA": {
+            "label": "Niacin (B3)",
+            "unit": "mg",
+            "quantity": 0.04125
+          },
+          "F20D5": {
+            "label": "Omega-3 EPA",
+            "unit": "g",
+            "quantity": 0
+          },
+          "THIA": {
+            "label": "Thiamin (B1)",
+            "unit": "mg",
+            "quantity": 0.022000000000000002
+          },
+          "TOCPHA": {
+            "label": "Vitamin E",
+            "unit": "mg",
+            "quantity": 1.7255
+          },
+          "FOLDFE": {
+            "label": "Folate equivalent (total)",
+            "unit": "µg",
+            "quantity": 25.85
+          },
+          "CHOLE": {
+            "label": "Cholesterol",
+            "unit": "mg",
+            "quantity": 204.60000000000002
+          },
+          "K": {
+            "label": "Potassium",
+            "unit": "mg",
+            "quantity": 75.99600000000001
+          },
+          "ZN": {
+            "label": "Zinc",
+            "unit": "mg",
+            "quantity": 0.7097000000000001
+          },
+          "SUGAR": {
+            "label": "Sugars",
+            "unit": "g",
+            "quantity": 0.20350000000000001
+          },
+          "VITD": {
+            "label": "Vitamin D",
+            "unit": "µg",
+            "quantity": 1.1
+          },
+          "MG": {
+            "label": "Magnesium",
+            "unit": "mg",
+            "quantity": 6.602
+          },
+          "VITB12": {
+            "label": "Vitamin B12",
+            "unit": "µg",
+            "quantity": 0.48950000000000005
+          },
+          "VITC": {
+            "label": "Vitamin C",
+            "unit": "mg",
+            "quantity": 0
+          },
+          "FE": {
+            "label": "Iron",
+            "unit": "mg",
+            "quantity": 1.0079600000000002
+          },
+          "CAFFN": {
+            "label": "Caffeine",
+            "unit": "mg",
+            "quantity": 0
+          },
+          "PROCNT": {
+            "label": "Protein",
+            "unit": "g",
+            "quantity": 6.908000000000001
+          },
+          "NA": {
+            "label": "Sodium",
+            "unit": "mg",
+            "quantity": 155.7760012
+          },
+          "FASAT": {
+            "label": "Saturated fats",
+            "unit": "g",
+            "quantity": 2.8239400000000003
+          },
+          "FATRN": {
+            "label": "Trans fat",
+            "unit": "g",
+            "quantity": 0.020900000000000002
+          },
+          "FOLFD": {
+            "label": "Folate (food)",
+            "unit": "µg",
+            "quantity": 25.85
+          },
+          "FIBTG": {
+            "label": "Fiber",
+            "unit": "g",
+            "quantity": 0
+          },
+          "VITK1": {
+            "label": "Vitamin K",
+            "unit": "µg",
+            "quantity": 4.981000000000001
+          },
+          "CA": {
+            "label": "Calcium",
+            "unit": "mg",
+            "quantity": 30.928000000000004
+          },
+          "CHOCDF": {
+            "label": "Carbs",
+            "unit": "g",
+            "quantity": 0.396
+          },
+          "F22D6": {
+            "label": "Omega-3 DHA",
+            "unit": "g",
+            "quantity": 0.031900000000000005
+          },
+          "FAPU": {
+            "label": "Polyunsaturated fats",
+            "unit": "g",
+            "quantity": 1.89289
+          },
+          "ALC": {
+            "label": "Alcohol",
+            "unit": "g",
+            "quantity": 0
+          },
+          "FOLAC": {
+            "label": "Folic acid",
+            "unit": "µg",
+            "quantity": 0
+          },
+          "VITA_RAE": {
+            "label": "Vitamin A",
+            "unit": "µg",
+            "quantity": 88
+          },
+          "VITB6A": {
+            "label": "Vitamin B6",
+            "unit": "mg",
+            "quantity": 0.09350000000000001
+          },
+          "FAT": {
+            "label": "Fat",
+            "unit": "g",
+            "quantity": 13.2305
+          },
+          "SUGAR.added": {
+            "label": "Added sugars",
+            "unit": "g",
+            "quantity": 0
+          },
+          "ENERC_KCAL": {
+            "label": "Energy",
+            "unit": "kcal",
+            "quantity": 149.37
+          }
+        },
+        "calories": 149.37,
+        "serving_size": 63.2,
+        "dailyIntakeReference": {
+          "ENERC_KCAL": {
+            "label": "Energy",
+            "percent": 7.054480091861615,
+            "level": "NONE"
+          },
+          "CHOCDF": {
+            "label": "Carbs",
+            "percent": 0.16624335491298708,
+            "level": "LOW"
+          },
+          "PROCNT": {
+            "label": "Protein",
+            "percent": 6.525051680334744,
+            "level": "LOW"
+          },
+          "FAT": {
+            "label": "Fat",
+            "percent": 16.067649646579937,
+            "level": "LOW"
+          },
+          "FASAT": {
+            "label": "Saturated fats",
+            "percent": 10.392442289100815,
+            "level": "LOW"
+          },
+          "SUGAR": {
+            "label": "Sugars",
+            "percent": 0.6512,
+            "level": "NONE"
+          },
+          "SUGAR.added": {
+            "label": "Added sugars",
+            "percent": 0,
+            "level": "LOW"
+          },
+          "NA": {
+            "label": "Sodium",
+            "percent": 10.385066746666666,
+            "level": "LOW"
+          }
+        }
+      },
+      "hasNutritionalInfo": true,
+      "nutri_score": {
+        "nutri_score_category": "A",
+        "nutri_score_standardized": 77
+      },
+      "hasNutriScore": true
+    }
+  ],
+  "image_nutri_score": {
+    "nutri_score_category": "D",
+    "nutri_score_standardized": 52
+  }
+}

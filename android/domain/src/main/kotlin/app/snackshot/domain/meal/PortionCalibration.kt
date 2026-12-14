@@ -96,7 +96,8 @@ fun MealDraft.Companion.fromRecognition(
     imageRef: String,
 ): MealDraft {
     val providerGrams = recognition.grams
-    val values = if (providerGrams != null) recognition.values.scaled(portion.grams / providerGrams) else recognition.values
+    val factor = providerGrams?.let { portion.grams / it }
+    val values = if (factor != null) recognition.values.scaled(factor) else recognition.values
     return fromEstimate(
         source = source,
         // LogMeal names are lowercase ("apple"); the meal starts with a capital, as typed names do.
@@ -112,5 +113,6 @@ fun MealDraft.Companion.fromRecognition(
         zoneOffset = zoneOffset,
         mealType = mealType,
         imageRef = imageRef,
+        items = recognition.items.map { if (factor != null) it.scaled(factor) else it },
     )
 }
