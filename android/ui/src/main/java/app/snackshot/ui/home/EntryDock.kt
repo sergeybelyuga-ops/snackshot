@@ -74,9 +74,10 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-/** The three ways to log a meal, in carousel order (doc 10 §4.4). */
+/** The ways to log a meal, in carousel order (doc 10 §4.4): Take a photo, Search food, Gallery, Manual add. */
 enum class EntryAction(@StringRes val label: Int, @DrawableRes val icon: Int, val method: EntryMethod) {
     TAKE_PHOTO(R.string.home_entry_photo, R.drawable.ic_photo_camera, EntryMethod.TAKE_PHOTO),
+    SEARCH_FOOD(R.string.home_entry_search, R.drawable.ic_search, EntryMethod.SEARCH_FOOD),
     GALLERY(R.string.home_entry_gallery, R.drawable.ic_photo_library, EntryMethod.GALLERY),
     MANUAL_ADD(R.string.home_entry_manual, R.drawable.ic_edit_note, EntryMethod.MANUAL_ADD),
     ;
@@ -90,13 +91,13 @@ enum class EntryAction(@StringRes val label: Int, @DrawableRes val icon: Int, va
 private data class Joystick(val base: Offset, val finger: Offset, val start: Int, val offset: Int)
 
 /**
- * The meal-entry carousel (doc 10 §4.4), in the thumb zone: the current action in front, the other
- * two stacked behind it. It starts on [default], the action chosen last (F-35). A tap on the front
+ * The meal-entry carousel (doc 10 §4.4), in the thumb zone: the current action in front, the
+ * others stacked behind it. It starts on [default], the action chosen last (F-35). A tap on the front
  * action starts it.
  *
- * Holding it (or sliding from it) fans the three actions out on an arc to the left of the finger,
- * where the finger doesn't cover them, and puts a joystick ring under the finger: the previous
- * action above it, the current one up-left, the next one to the left. Sliding toward an action
+ * Holding it (or sliding from it) fans the actions out on an arc to the left of the finger, where
+ * the finger doesn't cover them, and puts a joystick ring under the finger: the previous action
+ * above it, the current one up-left, then the next ones to the left and down-left. Sliding toward an action
  * (up for the previous, down for the next) points at it; lifting the finger there chooses it: it
  * becomes the front one, is remembered through [onChoose], and starts at once. Lifting the finger
  * in the dead zone, back where the hold started, changes nothing. TalkBack users get "Switch to …" actions, which
@@ -267,17 +268,17 @@ fun EntryDock(
 
 private enum class Outcome { TAP, HOLD, SLIDE, CANCEL }
 
-/** -1 for the action before [index], 0 for it, 1 for the one after. */
+/** -1 for the action before [index], 0 for it, 1, 2… for the ones after. */
 private fun relative(i: Int, index: Int, n: Int) = (i - index + n + 1) % n - 1
 
 private fun mix(a: Float, b: Float, t: Float) = a + (b - a) * t
 
 /** The direction of the action at [rel] from the finger, in degrees counterclockwise from the right. */
-private fun arcAngle(rel: Int) = ARC_CENTER_DEG + rel * ARC_STEP_DEG
+private fun arcAngle(rel: Int) = ARC_START_DEG + (rel + 1) * ARC_STEP_DEG
 
 /**
  * Where the action at [rel] sits on the arc around the finger: the previous one above it, the
- * current one up-left, the next one left and slightly below, clear of the navigation bar.
+ * current one up-left, the next ones left and down-left, clear of the navigation bar.
  */
 private fun arcSlot(rel: Int, radius: Float): Offset {
     val angle = Math.toRadians(arcAngle(rel))
@@ -290,7 +291,7 @@ private fun inDeadZone(d: Offset, deadZone: Float) = d.getDistance() < deadZone
 private fun pointAt(d: Offset, deadZone: Float): Int {
     if (d.getDistance() < deadZone) return 0
     val toward = Math.toDegrees(atan2(-d.y, d.x).toDouble())
-    return (-1..1).minBy { rel ->
+    return (-1..EntryAction.entries.size - 2).minBy { rel ->
         val diff = abs(toward - arcAngle(rel)) % 360.0
         minOf(diff, 360.0 - diff)
     }
@@ -455,10 +456,10 @@ private class FoldedCornerShape(private val radius: Float, private val fold: Flo
     }
 }
 
-/** The fanned-out arc: its radius around the finger, its middle direction, the angle between actions, the side cards' size. */
+/** The fanned-out arc: its radius around the finger, the previous action's direction (straight up), the angle between actions, the side cards' size. */
 private val ARC_RADIUS = 100.dp
-private const val ARC_CENTER_DEG = 140.0
-private const val ARC_STEP_DEG = 50.0
+private const val ARC_START_DEG = 90.0
+private const val ARC_STEP_DEG = 40.0
 private const val ARC_SCALE = 0.86f
 
 /** A slide shorter than this keeps the action it started from. */

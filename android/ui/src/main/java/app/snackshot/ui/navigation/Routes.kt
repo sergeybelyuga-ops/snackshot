@@ -30,6 +30,9 @@ import kotlinx.serialization.Serializable
 /** S-09. [fromDraft]: opened from a failed recognition, keeping its photo and time (doc 10 §4.8). */
 @Serializable data class QuickAddRoute(val fromDraft: Boolean = false)
 
+/** S-08 Manual food search (F-10). */
+@Serializable data object FoodSearchRoute
+
 /** S-03 camera (WBS 6.1). */
 @Serializable data object CameraRoute
 

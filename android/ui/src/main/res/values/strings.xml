@@ -690,4 +690,56 @@
     <string name="foods_delete_text">“%1$s” is removed from My foods. Meals already logged with it stay.</string>
     <string name="foods_delete_action">Delete</string>
     <string name="foods_deleted">%1$s deleted</string>
+
+    <!-- S-08 Manual food search (F-10) -->
+    <string name="home_entry_search">Search food</string>
+    <string name="search_title">Search food</string>
+    <string name="search_hint">What did you eat?</string>
+    <string name="search_back">Back to Home</string>
+    <string name="search_quick_add_text">Know the calories? Enter kcal and macros directly.</string>
+    <string name="search_recent">Recent</string>
+    <string name="search_recent_meta">Your last portion</string>
+    <string name="search_saved_meta">Per serving</string>
+    <string name="search_saved_empty">Foods you save appear here. Turn on “Save to My foods” when you log one.</string>
+    <string name="search_recent_empty">Meals you log appear here, to log again in two taps.</string>
+    <string name="search_cant_find">Can’t find your food?</string>
+    <string name="search_quick_add_calories">Quick add calories</string>
+    <string name="search_no_results_title">No results for “%1$s”</string>
+    <string name="search_no_results_text">Try a shorter or more general name, like “chicken” or “soup”. If you know the calories, add them directly.</string>
+    <string name="search_per_100g">Per 100 g</string>
+    <string name="search_per_serving_g">Per serving · %1$s g</string>
+    <string name="search_per_serving">Per serving</string>
+    <string name="search_kcal_per_100g">%1$s kcal per 100 g · logged now, %2$s</string>
+    <string name="search_kcal_per_serving">%1$s kcal per serving · logged now, %2$s</string>
+    <string name="search_portion">Portion</string>
+    <string name="search_servings">Servings</string>
+    <string name="search_portion_help">Grams of food as eaten</string>
+    <string name="search_servings_help">Number of servings; this food has no weight saved</string>
+    <string name="search_error_empty">Enter the portion</string>
+    <string name="search_error_number">Use numbers only, for example 150</string>
+    <string name="search_error_zero">Enter a portion above 0</string>
+    <string name="search_error_high">That’s more than one meal can hold</string>
+    <string name="search_decrease_g">Decrease portion by 10 grams</string>
+    <string name="search_increase_g">Increase portion by 10 grams</string>
+    <string name="search_decrease_serving">Decrease by half a serving</string>
+    <string name="search_increase_serving">Increase by half a serving</string>
+    <string name="search_chip_grams">%1$s g</string>
+    <string name="search_chip_last">Last time · %1$s g</string>
+    <string name="search_chip_serving">Serving · %1$s g</string>
+    <string name="search_chip_one_serving">1 serving</string>
+    <string name="search_kcal_for_grams">kcal for %1$s g</string>
+    <string name="search_kcal_for_servings">kcal, servings: %1$s</string>
+    <string name="search_today_after_goal">Today after saving: %1$s of %2$s kcal</string>
+    <string name="search_today_after">Today after saving: %1$s kcal</string>
+    <string name="search_macro_goal">%1$s · %2$d%% · %3$s of %4$d g</string>
+    <string name="search_macro">%1$s · %2$s g</string>
+    <string name="search_macro_caption">Percent of your daily macro goals for this portion.</string>
+    <string name="search_save_to_log">Save to log</string>
+    <string name="search_close_portion">Close portion and return to results</string>
+    <string name="search_enter_valid">Enter a valid portion to see calories and macros.</string>
+    <string name="search_a11y_row">%1$s. %2$s kcal, %3$s. Choose portion</string>
+    <plurals name="search_results_count">
+        <item quantity="one">%1$d result for “%2$s”</item>
+        <item quantity="other">%1$d results for “%2$s”</item>
+    </plurals>
 </resources>

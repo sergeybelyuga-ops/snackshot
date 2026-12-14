@@ -693,4 +693,57 @@
     <string name="foods_delete_text">„%1$s” se uklanja iz „Mojih namirnica”. Već uneti obroci ostaju.</string>
     <string name="foods_delete_action">Obriši</string>
     <string name="foods_deleted">%1$s je obrisano</string>
+
+    <!-- S-08 Manual food search (F-10) -->
+    <string name="home_entry_search">Pretraži hranu</string>
+    <string name="search_title">Pretraga hrane</string>
+    <string name="search_hint">Šta ste jeli?</string>
+    <string name="search_back">Nazad na početnu</string>
+    <string name="search_quick_add_text">Znate kalorije? Unesite kcal i makroe direktno.</string>
+    <string name="search_recent">Nedavno</string>
+    <string name="search_recent_meta">Vaša poslednja porcija</string>
+    <string name="search_saved_meta">Po porciji</string>
+    <string name="search_saved_empty">Ovde se pojavljuju namirnice koje sačuvate. Uključite „Sačuvaj u Moje namirnice“ kada beležite obrok.</string>
+    <string name="search_recent_empty">Ovde se pojavljuju obroci koje zabeležite, da ih ponovite u dva dodira.</string>
+    <string name="search_cant_find">Ne nalazite svoju hranu?</string>
+    <string name="search_quick_add_calories">Brzo dodaj kalorije</string>
+    <string name="search_no_results_title">Nema rezultata za „%1$s“</string>
+    <string name="search_no_results_text">Probajte kraći ili opštiji naziv, na primer „piletina“ ili „supa“. Ako znate kalorije, dodajte ih direktno.</string>
+    <string name="search_per_100g">Na 100 g</string>
+    <string name="search_per_serving_g">Po porciji · %1$s g</string>
+    <string name="search_per_serving">Po porciji</string>
+    <string name="search_kcal_per_100g">%1$s kcal na 100 g · beleži se sada, %2$s</string>
+    <string name="search_kcal_per_serving">%1$s kcal po porciji · beleži se sada, %2$s</string>
+    <string name="search_portion">Porcija</string>
+    <string name="search_servings">Porcije</string>
+    <string name="search_portion_help">Grami pojedene hrane</string>
+    <string name="search_servings_help">Broj porcija; težina ove namirnice nije sačuvana</string>
+    <string name="search_error_empty">Unesite porciju</string>
+    <string name="search_error_number">Samo brojevi, na primer 150</string>
+    <string name="search_error_zero">Porcija mora biti veća od 0</string>
+    <string name="search_error_high">To je više nego što jedan obrok može da sadrži</string>
+    <string name="search_decrease_g">Smanji porciju za 10 grama</string>
+    <string name="search_increase_g">Povećaj porciju za 10 grama</string>
+    <string name="search_decrease_serving">Smanji za pola porcije</string>
+    <string name="search_increase_serving">Povećaj za pola porcije</string>
+    <string name="search_chip_grams">%1$s g</string>
+    <string name="search_chip_last">Prošli put · %1$s g</string>
+    <string name="search_chip_serving">Porcija · %1$s g</string>
+    <string name="search_chip_one_serving">1 porcija</string>
+    <string name="search_kcal_for_grams">kcal za %1$s g</string>
+    <string name="search_kcal_for_servings">kcal, porcija: %1$s</string>
+    <string name="search_today_after_goal">Danas posle čuvanja: %1$s od %2$s kcal</string>
+    <string name="search_today_after">Danas posle čuvanja: %1$s kcal</string>
+    <string name="search_macro_goal">%1$s · %2$d%% · %3$s od %4$d g</string>
+    <string name="search_macro">%1$s · %2$s g</string>
+    <string name="search_macro_caption">Procenat dnevnih ciljeva za makroe za ovu porciju.</string>
+    <string name="search_save_to_log">Zabeleži</string>
+    <string name="search_close_portion">Zatvori porciju i vrati se na rezultate</string>
+    <string name="search_enter_valid">Unesite ispravnu porciju da vidite kalorije i makroe.</string>
+    <string name="search_a11y_row">%1$s. %2$s kcal, %3$s. Izaberi porciju</string>
+    <plurals name="search_results_count">
+        <item quantity="one">%1$d rezultat za „%2$s“</item>
+        <item quantity="few">%1$d rezultata za „%2$s“</item>
+        <item quantity="other">%1$d rezultata za „%2$s“</item>
+    </plurals>
 </resources>

@@ -43,6 +43,7 @@ import app.snackshot.ui.assertActionsAccessible
 import app.snackshot.ui.capture.CameraViewModel
 import app.snackshot.ui.capture.RecognitionViewModel
 import app.snackshot.ui.dashboard.DashboardViewModel
+import app.snackshot.ui.food.FoodSearchViewModel
 import app.snackshot.ui.food.MyFoodsViewModel
 import app.snackshot.ui.goals.GoalDetailViewModel
 import app.snackshot.ui.goals.NutritionPreferencesViewModel
@@ -179,6 +180,11 @@ class NavigationTest {
 
         @Composable
         override fun myFoods(): MyFoodsViewModel = viewModel { MyFoodsViewModel(FakeCustomFoods()) }
+
+        @Composable
+        override fun foodSearch(): FoodSearchViewModel = viewModel {
+            FoodSearchViewModel(meals, FakeCustomFoods(), goals, MealSaver(meals, clock), clock) { TEST_ZONE }
+        }
 
         @Composable
         override fun history(): HistoryViewModel = viewModel {

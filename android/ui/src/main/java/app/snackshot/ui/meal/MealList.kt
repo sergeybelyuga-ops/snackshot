@@ -252,7 +252,7 @@ private fun Thumbnail(meal: MealListItem) {
 }
 
 @Composable
-private fun MacroDots(carbs: Int?, fat: Int?, protein: Int?) {
+internal fun MacroDots(carbs: Int?, fat: Int?, protein: Int?) {
     val colors = SnackshotTheme.colors
     val dash = stringResource(R.string.value_unknown)
     val unit = stringResource(R.string.unit_g)

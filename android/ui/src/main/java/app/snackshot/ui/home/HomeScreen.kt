@@ -95,6 +95,7 @@ fun HomeRoute(
     onConnectHealthConnect: () -> Unit = {},
     onPrivacyDetails: () -> Unit = {},
     onHealthConnect: () -> Unit = {},
+    onSearchFood: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val capture by viewModel.capture.collectAsStateWithLifecycle()
@@ -161,6 +162,7 @@ fun HomeRoute(
             when (action) {
                 EntryAction.TAKE_PHOTO -> viewModel.onAiAction(MealSource.PHOTO)
                 EntryAction.GALLERY -> viewModel.onAiAction(MealSource.GALLERY)
+                EntryAction.SEARCH_FOOD -> onSearchFood()
                 EntryAction.MANUAL_ADD -> onManualAdd()
             }
         },
