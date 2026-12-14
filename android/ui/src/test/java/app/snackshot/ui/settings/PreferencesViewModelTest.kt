@@ -5,9 +5,7 @@ import app.snackshot.domain.meal.PhotoUsage
 import app.snackshot.domain.meal.RetentionReport
 import app.snackshot.domain.settings.ImageRetentionChoice
 import app.snackshot.domain.settings.ThemePreference
-import app.snackshot.domain.sync.HealthPermission
 import app.snackshot.ui.FakeAccess
-import app.snackshot.ui.FakeHealthConnectGateway
 import app.snackshot.ui.FakePhotoStorage
 import app.snackshot.ui.FakeSettings
 import java.util.Locale
@@ -22,7 +20,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -31,7 +28,6 @@ class PreferencesViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val settings = FakeSettings()
     private val access = FakeAccess()
-    private val gateway = FakeHealthConnectGateway()
     private var retentionRuns = 0
     private var erased = 0
     private val photos = FakePhotoStorage(photos = 3, bytes = 600_000)
@@ -58,7 +54,6 @@ class PreferencesViewModelTest {
         },
         photos = photos,
         eraser = { erased++ },
-        healthConnect = gateway,
     )
 
     @Test
@@ -98,8 +93,7 @@ class PreferencesViewModelTest {
     }
 
     @Test
-    fun `delete all data needs the broker first and then the phone is erased and Health Connect let go`() = runTest(dispatcher) {
-        gateway.permissions = HealthPermission.entries.toSet()
+    fun `delete all data needs the broker first and then the phone is erased`() = runTest(dispatcher) {
         val vm = viewModel()
         access.deleteOk = false
         vm.deleteAll()
@@ -112,7 +106,6 @@ class PreferencesViewModelTest {
         advanceUntilIdle()
         assertEquals(DeleteState.DONE, vm.delete.value)
         assertEquals(1, erased)
-        assertTrue(gateway.permissions.isEmpty())
         assertEquals(2, access.deleteCalls)
         vm.state.first()
     }

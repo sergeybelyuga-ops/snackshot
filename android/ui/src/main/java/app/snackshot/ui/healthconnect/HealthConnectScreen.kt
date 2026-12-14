@@ -378,6 +378,8 @@ private fun Actions(state: HealthConnectUiState, actions: HealthConnectActions, 
             }
             HealthConnectView.NOT_CONNECTED -> {
                 Primary(R.string.hc_connect, actions.onConnect)
+                // Disconnected, but the permissions are still allowed: they are removed in Health Connect.
+                if (state.granted.isNotEmpty()) TextAction(R.string.hc_remove_access, actions.onManage)
                 TextAction(R.string.welcome_privacy_details, actions.onPrivacyDetails)
             }
             HealthConnectView.DECLINED -> {

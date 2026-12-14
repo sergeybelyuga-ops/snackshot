@@ -292,10 +292,6 @@ class FakeHealthConnectGateway : app.snackshot.domain.sync.HealthConnectGateway 
 
     override suspend fun changes(token: String) =
         app.snackshot.domain.sync.RemoteChanges(emptyList(), emptyList(), token, hasMore = false, tokenExpired = false)
-
-    override suspend fun revokeAll() {
-        permissions = emptySet()
-    }
 }
 
 /** No meal waits for Health Connect. */

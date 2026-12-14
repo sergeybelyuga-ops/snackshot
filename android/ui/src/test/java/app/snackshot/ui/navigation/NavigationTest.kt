@@ -173,7 +173,6 @@ class NavigationTest {
                 { app.snackshot.domain.meal.RetentionReport(0, 0, 0, 0) },
                 FakePhotoStorage(),
                 {},
-                FakeHealthConnectGateway(),
             )
         }
 

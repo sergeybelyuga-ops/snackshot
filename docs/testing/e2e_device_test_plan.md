@@ -68,7 +68,7 @@ Install the dev build over USB (Claude can do it). Each step lists where it is d
 | M15 | Large text | Android font size and display size at maximum; go through Home, Quick add, History, Dashboard, Settings, S-10. | Nothing cut off; every button reachable (WBS 11.2). | |
 | M16 | TalkBack | Turn on TalkBack; log a Quick add meal; open History. | Every control is read with a name; meal rows read the values. | |
 | M17 | Product metrics | Use the app one day, open it the next day online. | The admin console Metrics page (Show test devices) has the report the day after. | |
-| M18 | Delete all data | Settings → Delete all data → Delete. | Welcome; meals and goals gone; Health Connect access given up; meals already in Health Connect stay. | |
+| M18 | Delete all data | Settings → Delete all data → Delete. | Welcome; meals and goals gone; meals already in Health Connect stay; Snackshot no longer syncs (its access is removed in Health Connect, not by the app). | |
 
 ## 3. Firebase Test Lab
 

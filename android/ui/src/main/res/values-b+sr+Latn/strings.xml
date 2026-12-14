@@ -614,7 +614,8 @@
     <string name="hc_manage">Upravljaj u Health Connect-u</string>
     <string name="hc_disconnect_action">Prekini vezu sa Health Connect-om</string>
     <string name="hc_disconnect_title">Prekinuti vezu sa Health Connect-om?</string>
-    <string name="hc_disconnect_text">Obroci ostaju na ovom uređaju. Snackshot prestaje da sinhronizuje sa Health Connect-om i odriče se pristupa. Obroci koji su već u Health Connect-u ne brišu se.</string>
+    <string name="hc_disconnect_text">Obroci ostaju na ovom uređaju. Snackshot prestaje da sinhronizuje sa Health Connect-om. Obroci koji su već u Health Connect-u ne brišu se. Da biste uklonili i pristup Snackshot-a, koristite „Ukloni pristup u Health Connect-u”.</string>
+    <string name="hc_remove_access">Ukloni pristup u Health Connect-u</string>
     <string name="hc_disconnect">Prekini vezu</string>
 
     <!-- S-16 Theme, Image retention, language, S-17 Delete all data -->
@@ -666,7 +667,7 @@
     <string name="settings_delete_title_short">Obriši sve podatke</string>
     <string name="settings_delete_support">Obroci, fotografije, ciljevi i podešavanja na ovom telefonu i vaš zapis AI pristupa</string>
     <string name="settings_delete_title">Obrisati sve podatke?</string>
-    <string name="settings_delete_text">Vaši obroci, fotografije, ciljevi i podešavanja biće obrisani sa ovog telefona, a zapis AI pristupa iz Snackshot servisa. Iskorišćene besplatne slike se ne vraćaju. Obroci već podeljeni sa Google Health Connect-om ostaju tamo; Snackshot prestaje da ih deli. Ovo ne može da se opozove.</string>
+    <string name="settings_delete_text">Vaši obroci, fotografije, ciljevi i podešavanja biće obrisani sa ovog telefona, a zapis AI pristupa iz Snackshot servisa. Iskorišćene besplatne slike se ne vraćaju. Obroci već podeljeni sa Google Health Connect-om ostaju tamo; Snackshot prestaje da ih deli. Ako želite, uklonite njegov pristup u Health Connect-u. Ovo ne može da se opozove.</string>
     <string name="settings_delete_action">Obriši</string>
     <string name="settings_delete_working">Brisanje…</string>
     <string name="settings_delete_failed">Snackshot servis nije dostupan. Ništa nije obrisano. Proverite vezu i pokušajte ponovo.</string>
