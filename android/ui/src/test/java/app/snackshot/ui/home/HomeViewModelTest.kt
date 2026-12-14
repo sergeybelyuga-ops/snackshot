@@ -296,6 +296,40 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `with a saved status that allows AI, the camera opens at once and the status is checked behind it`() = runTest(dispatcher) {
+        access.state.value = FakeAccess.access(used = 3)
+        val gate = CompletableDeferred<Unit>()
+        access.gate = gate
+        val vm = viewModel()
+
+        vm.onAiAction(MealSource.PHOTO)
+        runCurrent()
+        // The broker hasn't answered yet, but the camera is already open.
+        assertEquals(MealSource.PHOTO, vm.capture.value)
+        assertFalse(vm.checkingAccess.value)
+        assertEquals(1, access.ensureCalls)
+
+        // Whatever the background check finds, it shows nothing over the camera: recognition reports it.
+        access.next = AccessCheck.NotAvailable(FakeAccess.access(AiAccessStatus.TRIAL_ENDED))
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(null, vm.aiSheet.value)
+        assertEquals(null, vm.message.value)
+    }
+
+    @Test
+    fun `a saved status that doesn't allow AI waits for the broker and can show the paywall`() = runTest(dispatcher) {
+        access.state.value = FakeAccess.access(AiAccessStatus.TRIAL_ENDED)
+        access.next = AccessCheck.NotAvailable(FakeAccess.access(AiAccessStatus.TRIAL_ENDED))
+        val vm = viewModel()
+        vm.onAiAction(MealSource.GALLERY)
+        runCurrent()
+        assertEquals(null, vm.capture.value)
+        assertEquals(1, access.ensureCalls)
+        assertTrue(vm.aiSheet.value != null)
+    }
+
+    @Test
     fun `every other AI access answer has a message`() = runTest(dispatcher) {
         val vm = viewModel()
         val cases = listOf(

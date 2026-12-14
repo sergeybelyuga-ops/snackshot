@@ -406,7 +406,7 @@ Every screen exposes explicit `Loading`, `Empty`, `Error`, and `Success/Default`
 
 **States:** Loading initializes CameraX or photo picker. Empty camera state explains permission or unavailable hardware and offers Gallery. Error shows permission denial, unavailable camera, or invalid image with Settings/Gallery fallback. Success starts background validation and immediately opens the recognition progress state.
 
-**AI access:** On entry, the camera checks AI access (§2.3 first-AI-use flow). In the trial state the top area shows a compact `AssistChip` "N of 90 free pictures left"; when 10 or fewer remain, the chip uses the warning colour plus a text label. Trial ended opens S-19 and pilot full opens S-20 before the camera preview starts.
+**AI access:** On entry, the camera checks AI access (§2.3 first-AI-use flow). When the status saved on the phone already allows recognition, the camera (or photo picker) opens at once, even if that status is over an hour old. `GET /status` then runs in the background while the user frames the photo, because a broker cold start takes 3–4 s. Recognition checks access again before sending. Only the first use, or a saved status that does not allow recognition, waits for the broker before opening. In the trial state the top area shows a compact `AssistChip` "N of 90 free pictures left"; when 10 or fewer remain, the chip uses the warning colour plus a text label. Trial ended opens S-19 and pilot full opens S-20 before the camera preview starts.
 
 **Edge cases:** Ask for camera permission only on entry. Preserve orientation, resize the maximum side to about 1000px, compress to JPG under about 1MB where practical, and delete the captured original after processing. Gallery originals remain untouched.
 
