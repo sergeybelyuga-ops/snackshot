@@ -3,7 +3,7 @@ package app.snackshot.domain.settings
 import kotlinx.coroutines.flow.Flow
 
 /** The ways to log a meal from the Home entry carousel (doc 10 §4.4). */
-enum class EntryMethod { TAKE_PHOTO, GALLERY, MANUAL_ADD }
+enum class EntryMethod { TAKE_PHOTO, SEARCH_FOOD, GALLERY, MANUAL_ADD }
 
 /**
  * The entry action the user chose last (F-35): the Home carousel starts on it, so a tap opens it.

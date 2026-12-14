@@ -11,8 +11,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeDown
-import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import app.snackshot.domain.meal.MealId
 import app.snackshot.domain.meal.MealSource
@@ -27,6 +25,8 @@ import app.snackshot.ui.state.UiState
 import app.snackshot.ui.theme.SnackshotTheme
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlin.math.cos
+import kotlin.math.sin
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -84,6 +84,15 @@ class HomeScreenTest {
 
     private fun center(label: String) = compose.onNodeWithContentDescription("$label. Hold and slide up or down to change the action")
 
+    /** Holds the front action and slides toward the card [rel] places after it on the arc (-1: the one before), then lifts. */
+    private fun slide(label: String, rel: Int) = center(label).performTouchInput {
+        val angle = Math.toRadians(90.0 + (rel + 1) * 40.0)
+        val step = 18.dp.toPx()
+        down(center)
+        repeat(4) { moveBy(Offset((step * cos(angle)).toFloat(), (-step * sin(angle)).toFloat())) }
+        up()
+    }
+
     @Test
     fun `without goals the summary shows totals and says no goal is set`() {
         show(UiState.Success(content()))
@@ -123,14 +132,23 @@ class HomeScreenTest {
     fun `the carousel starts on Take a photo and loops through Gallery and Manual add`() {
         show(UiState.Success(content()))
         center("Take a photo").performClick()
-        // Sliding down points at the next action on the arc, up at the previous; lifting the finger
-        // chooses it, starts it and remembers it (F-35).
-        center("Take a photo").performTouchInput { swipeDown() }
-        center("Gallery").performTouchInput { swipeDown() }
-        center("Manual add").performTouchInput { swipeDown() }
-        center("Take a photo").performTouchInput { swipeUp() }
-        center("Manual add").assertIsDisplayed()
-        val expected = listOf(EntryAction.GALLERY, EntryAction.MANUAL_ADD, EntryAction.TAKE_PHOTO, EntryAction.MANUAL_ADD)
+        // Sliding toward an action on the arc points at it; lifting the finger chooses it, starts it
+        // and remembers it (F-35).
+        slide("Take a photo", 1)
+        slide("Search food", 1)
+        slide("Gallery", 1)
+        slide("Manual add", 1)
+        slide("Take a photo", -1)
+        slide("Manual add", 2)
+        center("Search food").assertIsDisplayed()
+        val expected = listOf(
+            EntryAction.SEARCH_FOOD,
+            EntryAction.GALLERY,
+            EntryAction.MANUAL_ADD,
+            EntryAction.TAKE_PHOTO,
+            EntryAction.MANUAL_ADD,
+            EntryAction.SEARCH_FOOD,
+        )
         assertEquals(listOf(EntryAction.TAKE_PHOTO) + expected, entries)
         assertEquals(expected, chosen)
     }
@@ -146,6 +164,7 @@ class HomeScreenTest {
     @Test
     fun `lifting the finger on an action opens it at once`() {
         show(UiState.Success(content()))
+        // Straight down points at the lowest card on the arc: two after the current one.
         center("Take a photo").performTouchInput {
             down(center)
             moveBy(Offset(0f, 20.dp.toPx()))
@@ -182,11 +201,16 @@ class HomeScreenTest {
     @Test
     fun `TalkBack users switch actions with custom actions, and the choice is remembered`() {
         show(UiState.Success(content()))
-        center("Take a photo").performCustomAccessibilityActionWithLabel("Switch to Gallery")
-        center("Gallery").performCustomAccessibilityActionWithLabel("Switch to Take a photo")
+        center("Take a photo").performCustomAccessibilityActionWithLabel("Switch to Search food")
+        center("Search food").performCustomAccessibilityActionWithLabel("Switch to Gallery")
+        center("Gallery").performCustomAccessibilityActionWithLabel("Switch to Search food")
+        center("Search food").performCustomAccessibilityActionWithLabel("Switch to Take a photo")
         center("Take a photo").performCustomAccessibilityActionWithLabel("Switch to Manual add")
         center("Manual add").assertIsDisplayed()
-        assertEquals(listOf(EntryAction.GALLERY, EntryAction.TAKE_PHOTO, EntryAction.MANUAL_ADD), chosen)
+        assertEquals(
+            listOf(EntryAction.SEARCH_FOOD, EntryAction.GALLERY, EntryAction.SEARCH_FOOD, EntryAction.TAKE_PHOTO, EntryAction.MANUAL_ADD),
+            chosen,
+        )
         assertEquals(emptyList<EntryAction>(), entries)
     }
 

@@ -392,7 +392,7 @@ Every screen exposes explicit `Loading`, `Empty`, `Error`, and `Success/Default`
 
 **Purpose and role:** Provide the fastest entry to logging, recent meals, and navigation to dashboard and history.
 
-**Component hierarchy:** `Scaffold` -> `TopAppBar` with sync status -> free-pictures `AssistChip` (when AI access exists) -> today's totals -> compact meal-entry carousel -> recent meal value rows -> `NavigationBar` for Home, Dashboard, History, Settings. The carousel order loops Take a photo -> Gallery -> Manual add (Quick add); only the centered, larger action is enabled. The immediately preceding and following actions remain visible at reduced scale as non-interactive previews. The carousel starts on the action the user chose last; choosing another action from the hold-and-slide arc opens it at once and makes it the default (F-35).
+**Component hierarchy:** `Scaffold` -> `TopAppBar` with sync status -> free-pictures `AssistChip` (when AI access exists) -> today's totals -> compact meal-entry carousel -> recent meal value rows -> `NavigationBar` for Home, Dashboard, History, Settings. The carousel order loops Take a photo -> Search food (S-08) -> Gallery -> Manual add (Quick add); only the centered, larger action is enabled. The immediately preceding and following actions remain visible at reduced scale as non-interactive previews. The carousel starts on the action the user chose last; choosing another action from the hold-and-slide arc opens it at once and makes it the default (F-35).
 
 **States:** Loading uses stable skeletons for the carousel and recent meal rows while local aggregates load. Empty uses a short explanation and the centered meal-entry action. Error shows cached meal rows plus an inline retry banner. Success updates recent meals immediately after local save and marks sync separately.
 
@@ -440,7 +440,7 @@ Every screen exposes explicit `Loading`, `Empty`, `Error`, and `Success/Default`
 
 **Edge cases:** Validate non-negative numeric values and prevent save with all nutrition fields blank. Text scaling must not hide the Save action.
 
-**S-08 Manual food search (post-MVP, F-10):** the existing schema and prototype are kept for the post-MVP design and are not built in the MVP.
+**S-08 Manual food search (F-10, built after the MVP pilot in December 2026):** it is opened from Search food in the Home carousel. It searches My foods and recent meals on the phone; there is no online food database. A result opens a portion sheet that logs a manual entry (see [F-10](../Features%20list/F-10-manual-text-search.md)).
 
 ### 4.9 S-10 Save / Google Health Connect prompt and S-11 authorization return
 

@@ -45,6 +45,7 @@ import app.snackshot.ui.access.AiAccessSheet
 import app.snackshot.ui.capture.CameraRoute as CameraScreenRoute
 import app.snackshot.ui.capture.RecognitionRoute as RecognitionScreenRoute
 import app.snackshot.ui.dashboard.DashboardRoute as DashboardScreenRoute
+import app.snackshot.ui.food.FoodSearchScreenRoute
 import app.snackshot.ui.food.MyFoodsScreenRoute
 import app.snackshot.ui.goals.GoalDetailRoute as GoalDetailScreenRoute
 import app.snackshot.ui.goals.NutritionPreferencesRoute as NutritionPreferencesScreenRoute
@@ -137,6 +138,7 @@ fun SnackshotNavHost(
                     onHealthConnect = { navController.navigate(HealthConnectRoute()) },
                     onPrivacyDetails = { navController.navigate(PrivacyDetailsRoute) },
                     onManualAdd = { navController.navigate(QuickAddRoute()) },
+                    onSearchFood = { navController.navigate(FoodSearchRoute) },
                     onTakePhoto = { navController.navigate(CameraRoute) },
                     onPicked = { uri -> navController.navigate(RecognitionRoute(MealSource.GALLERY.name, pickedUri = uri.toString())) },
                     onOpenDashboard = { navController.navigateToTab(Tab.DASHBOARD) },
@@ -161,6 +163,16 @@ fun SnackshotNavHost(
                 QuickAddScreenRoute(
                     viewModel = viewModels.quickAdd(),
                     onSaved = { id -> navController.backToHomeWith(id) },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable<FoodSearchRoute> {
+                FoodSearchScreenRoute(
+                    viewModel = viewModels.foodSearch(),
+                    onSaved = { id -> navController.backToHomeWith(id) },
+                    onQuickAdd = {
+                        navController.navigate(QuickAddRoute()) { popUpTo<FoodSearchRoute> { inclusive = true } }
+                    },
                     onBack = { navController.popBackStack() },
                 )
             }
