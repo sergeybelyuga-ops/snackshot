@@ -42,6 +42,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import javax.inject.Inject
 import javax.inject.Provider
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.coroutineScope
@@ -219,16 +220,52 @@ class HomeViewModel @Inject constructor(
         attempts.value++
     }
 
-    /** Take a photo or Gallery: the first AI action provisions this install (doc 11 §9). */
+    /**
+     * Take a photo or Gallery: the first AI action provisions this install (doc 11 §9).
+     *
+     * When the saved status already allows recognition, the camera or picker opens at once, even
+     * if the status is over an hour old, and the status is checked in the background while the
+     * user frames the photo. The broker often needs 3–4 s to start (measured December 2026), and
+     * recognition checks access again before anything is sent. Without a saved status (first use)
+     * or with one that doesn't allow recognition, the tap waits for the broker, so the paywall or
+     * waitlist (S-19, S-20) shows instead of the camera.
+     */
     fun onAiAction(source: MealSource) {
         require(source.isAiRecognition) { "Quick add needs no AI access" }
         if (_checkingAccess.value) return
         _checkingAccess.value = true
         viewModelScope.launch {
             try {
-                answer(source, access.ensureAccess())
+                val saved = try {
+                    access.access.first()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+                if (saved?.canRecognize == true) {
+                    _aiSheet.value = null
+                    _capture.value = source
+                    _checkingAccess.value = false
+                    refreshInBackground()
+                } else {
+                    answer(source, access.ensureAccess())
+                }
             } finally {
                 _checkingAccess.value = false
+            }
+        }
+    }
+
+    /** Refreshes a stale status (and wakes the broker) without holding up the camera. */
+    private fun refreshInBackground() {
+        viewModelScope.launch {
+            try {
+                access.ensureAccess()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Recognition asks again and reports what it finds.
             }
         }
     }
