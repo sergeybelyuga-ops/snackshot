@@ -85,6 +85,11 @@ class HealthConnectSyncTest {
 
         assertEquals(SyncOutcome.PermissionRevoked, outcome())
         assertEquals(SyncStatus.PENDING_UPSERT, runBlocking { local.get(MealId("a")) }!!.status)
+
+        // Refused only because the app isn't on screen: a failed sync, retried next time.
+        gateway.denyWrites = false
+        gateway.inBackground = true
+        assertTrue(outcome() is SyncOutcome.Failed)
     }
 
     @Test
@@ -226,6 +231,7 @@ class HealthConnectSyncTest {
         var deletes = 0
         var failUpsert = false
         var denyWrites = false
+        var inBackground = false
         var expireToken = false
 
         override fun availability() = available
@@ -233,6 +239,7 @@ class HealthConnectSyncTest {
         override suspend fun granted() = permissions
 
         override suspend fun upsert(records: List<NutritionUpload>): List<String> {
+            if (inBackground) throw SecurityException("app must be in foreground to call insertRecords method")
             if (failUpsert) error("Health Connect is busy")
             if (denyWrites) throw SecurityException("Caller requires android.permission.health.WRITE_NUTRITION")
             upserts += records.size
