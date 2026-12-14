@@ -1,5 +1,6 @@
 package app.snackshot.ui.healthconnect
 
+import android.util.Log
 import app.snackshot.domain.sync.HealthConnectSync
 import app.snackshot.domain.sync.SyncOutcome
 import app.snackshot.domain.sync.SyncRequester
@@ -59,8 +60,27 @@ class HealthConnectSyncCoordinator @Inject constructor(private val sync: HealthC
             again.set(false)
             _progress.update { it.copy(running = true) }
             outcome = sync.sync()
+            log(outcome)
             _progress.value = SyncProgress(running = false, last = outcome)
         } while (again.get())
         outcome
+    }
+
+    /** A failed sync is otherwise silent apart from the chip; the log says why (no meal data in it). */
+    private fun log(outcome: SyncOutcome) {
+        val line = when (outcome) {
+            is SyncOutcome.Failed ->
+                "Health Connect sync failed: ${outcome.error.javaClass.simpleName}: ${outcome.error.message?.take(MESSAGE_CHARS)}"
+            is SyncOutcome.Done ->
+                "Health Connect sync: ${outcome.uploaded} up, ${outcome.deletedRemotely} deleted, " +
+                    "${outcome.imported} imported, ${outcome.removedLocally} removed, read ${outcome.readAllowed}"
+            else -> "Health Connect sync: $outcome"
+        }
+        runCatching { if (outcome is SyncOutcome.Failed) Log.w(TAG, line, outcome.error) else Log.i(TAG, line) }
+    }
+
+    private companion object {
+        const val TAG = "Snackshot"
+        const val MESSAGE_CHARS = 200
     }
 }

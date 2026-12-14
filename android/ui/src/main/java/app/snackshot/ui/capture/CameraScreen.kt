@@ -10,6 +10,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
@@ -134,8 +135,10 @@ fun CameraRoute(
     var flash by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
 
-    /** The camera is bound; until then the shutter is off and "Starting camera…" shows. */
-    var ready by remember { mutableStateOf(false) }
+    /** The bound camera; until then the shutter is off and "Starting camera…" shows. */
+    var camera by remember { mutableStateOf<Camera?>(null) }
+    val ready = camera != null
+    val hasFlash = camera?.cameraInfo?.hasFlashUnit() == true
     val capture = remember {
         ImageCapture.Builder()
             .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
@@ -149,7 +152,11 @@ fun CameraRoute(
             )
             .build()
     }
-    capture.flashMode = if (flash) ImageCapture.FLASH_MODE_ON else ImageCapture.FLASH_MODE_OFF
+    // The light is a torch, not a capture flash: it lights the plate in the preview too, and a
+    // capture flash is skipped by many phones in minimize-latency mode.
+    LaunchedEffect(camera, flash) {
+        camera?.takeIf { it.cameraInfo.hasFlashUnit() }?.cameraControl?.enableTorch(flash)
+    }
 
     fun shoot() {
         if (busy || !ready) return
@@ -177,7 +184,7 @@ fun CameraRoute(
 
     Box(modifier.fillMaxSize().background(Color.Black)) {
         if (panel == CameraPanel.NONE) {
-            CameraPreview(capture, onReady = { ready = true }, onFailed = { panel = CameraPanel.FAILED })
+            CameraPreview(capture, onReady = { camera = it }, onFailed = { panel = CameraPanel.FAILED })
             // Scrims keep the white controls readable over a bright preview (prototype `.preview-scrim`).
             Box(
                 Modifier.fillMaxWidth().height(160.dp).align(Alignment.TopCenter)
@@ -201,7 +208,7 @@ fun CameraRoute(
                     )
                 }
                 Box(Modifier.weight(1f))
-                if (panel == CameraPanel.NONE) {
+                if (panel == CameraPanel.NONE && hasFlash) {
                     IconButton(onClick = { flash = !flash }) {
                         Icon(
                             painterResource(if (flash) R.drawable.ic_flash_on else R.drawable.ic_flash_off),
@@ -255,7 +262,7 @@ fun CameraRoute(
 }
 
 @Composable
-private fun CameraPreview(capture: ImageCapture, onReady: () -> Unit, onFailed: () -> Unit) {
+private fun CameraPreview(capture: ImageCapture, onReady: (Camera) -> Unit, onFailed: () -> Unit) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val view = remember {
@@ -277,8 +284,7 @@ private fun CameraPreview(capture: ImageCapture, onReady: () -> Unit, onFailed: 
                 p.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) -> CameraSelector.DEFAULT_FRONT_CAMERA
                 else -> throw IllegalStateException("No camera")
             }
-            p.bindToLifecycle(owner, selector, preview, capture)
-            onReady()
+            onReady(p.bindToLifecycle(owner, selector, preview, capture))
         } catch (e: IllegalArgumentException) {
             // No back camera.
             onFailed()

@@ -44,5 +44,19 @@ fun interface ImageRetentionJob {
     suspend fun run(): RetentionReport
 }
 
+/** What meal photos take on this phone now (S-16 Image retention). */
+data class PhotoUsage(val photos: Int, val bytes: Long)
+
+/** The photos on this phone, for the Image retention screen. */
+interface PhotoStorage {
+    suspend fun usage(): PhotoUsage
+
+    /**
+     * Deletes every meal photo now, whatever the policy; the meals keep all their values. The
+     * photo of a meal still being reviewed stays.
+     */
+    suspend fun deleteAllNow(): RetentionReport
+}
+
 /** Result of one retention run, for logs and tests. Counts only; no file names. */
 data class RetentionReport(val expiredDeleted: Int, val orphansDeleted: Int, val capturesDeleted: Int, val mealRefsCleared: Int)

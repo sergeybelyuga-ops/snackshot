@@ -101,6 +101,26 @@ class HealthConnectViewModelTest {
     }
 
     @Test
+    fun `after two declines, access allowed in Health Connect's settings connects on return`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onPermissionResult(emptySet())
+        advanceUntilIdle()
+        // A grant seen on a return the user didn't make from Snackshot doesn't connect by itself.
+        gateway.permissions = HealthPermission.entries.toSet()
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(HealthConnectChoice.LOCAL_ONLY, store.value.value.choice)
+
+        vm.openedHealthConnect()
+        vm.refresh()
+        advanceUntilIdle()
+
+        assertEquals(HealthConnectView.CONNECTED, vm.state.value.view)
+        assertEquals(HealthConnectChoice.CONNECTED, store.value.value.choice)
+        assertNotNull("the first sync ran", store.value.value.lastSyncAt)
+    }
+
+    @Test
     fun `access turned off outside the app is shown as revoked`() = runTest(dispatcher) {
         store.value.value = HealthConnectState(choice = HealthConnectChoice.CONNECTED)
         gateway.permissions = emptySet()

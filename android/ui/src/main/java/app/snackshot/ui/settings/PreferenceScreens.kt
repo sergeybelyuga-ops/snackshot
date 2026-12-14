@@ -1,5 +1,6 @@
 package app.snackshot.ui.settings
 
+import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,11 +13,13 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -82,10 +87,18 @@ internal fun themeName(theme: ThemePreference) = when (theme) {
 fun RetentionScreenRoute(viewModel: PreferencesViewModel, onBack: () -> Unit) {
     val settings by viewModel.state.collectAsStateWithLifecycle()
     val current = settings?.imageRetention
+    val usage by viewModel.photoUsage.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<ImageRetentionChoice?>(null) }
+    var confirmDeleteNow by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { viewModel.refreshPhotoUsage() }
     SettingsPage(title = stringResource(R.string.settings_retention_title), onBack = onBack) {
         IntroText(stringResource(R.string.settings_retention_intro))
-        val choices = listOf(ImageRetentionChoice.DAYS_30, ImageRetentionChoice.DAYS_365, ImageRetentionChoice.NONE)
+        val choices = listOf(
+            ImageRetentionChoice.DAYS_30,
+            ImageRetentionChoice.DAYS_365,
+            ImageRetentionChoice.FOREVER,
+            ImageRetentionChoice.NONE,
+        )
         ListGroup(count = choices.size) { i, shape ->
             val choice = choices[i]
             ChoiceRow(
@@ -100,6 +113,36 @@ fun RetentionScreenRoute(viewModel: PreferencesViewModel, onBack: () -> Unit) {
             )
         }
         Footnote(R.drawable.ic_info, stringResource(R.string.settings_retention_note))
+        SectionLabel(stringResource(R.string.settings_photos_storage))
+        ListGroup(count = 1) { _, shape ->
+            ListRow(
+                title = usage?.let { photoCount(it.photos) } ?: stringResource(R.string.settings_photos_measuring),
+                support = usage?.let {
+                    stringResource(R.string.settings_photos_size, Formatter.formatShortFileSize(LocalContext.current, it.bytes))
+                },
+                shape = shape,
+                leading = { RowIcon(R.drawable.ic_photo_library) },
+            )
+        }
+        OutlinedButton(
+            onClick = { confirmDeleteNow = true },
+            enabled = (usage?.photos ?: 0) > 0,
+            modifier = Modifier.fillMaxWidth().heightIn(min = Size.minTouchTarget),
+        ) { Text(stringResource(R.string.settings_photos_delete_now)) }
+    }
+    if (confirmDeleteNow) {
+        AlertDialog(
+            onDismissRequest = { confirmDeleteNow = false },
+            title = { Text(stringResource(R.string.settings_photos_delete_now_title)) },
+            text = { Text(stringResource(R.string.settings_photos_delete_now_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deletePhotosNow()
+                    confirmDeleteNow = false
+                }) { Text(stringResource(R.string.settings_retention_confirm_action), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDeleteNow = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
     }
     confirm?.let { choice ->
         AlertDialog(
@@ -108,12 +151,10 @@ fun RetentionScreenRoute(viewModel: PreferencesViewModel, onBack: () -> Unit) {
             text = {
                 Text(
                     stringResource(
-                        if (choice ==
-                            ImageRetentionChoice.NONE
-                        ) {
-                            R.string.settings_retention_confirm_none
-                        } else {
-                            R.string.settings_retention_confirm_30
+                        when (choice) {
+                            ImageRetentionChoice.NONE -> R.string.settings_retention_confirm_none
+                            ImageRetentionChoice.DAYS_365 -> R.string.settings_retention_confirm_365
+                            else -> R.string.settings_retention_confirm_30
                         },
                     ),
                 )
@@ -132,14 +173,19 @@ fun RetentionScreenRoute(viewModel: PreferencesViewModel, onBack: () -> Unit) {
 internal fun retentionName(choice: ImageRetentionChoice) = when (choice) {
     ImageRetentionChoice.DAYS_30 -> R.string.settings_retention_30
     ImageRetentionChoice.DAYS_365 -> R.string.settings_retention_365
+    ImageRetentionChoice.FOREVER -> R.string.settings_retention_forever
     ImageRetentionChoice.NONE -> R.string.settings_retention_none
 }
 
 private fun retentionSupport(choice: ImageRetentionChoice) = when (choice) {
     ImageRetentionChoice.DAYS_30 -> R.string.settings_retention_30_support
     ImageRetentionChoice.DAYS_365 -> R.string.settings_retention_365_support
+    ImageRetentionChoice.FOREVER -> R.string.settings_retention_forever_support
     ImageRetentionChoice.NONE -> R.string.settings_retention_none_support
 }
+
+@Composable
+private fun photoCount(photos: Int) = pluralStringResource(R.plurals.settings_photos_count, photos, photos)
 
 // ---------------------------------------------------------------- Recognition language and country
 

@@ -110,7 +110,6 @@ fun HomeRoute(
     }
     val message by viewModel.message.collectAsStateWithLifecycle()
     val checking by viewModel.checkingAccess.collectAsStateWithLifecycle()
-    val highlighted by viewModel.highlighted.collectAsStateWithLifecycle()
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
     val prompt by viewModel.prompt.collectAsStateWithLifecycle()
     val syncChip by viewModel.syncChip.collectAsStateWithLifecycle()
@@ -151,7 +150,6 @@ fun HomeRoute(
 
     HomeScreen(
         state = state,
-        highlighted = highlighted,
         message = message,
         checkingAccess = checking,
         onMessageShown = viewModel::messageShown,
@@ -185,7 +183,6 @@ fun HomeRoute(
 @Composable
 fun HomeScreen(
     state: UiState<HomeContent>,
-    highlighted: MealId?,
     message: HomeMessage?,
     checkingAccess: Boolean,
     onMessageShown: () -> Unit,
@@ -275,7 +272,7 @@ fun HomeScreen(
                             } else {
                                 DailySummary(content.totals, content.goals, onClick = onOpenDashboard)
                             }
-                            RecentMeals(content, highlighted, onOpenHistory, onOpenMeal)
+                            RecentMeals(content, onOpenHistory, onOpenMeal)
                             // Keeps the last row clear of the entry dock.
                             Spacer(Modifier.height(DOCK_HEIGHT + Spacing.content))
                         }
@@ -337,7 +334,7 @@ private fun SyncStatus(chip: SyncChip, lastSyncTime: String?, onClick: () -> Uni
 // ---------------------------------------------------------------- Recent meals
 
 @Composable
-private fun RecentMeals(content: HomeContent?, highlighted: MealId?, onOpenHistory: () -> Unit, onOpenMeal: (MealId) -> Unit) {
+private fun RecentMeals(content: HomeContent?, onOpenHistory: () -> Unit, onOpenMeal: (MealId) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -356,11 +353,11 @@ private fun RecentMeals(content: HomeContent?, highlighted: MealId?, onOpenHisto
             else -> {
                 if (content.today.isNotEmpty()) {
                     DayLabel(stringResource(R.string.home_today))
-                    content.today.forEach { MealRow(it, it.id == highlighted, onOpen = { onOpenMeal(it.id) }) }
+                    content.today.forEach { MealRow(it, highlighted = false, onOpen = { onOpenMeal(it.id) }) }
                 }
                 if (content.yesterday.isNotEmpty()) {
                     DayLabel(stringResource(R.string.home_yesterday))
-                    content.yesterday.forEach { MealRow(it, it.id == highlighted, onOpen = { onOpenMeal(it.id) }) }
+                    content.yesterday.forEach { MealRow(it, highlighted = false, onOpen = { onOpenMeal(it.id) }) }
                 }
             }
         }

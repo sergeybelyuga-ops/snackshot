@@ -59,6 +59,8 @@ class FakeMealRepository(initial: List<MealEntry> = emptyList()) : MealRepositor
 
     override suspend fun oldestEatenAt(): Instant? = meals.value.minOfOrNull { it.eatenAt }
 
+    override fun observeEatenTimes(): Flow<List<Instant>> = meals.map { list -> list.map { it.eatenAt }.sorted() }
+
     override suspend fun lastGramsFor(name: String): Double? =
         meals.value.filter { it.name.equals(name.trim(), ignoreCase = true) && it.grams != null }.maxByOrNull { it.updatedAt }?.grams
 
@@ -378,5 +380,20 @@ class FakeProductMetrics : app.snackshot.domain.metrics.ProductMetrics {
 
     override suspend fun mealSaved(entry: MealEntry) {
         saved += entry
+    }
+}
+
+/** Meal photos on the phone: [photos] of [bytes] in all, until [deleteAllNow]. */
+class FakePhotoStorage(var photos: Int = 0, var bytes: Long = 0) : app.snackshot.domain.meal.PhotoStorage {
+    var deleted = 0
+
+    override suspend fun usage() = app.snackshot.domain.meal.PhotoUsage(photos, bytes)
+
+    override suspend fun deleteAllNow(): app.snackshot.domain.meal.RetentionReport {
+        deleted++
+        val report = app.snackshot.domain.meal.RetentionReport(photos, 0, 0, photos)
+        photos = 0
+        bytes = 0
+        return report
     }
 }

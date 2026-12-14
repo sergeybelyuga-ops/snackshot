@@ -14,6 +14,7 @@ import app.snackshot.domain.meal.ImageRetentionJob
 import app.snackshot.domain.meal.MealImageStore
 import app.snackshot.domain.meal.PendingMealStore
 import app.snackshot.domain.meal.PhotoPreprocessor
+import app.snackshot.domain.meal.PhotoStorage
 import app.snackshot.domain.settings.LocalDataEraser
 import dagger.Binds
 import dagger.Module
@@ -35,6 +36,9 @@ abstract class MealFlowModule {
 
     @Binds
     abstract fun imageRetentionJob(impl: ImageRetentionCleaner): ImageRetentionJob
+
+    @Binds
+    abstract fun photoStorage(impl: ImageRetentionCleaner): PhotoStorage
 
     @Binds
     abstract fun localDataEraser(impl: DeviceDataEraser): LocalDataEraser

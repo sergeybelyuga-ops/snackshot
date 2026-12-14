@@ -123,7 +123,6 @@ class HomeViewModelTest {
         healthConnect.value.value = HealthConnectState(choice = HealthConnectChoice.LOCAL_ONLY)
         vm.onMealSaved(MealId("new"))
         runCurrent()
-        assertEquals(MealId("new"), vm.highlighted.value)
         assertEquals(HomeMessage.MealSaved(MealId("new")), vm.message.value)
         assertNull(vm.prompt.value)
         vm.messageShown()

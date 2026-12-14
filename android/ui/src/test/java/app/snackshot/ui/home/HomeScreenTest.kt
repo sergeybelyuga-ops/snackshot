@@ -61,12 +61,11 @@ class HomeScreenTest {
         yesterday: List<MealListItem> = emptyList(),
     ) = HomeContent(LocalDate.parse("2026-11-27"), NutritionTotals(750.0, 58.0, 54.0, 31.0), goals, today, yesterday)
 
-    private fun show(state: UiState<HomeContent>, busy: Boolean = false, highlighted: MealId? = null) {
+    private fun show(state: UiState<HomeContent>, busy: Boolean = false) {
         compose.setContent {
             SnackshotTheme {
                 HomeScreen(
                     state = state,
-                    highlighted = highlighted,
                     message = null,
                     checkingAccess = busy,
                     onMessageShown = {},
@@ -108,7 +107,7 @@ class HomeScreenTest {
     // Times are matched up to the minutes: the JDK puts a narrow no-break space before "PM".
     @Test
     fun `recent meals are grouped by day, and a nameless Quick add is called Quick add`() {
-        show(UiState.Success(content(today = listOf(lunch), yesterday = listOf(unnamed))), highlighted = MealId("lunch"))
+        show(UiState.Success(content(today = listOf(lunch), yesterday = listOf(unnamed))))
         compose.onNodeWithContentDescription(
             "Grilled chicken salad, Lunch at 12:30",
             substring = true,
@@ -173,7 +172,7 @@ class HomeScreenTest {
         val state: UiState<HomeContent> = UiState.Error(UiError("x"))
         compose.setContent {
             SnackshotTheme {
-                HomeScreen(state, null, null, false, {}, {}, { entries += it }, { opened = "quick add" }, {}, {})
+                HomeScreen(state, null, false, {}, {}, { entries += it }, { opened = "quick add" }, {}, {})
             }
         }
         compose.onNodeWithText("Couldn't load your meals").assertIsDisplayed()

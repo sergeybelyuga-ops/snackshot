@@ -1,6 +1,7 @@
 package app.snackshot.domain.settings
 
 import java.time.Duration
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.flow.Flow
 
 enum class ThemePreference { SYSTEM, LIGHT, DARK }
@@ -10,8 +11,15 @@ enum class ImageRetentionChoice(val keep: Duration) {
     DAYS_30(Duration.ofDays(30)),
     DAYS_365(Duration.ofDays(365)),
 
+    /** Never deleted by the policy; only "Delete photos now" or deleting the meal removes one. */
+    FOREVER(ChronoUnit.FOREVER.duration),
+
     /** The photo is deleted when the meal is saved; the meal keeps all its values. */
     NONE(Duration.ZERO),
+    ;
+
+    /** How long a photo is kept, or null when it is kept forever. */
+    val keepOrNull: Duration? get() = keep.takeUnless { this == FOREVER }
 }
 
 /**

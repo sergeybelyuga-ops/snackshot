@@ -92,9 +92,24 @@ class HealthConnectViewModel @Inject constructor(
         refresh()
     }
 
+    /** Set while the user is in Health Connect's own settings, sent there to allow access. */
+    private var awaitingExternalGrant = false
+
     /** On open and on every return to the screen (for example from Health Connect's settings). */
     fun refresh() {
-        viewModelScope.launch { check(requested = checked.value?.requested ?: false) }
+        viewModelScope.launch {
+            check(requested = checked.value?.requested ?: false)
+            // Back from Health Connect with "Save meals" allowed there: that is a connect.
+            if (awaitingExternalGrant && HealthPermission.WRITE_NUTRITION in checked.value?.granted.orEmpty()) {
+                awaitingExternalGrant = false
+                connected()
+            }
+        }
+    }
+
+    /** The user was sent to Health Connect's settings to allow access (the dialog no longer opens). */
+    fun openedHealthConnect() {
+        awaitingExternalGrant = true
     }
 
     /** The system dialog returned. "Save meals" connects; anything less keeps the phone-only mode. */
@@ -102,16 +117,20 @@ class HealthConnectViewModel @Inject constructor(
         viewModelScope.launch {
             val permissions = HealthConnectClientGateway.fromStrings(granted)
             if (HealthPermission.WRITE_NUTRITION in permissions) {
-                store.update { it.copy(choice = HealthConnectChoice.CONNECTED) }
-                check(requested = true)
-                // The first sync: every meal saved so far goes out, Snackshot's own records come back.
-                coordinator.syncNow()
-                check(requested = true)
+                connected()
             } else {
                 store.update { if (it.choice == HealthConnectChoice.UNDECIDED) it.copy(choice = HealthConnectChoice.LOCAL_ONLY) else it }
                 check(requested = true)
             }
         }
+    }
+
+    private suspend fun connected() {
+        store.update { it.copy(choice = HealthConnectChoice.CONNECTED) }
+        check(requested = true)
+        // The first sync: every meal saved so far goes out, Snackshot's own records come back.
+        coordinator.syncNow()
+        check(requested = true)
     }
 
     fun syncNow() {

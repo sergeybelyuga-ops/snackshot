@@ -14,9 +14,9 @@ import java.time.temporal.TemporalAdjusters
 enum class DashboardRange { DAY, WEEK, MONTH, THREE_MONTHS, YEAR }
 
 /**
- * A selected period, `[start, end]` in local dates. Weeks run Monday to Sunday; months and years are
- * calendar ones; three months is a rolling window that ends on [end] (doc 10 §4.10). The current
- * period may end in the future: days after today simply have no data.
+ * A selected period, `[start, end]` in local dates. Weeks run Monday to Sunday; months, three months
+ * (calendar quarters: Jan – Mar, Apr – Jun, Jul – Sep, Oct – Dec) and years are calendar ones
+ * (doc 10 §4.10). The current period may end in the future: days after today simply have no data.
  */
 data class DashboardPeriod(val range: DashboardRange, val start: LocalDate, val end: LocalDate) {
     init {
@@ -32,7 +32,7 @@ data class DashboardPeriod(val range: DashboardRange, val start: LocalDate, val 
         DashboardRange.DAY -> of(range, start.plusDays(steps))
         DashboardRange.WEEK -> of(range, start.plusWeeks(steps))
         DashboardRange.MONTH -> of(range, start.plusMonths(steps))
-        DashboardRange.THREE_MONTHS -> threeMonthsEnding(end.plusMonths(3 * steps))
+        DashboardRange.THREE_MONTHS -> of(range, start.plusMonths(3 * steps))
         DashboardRange.YEAR -> of(range, start.plusYears(steps))
     }
 
@@ -41,20 +41,27 @@ data class DashboardPeriod(val range: DashboardRange, val start: LocalDate, val 
         generateSequence(start) { it.plusDays(1) }.takeWhile { !it.isAfter(end) && !it.isAfter(today) }.toList()
 
     companion object {
-        /** The period of [range] that contains [date]; three months end on [date]. */
+        /** The period of [range] that contains [date]. */
         fun of(range: DashboardRange, date: LocalDate): DashboardPeriod = when (range) {
             DashboardRange.DAY -> DashboardPeriod(range, date, date)
             DashboardRange.WEEK -> date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).let {
                 DashboardPeriod(range, it, it.plusDays(6))
             }
             DashboardRange.MONTH -> YearMonth.from(date).let { DashboardPeriod(range, it.atDay(1), it.atEndOfMonth()) }
-            DashboardRange.THREE_MONTHS -> threeMonthsEnding(date)
+            DashboardRange.THREE_MONTHS -> YearMonth.of(date.year, (date.monthValue - 1) / 3 * 3 + 1).let {
+                DashboardPeriod(range, it.atDay(1), it.plusMonths(2).atEndOfMonth())
+            }
             DashboardRange.YEAR -> DashboardPeriod(range, date.withDayOfYear(1), date.withDayOfYear(date.lengthOfYear()))
         }
-
-        private fun threeMonthsEnding(end: LocalDate) = DashboardPeriod(DashboardRange.THREE_MONTHS, end.minusMonths(3).plusDays(1), end)
     }
 }
+
+/**
+ * The periods of [range] that contain at least one of [dates], newest first: the choices of the
+ * S-12 period picker for `M`, `3M` and `Y`.
+ */
+fun periodsWithData(range: DashboardRange, dates: Collection<LocalDate>): List<DashboardPeriod> =
+    dates.map { DashboardPeriod.of(range, it) }.distinct().sortedByDescending { it.start }
 
 /** One local day's totals; only days with at least one meal exist ("no data" is not zero). */
 data class DayIntake(val date: LocalDate, val totals: NutritionTotals, val meals: Int)

@@ -29,6 +29,7 @@ import app.snackshot.ui.FakeMealRepository
 import app.snackshot.ui.FakeMetricsStore
 import app.snackshot.ui.FakePendingMeals
 import app.snackshot.ui.FakePendingReports
+import app.snackshot.ui.FakePhotoStorage
 import app.snackshot.ui.FakeSettings
 import app.snackshot.ui.FakeSyncProgress
 import app.snackshot.ui.FakeSyncStates
@@ -168,6 +169,7 @@ class NavigationTest {
                 { app.snackshot.domain.access.RecognitionLocale("eng", "RS") },
                 FakeAccess(),
                 { app.snackshot.domain.meal.RetentionReport(0, 0, 0, 0) },
+                FakePhotoStorage(),
                 {},
                 FakeHealthConnectGateway(),
             )

@@ -166,6 +166,26 @@ class ImageRetentionCleanerTest {
     }
 
     @Test
+    fun `kept forever, old photos stay, and Delete photos now removes all but the draft's`() = runTest {
+        val ancient = photo(Duration.ofDays(5 * 365))
+        meals.save(testMeal("ancient", ancient))
+        settings.setImageRetention(ImageRetentionChoice.FOREVER)
+        assertEquals(0, cleaner.run().expiredDeleted)
+        assertNotNull(images.fileFor(ancient))
+        assertEquals(1, cleaner.usage().photos)
+        assertTrue(cleaner.usage().bytes > 0)
+
+        val draft = photo(Duration.ZERO)
+        pendingFlow.value = PendingMeal.AwaitingRecognition(MealSource.PHOTO, draft, now, ZoneOffset.UTC)
+        assertEquals(1, cleaner.deleteAllNow().expiredDeleted)
+        assertNull(images.fileFor(ancient))
+        assertNull(meals.getMeal(MealId("ancient"))!!.imageRef)
+        assertNotNull("the draft is still being reviewed", images.fileFor(draft))
+        assertEquals(1, cleaner.usage().photos)
+        assertEquals(ImageRetentionChoice.FOREVER, settingsFlow.value.imageRetention)
+    }
+
+    @Test
     fun `nothing to do on a fresh install`() = runTest {
         assertEquals(RetentionReport(0, 0, 0, 0), cleaner.run())
     }
