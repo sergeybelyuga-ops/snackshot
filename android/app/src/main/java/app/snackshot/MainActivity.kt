@@ -1,5 +1,6 @@
 package app.snackshot
 
+import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -17,6 +18,7 @@ import app.snackshot.domain.settings.SettingsRepository
 import app.snackshot.domain.settings.ThemePreference
 import app.snackshot.domain.sync.SyncRequester
 import app.snackshot.ui.SnackshotApp
+import app.snackshot.ui.settings.AppLanguages
 import app.snackshot.ui.theme.SnackshotTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -31,6 +33,11 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var metrics: ProductMetrics
 
     @Inject lateinit var settings: SettingsRepository
+
+    // Android 12 and earlier: the App language chosen in Settings (Android 13+ applies it itself).
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguages.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

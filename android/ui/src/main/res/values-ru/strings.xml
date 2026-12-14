@@ -1,0 +1,703 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared states -->
+    <string name="state_loading">Загрузка</string>
+    <string name="state_retry">Повторить</string>
+    <string name="state_error">Ошибка</string>
+    <string name="action_back">Назад</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_ok">ОК</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_dashboard">Отчёты</string>
+    <string name="nav_history">История</string>
+    <string name="nav_settings">Настройки</string>
+
+    <!-- S-01 Welcome -->
+    <string name="welcome_title">Добро пожаловать в Snackshot</string>
+    <string name="welcome_body">Распознавание еды с помощью ИИ и дневник питания, который бережёт вашу приватность. Регистрация не нужна. Мы не храним ваши данные о здоровье на внешних серверах. Первые 90 снимков для ИИ — бесплатно.</string>
+    <string name="welcome_continue">Продолжить</string>
+    <string name="welcome_privacy_details">О конфиденциальности</string>
+    <string name="welcome_loading_title">Подготовка</string>
+    <string name="welcome_loading_body">Восстанавливаем ваши настройки и незавершённый приём пищи на этом устройстве.</string>
+    <string name="welcome_error_title">Не удалось открыть хранилище</string>
+    <string name="welcome_error_body">Snackshot не смог запустить базу данных на устройстве. Ничего не удалено и никуда не отправлено. Попробуйте ещё раз или перезапустите приложение.</string>
+
+    <!-- S-01A Privacy details -->
+    <string name="privacy_title">О конфиденциальности</string>
+    <string name="privacy_headline">Ваши данные остаются на телефоне</string>
+    <string name="privacy_intro">Здесь описано, где хранится ваша информация, что покидает телефон для распознавания еды и что меняется при подключении Google Health Connect.</string>
+
+    <string name="privacy_usage_heading">Как Snackshot использует вашу информацию</string>
+    <string name="privacy_usage_body">Snackshot не требует регистрации и не хранит данные о здоровье на своих серверах. Ваши приёмы пищи, калории и БЖУ сохраняются в базе данных приложения на этом телефоне и доступны без интернета.</string>
+    <string name="privacy_not_stored_title">Не хранится на серверах Snackshot</string>
+    <string name="privacy_not_stored_body">Профили пользователей, дневники питания, личные данные о здоровье и фотографии</string>
+    <string name="privacy_access_title">Сервис доступа к ИИ</string>
+    <string name="privacy_access_body">Чтобы считать ваши 90 бесплатных снимков и управлять доступом к ИИ, небольшой сервис Snackshot хранит анонимный идентификатор, зашифрованный идентификатор устройства, число использованных снимков и статус доступа к ИИ. Ничего, что вас идентифицирует, никаких фото и приёмов пищи.</string>
+    <string name="privacy_goals_title">Ваши цели</string>
+    <string name="privacy_goals_body">Цели по калориям и БЖУ хранятся только на этом телефоне.</string>
+
+    <string name="privacy_ai_heading">Распознавание еды с помощью ИИ</string>
+    <string name="privacy_ai_body">Чтобы распознать блюдо, Snackshot отправляет сервису распознавания LogMeal только выбранный снимок, а также ваш язык и страну, чтобы правильно определить названия и региональные блюда. Снимок не связан с вашими личными данными.</string>
+    <string name="privacy_sent_title">Отправляется в LogMeal</string>
+    <string name="privacy_sent_body">Один снимок, сделанный или выбранный в галерее, и ваши язык и страна</string>
+    <string name="privacy_never_title">Никогда не отправляется</string>
+    <string name="privacy_never_body">Ваше имя, аккаунт, цели, история питания и другие фото</string>
+    <string name="privacy_kept_title">Хранится на этом телефоне</string>
+    <string name="privacy_kept_body">Обработанное фото хранится вместе с приёмом пищи до 365 дней. Исходный снимок удаляется после обработки.</string>
+
+    <string name="privacy_metrics_heading">Метрики продукта</string>
+    <string name="privacy_metrics_body">Чтобы улучшать Snackshot, приложение раз в день отправляет одну анонимную сводку, например сколько длилось распознавание и как часто использовались функции.</string>
+    <string name="privacy_metrics_contains_title">Что в ней</string>
+    <string name="privacy_metrics_contains_body">Только количества и время. Никаких личных данных, идентификаторов, названий блюд, фото и значений питательности.</string>
+    <string name="privacy_metrics_off_title">Решаете вы</string>
+    <string name="privacy_metrics_off_body">Метрики можно отключить в любой момент в настройках</string>
+
+    <string name="privacy_hc_heading">Google Health Connect</string>
+    <string name="privacy_hc_body">Health Connect необязателен. Snackshot полностью работает без него, а ваши приёмы пищи остаются только на этом телефоне.</string>
+    <string name="privacy_hc_account_title">Ваш аккаунт Google</string>
+    <string name="privacy_hc_account_body">Чтобы его использовать, войдите в приложение Google Health с существующим аккаунтом Google или создайте новый и подключите там Snackshot</string>
+    <string name="privacy_hc_connected_title">После подключения</string>
+    <string name="privacy_hc_connected_body">Новые приёмы пищи также сохраняются в Health Connect: он хранит вашу историю и может передавать её совместимым приложениям, которым вы разрешите, для рекомендаций и других сервисов</string>
+    <string name="privacy_hc_choice_title">Решаете вы, в любой момент</string>
+    <string name="privacy_hc_choice_body">Подключить или отключить можно позже в настройках</string>
+
+    <string name="privacy_footer">Входит в приложение · Версия 1.2 · Обновлено 26 ноября 2026 г.</string>
+    <string name="privacy_done">Понятно</string>
+
+    <!-- Shared units and labels -->
+    <string name="unit_kcal">ккал</string>
+    <string name="unit_g">г</string>
+    <string name="value_unknown">–</string>
+    <string name="macro_carbs">Углеводы</string>
+    <string name="macro_fat">Жиры</string>
+    <string name="macro_protein">Белки</string>
+    <string name="meal_type_breakfast">Завтрак</string>
+    <string name="meal_type_lunch">Обед</string>
+    <string name="meal_type_dinner">Ужин</string>
+    <string name="meal_type_snack">Перекус</string>
+
+    <!-- S-02 Home -->
+    <string name="home_today">Сегодня</string>
+    <string name="home_yesterday">Вчера</string>
+    <string name="home_ring_title">Калории</string>
+    <string name="home_ring_of">%1$s из %2$s ккал</string>
+    <string name="home_ring_no_goal">ккал сегодня</string>
+    <string name="home_ring_percent">%1$d%%</string>
+    <string name="home_macro_over">%1$s · больше цели</string>
+    <string name="home_kcal_amount">%1$s ккал</string>
+    <string name="home_kcal_left">До дневной цели осталось %1$s</string>
+    <string name="home_kcal_over">Дневная цель превышена на %1$s</string>
+    <string name="home_no_goal">Дневная цель не задана</string>
+    <string name="home_open_dashboard">Открыть отчёт за день</string>
+    <string name="home_a11y_summary">Сегодня: %1$s ккал, дневная цель не задана. %2$s.</string>
+    <string name="home_a11y_summary_goal">Сегодня: %1$s из %2$s ккал, осталось %3$s. %4$s.</string>
+    <string name="home_a11y_macro">%1$s %2$d г</string>
+    <string name="home_a11y_macro_goal">%1$s %2$d из %3$d г</string>
+    <string name="home_recent_meals">Последние приёмы пищи</string>
+    <string name="home_see_all">Все</string>
+    <string name="home_empty_title">Пока нет приёмов пищи</string>
+    <string name="home_empty_body">Добавьте первый приём пищи кнопкой ниже: сфотографируйте, выберите фото из галереи или введите вручную.</string>
+    <string name="home_meal_meta">%1$s · %2$s</string>
+    <string name="home_a11y_meal">%1$s, %2$s в %3$s, %4$d килокалорий, %5$s</string>
+    <string name="a11y_macro_grams">%1$s %2$d г</string>
+    <string name="a11y_macro_unknown">%1$s не указаны</string>
+    <string name="a11y_protein">белки</string>
+    <string name="a11y_carbs">углеводы</string>
+    <string name="a11y_fat">жиры</string>
+    <string name="home_sync_local">На устройстве</string>
+    <string name="home_error">Не удалось загрузить приёмы пищи</string>
+    <string name="home_error_detail">Ваши приёмы пищи по-прежнему на этом телефоне. Попробуйте ещё раз или добавьте приём пищи вручную.</string>
+    <string name="home_meal_saved">Приём пищи сохранён на устройстве</string>
+
+    <!-- Meal-entry carousel -->
+    <string name="home_entry_photo">Сфотографировать</string>
+    <string name="home_entry_gallery">Галерея</string>
+    <string name="home_entry_manual">Вручную</string>
+    <string name="home_entry_hint">Удерживайте и проведите вверх или вниз, чтобы сменить действие</string>
+    <string name="home_entry_switch_to">Переключить на «%1$s»</string>
+
+    <plurals name="home_ai_few_left">
+        <item quantity="one">Остался %d бесплатный снимок для ИИ. Ручной ввод всегда бесплатен.</item>
+        <item quantity="few">Осталось %d бесплатных снимка для ИИ. Ручной ввод всегда бесплатен.</item>
+        <item quantity="many">Осталось %d бесплатных снимков для ИИ. Ручной ввод всегда бесплатен.</item>
+        <item quantity="other">Осталось %d бесплатного снимка для ИИ. Ручной ввод всегда бесплатен.</item>
+    </plurals>
+    <string name="home_trial_low">Осталось всего %1$d из %2$d бесплатных снимков</string>
+
+    <!-- S-19 AI paywall, S-20 AI waitlist -->
+    <string name="ai_paywall_title">Вы использовали %1$d бесплатных снимков для ИИ</string>
+    <string name="ai_paywall_body">Спасибо, что попробовали ИИ Snackshot. Подписка скоро появится. Вы можете и дальше добавлять приёмы пищи вручную — история, отчёты, цели и синхронизация с Google Health Connect остаются бесплатными.</string>
+    <string name="ai_paywall_used">Использовано %1$d из %2$d бесплатных снимков</string>
+    <string name="ai_waitlist_title">Распознавание с ИИ в закрытом пилоте</string>
+    <string name="ai_waitlist_body">Сейчас все места в пилоте заняты. Вы в листе ожидания, и ИИ включится автоматически, когда место освободится. Пока добавляйте приёмы пищи вручную.</string>
+    <string name="ai_waitlist_pill">В листе ожидания</string>
+    <string name="ai_free_quick_add">Ручной ввод</string>
+    <string name="ai_free_history">История, отчёты и цели</string>
+    <string name="ai_free_health_connect">Синхронизация с Google Health Connect</string>
+    <string name="ai_checking">Проверяем доступ к ИИ…</string>
+    <string name="ai_check_failed">Не удалось проверить доступ к ИИ</string>
+    <string name="ai_check_failed_text">Проверьте подключение и попробуйте ещё раз. Добавлять приёмы пищи вручную можно и сейчас.</string>
+    <string name="ai_close">Закрыть</string>
+
+    <!-- S-16 AI recognition row -->
+    <string name="settings_metrics_title">Метрики продукта</string>
+    <string name="settings_metrics_support">Анонимная ежедневная статистика, без личных данных</string>
+    <string name="ai_settings_title">Распознавание с ИИ</string>
+    <string name="ai_settings_not_started">Первые 90 снимков для ИИ бесплатно · без регистрации</string>
+    <string name="ai_settings_trial">Осталось %1$d из %2$d бесплатных снимков · без регистрации</string>
+    <string name="ai_settings_active">Включено</string>
+    <string name="ai_settings_trial_ended">Бесплатные снимки закончились — подписка скоро появится</string>
+    <string name="ai_settings_waitlisted">В листе ожидания</string>
+    <string name="ai_settings_paused">ИИ приостановлен</string>
+    <string name="home_ai_paused">Распознавание с ИИ сейчас приостановлено. Ручной ввод работает.</string>
+    <string name="home_ai_unavailable">Распознавание с ИИ сейчас недоступно на этом устройстве. Ручной ввод работает.</string>
+    <string name="home_ai_offline">Не удалось проверить доступ к ИИ. Проверьте подключение и попробуйте ещё раз.</string>
+    <string name="home_ai_busy">Доступ к ИИ обновляется. Попробуйте чуть позже.</string>
+    <string name="home_ai_error">Не удалось проверить доступ к ИИ. Попробуйте позже или добавьте вручную.</string>
+
+    <!-- S-09 Quick add -->
+    <string name="quick_add_title">Ручной ввод</string>
+    <string name="quick_add_default_name">Ручной ввод</string>
+    <string name="quick_add_intro">Укажите известные вам калории и БЖУ или выберите продукт из «Моих продуктов». Фото не нужно.</string>
+    <string name="quick_add_name">Название</string>
+    <string name="quick_add_name_hint">Необязательно. Если пусто, будет «Ручной ввод».</string>
+    <string name="quick_add_meal_type">Приём пищи</string>
+    <string name="quick_add_today">Сегодня, %1$s</string>
+    <string name="quick_add_yesterday">Вчера, %1$s</string>
+    <string name="quick_add_section_nutrition">Пищевая ценность</string>
+    <string name="quick_add_nothing_entered">Укажите калории или хотя бы один макронутриент, чтобы сохранить.</string>
+    <string name="quick_add_calories">Калории</string>
+    <string name="quick_add_energy_from_macros">Будет сохранено %1$s ккал по вашим БЖУ</string>
+    <string name="quick_add_calculate">Рассчитать ккал по БЖУ</string>
+    <string name="quick_add_section_custom_food">Сохранить как свой продукт</string>
+    <string name="quick_add_serving">Размер порции</string>
+    <string name="quick_add_optional">Необязательно</string>
+    <string name="quick_add_error_number">Введите число</string>
+    <string name="quick_add_error_negative">Не может быть отрицательным</string>
+    <string name="quick_add_error_energy_high">Не больше 10 000 ккал</string>
+    <string name="quick_add_error_grams_high">Не больше 1000 г</string>
+    <string name="quick_add_error_name_long">Не больше 80 символов</string>
+    <string name="quick_add_error_portion">Введите от 1 до 5000 г или оставьте пустым</string>
+
+    <!-- S-16 Nutrition preferences -->
+    <string name="goals_title">Цели питания</string>
+    <string name="goals_settings_support">Необязательные дневные цели по калориям и БЖУ</string>
+    <string name="goals_intro">Цели хранятся только на этом устройстве и никуда не передаются. Задайте нужные — Snackshot работает и без них.</string>
+    <string name="goals_daily">Дневные цели</string>
+    <string name="goals_calories">Калории</string>
+    <string name="goals_not_set">Не задано</string>
+    <string name="goals_value_kcal">%1$s ккал</string>
+    <string name="goals_value_g">%1$d г</string>
+    <string name="goals_range_kcal">Диапазон %1$s–%2$s ккал</string>
+    <string name="goals_range_g">Диапазон %1$d–%2$d г</string>
+    <string name="goals_band_note">В отчётах цель по каждому макронутриенту показана как личный диапазон ±10%.</string>
+    <string name="goals_clear_all">Сбросить все цели</string>
+    <string name="goals_clear_all_title">Сбросить все цели?</string>
+    <string name="goals_clear_all_body">Цели по калориям и БЖУ будут удалены с устройства. Приёмы пищи останутся без изменений.</string>
+    <string name="goals_clear">Сбросить цель</string>
+    <string name="goals_set">Задать цель</string>
+    <string name="goals_minimum">Минимум</string>
+    <string name="goals_maximum">Максимум</string>
+    <string name="goals_kcal_per_day">ккал в день</string>
+    <string name="goals_g_per_day">г в день</string>
+    <string name="goals_decrease_min">Уменьшить минимум на 10 ккал</string>
+    <string name="goals_increase_min">Увеличить минимум на 10 ккал</string>
+    <string name="goals_decrease_max">Уменьшить максимум на 10 ккал</string>
+    <string name="goals_increase_max">Увеличить максимум на 10 ккал</string>
+    <string name="goals_decrease_grams">Уменьшить «%1$s» на 1 грамм</string>
+    <string name="goals_increase_grams">Увеличить «%1$s» на 1 грамм</string>
+    <string name="goals_target">Цель %1$s ккал · середина диапазона</string>
+    <string name="goals_shown_as">В отчётах: %1$d–%2$d г</string>
+    <string name="goals_band_g">%1$d–%2$d г</string>
+    <string name="goals_note_carbs">Углеводы — основной источник ровной энергии в течение дня.</string>
+    <string name="goals_note_fat">Жиры помогают усваивать питательные вещества и дольше сохранять сытость.</string>
+    <string name="goals_note_protein">Белки помогают восстановлению мышц и дают чувство сытости.</string>
+    <string name="goals_about">Об этой цели</string>
+    <string name="goals_about_calories">Дни между минимумом и максимумом считаются в отчётах днями в пределах цели. Начальный диапазон — 2300 ккал ±10%.</string>
+    <string name="goals_about_macro">%1$d г (%2$s) — это примерно %3$s ккал.</string>
+    <string name="goals_about_macro_share">%1$d г (%2$s) — это примерно %3$s ккал, или %4$d%% от вашей цели %5$s ккал.</string>
+    <string name="goals_advice">За персональными рекомендациями по питанию лучше всего обратиться к врачу или диетологу.</string>
+
+    <!-- S-16 Settings hub -->
+    <string name="settings_privacy_support">Где хранятся ваши данные и кому передаются</string>
+    <string name="settings_storage_note">Ваши приёмы пищи хранятся на этом устройстве. Snackshot не хранит данные о здоровье на своих серверах — только анонимный счётчик снимков для ИИ.</string>
+    <string name="settings_goal_carbs">У %1$d</string>
+    <string name="settings_goal_fat">Ж %1$d</string>
+    <string name="settings_goal_protein">Б %1$d</string>
+    <string name="settings_build">Сборка: %1$s</string>
+
+    <!-- S-03 Camera capture -->
+    <string name="camera_close">Закрыть камеру</string>
+    <string name="camera_flash_on">Подсветка включена</string>
+    <string name="camera_flash_off">Подсветка выключена</string>
+    <string name="camera_starting">Запуск камеры…</string>
+    <string name="camera_hint">Поместите всю тарелку в рамку</string>
+    <string name="camera_trial">Осталось %1$d из %2$d бесплатных снимков</string>
+    <string name="camera_take_photo">Сделать снимок</string>
+    <string name="camera_gallery">Галерея</string>
+    <string name="camera_gallery_action">Выбрать из галереи</string>
+    <string name="camera_permission_title">Разрешите доступ к камере</string>
+    <string name="camera_permission_text">Сфотографируйте блюдо, и Snackshot определит продукты, граммы, ккал и БЖУ.</string>
+    <string name="camera_permission_note">В LogMeal для распознавания отправляется только сделанный снимок, без ваших личных данных. Камера используется только пока открыт этот экран.</string>
+    <string name="camera_permission_allow">Разрешить камеру</string>
+    <string name="camera_none_title">Камера недоступна</string>
+    <string name="camera_none_text">На этом устройстве нет камеры, которую может использовать Snackshot. Вы можете добавить приём пищи по фото из галереи.</string>
+    <string name="camera_denied_title">Доступ к камере выключен</string>
+    <string name="camera_denied_text">Чтобы фотографировать блюда, включите камеру для Snackshot в Настройках Android › Приложения › Разрешения. Также можно использовать сохранённое фото.</string>
+    <string name="camera_open_settings">Открыть настройки</string>
+    <string name="camera_failed_title">Не удалось запустить камеру</string>
+    <string name="camera_failed_text">Возможно, камера занята другим приложением. Закройте его и попробуйте ещё раз или используйте сохранённое фото.</string>
+    <string name="camera_try_again">Попробовать снова</string>
+
+    <!-- S-05 Recognition progress -->
+    <string name="recognition_title">Распознаём блюдо</string>
+    <string name="recognition_title_slow">Дольше обычного</string>
+    <string name="recognition_title_failed">Не удалось распознать</string>
+    <string name="recognition_title_retrying">Повторное распознавание</string>
+    <string name="recognition_title_unavailable">Распознавание недоступно</string>
+    <string name="recognition_title_unusable">Фото не подходит</string>
+    <string name="recognition_title_done">Блюдо распознано</string>
+    <string name="recognition_photo">Фото вашего блюда</string>
+    <string name="recognition_cancel">Отменить и сохранить черновик</string>
+    <string name="recognition_checking">Проверка изображения</string>
+    <string name="recognition_checking_meta">Ориентация, размер и формат</string>
+    <string name="recognition_checked">Изображение проверено</string>
+    <string name="recognition_checked_meta">%1$d пикс. · JPG · %2$d КБ</string>
+    <string name="recognition_unreadable">Это фото не читается</string>
+    <string name="recognition_too_small">Это фото слишком маленькое</string>
+    <string name="recognition_too_large">Это фото слишком большое</string>
+    <string name="recognition_unusable_text">Переснимите или выберите другое фото.</string>
+    <string name="recognition_not_sent">Не отправлено на распознавание</string>
+    <string name="recognition_not_sent_text">Ничего не покинуло устройство</string>
+    <string name="recognition_waiting">Распознавание LogMeal</string>
+    <string name="recognition_waiting_meta">Начнётся после проверки изображения</string>
+    <string name="recognition_running">Распознаём еду</string>
+    <string name="recognition_running_meta">LogMeal определяет блюдо и оценивает порцию</string>
+    <string name="recognition_still">Всё ещё распознаём</string>
+    <string name="recognition_slow_text">Это занимает больше времени, чем обычно. Можно подождать или добавить приём пищи другим способом.</string>
+    <string name="recognition_retrying">Повтор</string>
+    <string name="recognition_retrying_button">Повторяем…</string>
+    <string name="recognition_complete">Распознавание завершено</string>
+    <string name="recognition_offline">Нет подключения к интернету</string>
+    <string name="recognition_offline_text">Для распознавания нужно подключение к LogMeal. Возможно, включён режим полёта.</string>
+    <string name="recognition_offline_retried">Повтор не помог. Для распознавания нужно подключение к LogMeal.</string>
+    <string name="recognition_service">LogMeal не ответил</string>
+    <string name="recognition_service_text">Что-то пошло не так на стороне LogMeal.</string>
+    <string name="recognition_service_retried">Повтор не помог. Вы можете добавить этот приём пищи вручную.</string>
+    <string name="recognition_limit">Дневной лимит ИИ исчерпан</string>
+    <string name="recognition_limit_text">Попробуйте через %1$d ч. Фото сохранено; приём пищи можно добавить вручную уже сейчас.</string>
+    <string name="recognition_limit_text_later">Попробуйте позже. Фото сохранено; приём пищи можно добавить вручную уже сейчас.</string>
+    <string name="recognition_no_access">Распознавание с ИИ недоступно</string>
+    <string name="recognition_no_access_text">Доступ к ИИ для этого приложения приостановлен или закончился. Вы можете добавить приём пищи вручную.</string>
+    <string name="recognition_refused">LogMeal не смог прочитать это фото</string>
+    <string name="recognition_refused_text">Попробуйте другое фото или добавьте приём пищи вручную.</string>
+    <string name="recognition_no_food">Еда не найдена</string>
+    <string name="recognition_no_food_text">Мы не нашли блюдо на этом фото. Переснимите при хорошем освещении, чтобы вся тарелка была в кадре.</string>
+    <string name="recognition_retry">Повторить</string>
+    <string name="recognition_retake">Переснять</string>
+    <string name="recognition_quick_add">Вручную</string>
+    <string name="recognition_draft_retry">Фото сохранено как черновик · доступен 1 повтор</string>
+    <string name="recognition_draft_kept">Фото сохранено как черновик на этом устройстве</string>
+
+    <!-- S-15 Meal review and S-07 Edit nutrition -->
+    <string name="review_photo">Обработанное фото блюда</string>
+    <string name="review_meta">%1$s · %2$s · %3$s</string>
+    <string name="review_today">Сегодня</string>
+    <string name="review_yesterday">Вчера</string>
+    <string name="review_from_photo">С фото</string>
+    <string name="review_from_gallery">Из галереи</string>
+    <string name="review_confidence">Оценка ИИ · уверенность %1$d%%</string>
+    <string name="review_confidence_low">Низкая уверенность · %1$d%%</string>
+    <string name="review_confidence_info">Уверенность показывает, насколько точно распознано блюдо. Порция и пищевая ценность оцениваются по фото, поэтому проверьте их перед сохранением.</string>
+    <string name="review_low_title">Проверьте блюдо и порцию</string>
+    <string name="review_low_text">Эта оценка менее точна, чем обычно. Поправьте граммы или добавьте приём пищи вручную.</string>
+    <string name="review_partial_title">Не хватает некоторых значений</string>
+    <string name="review_partial_text">Блюдо распознано, но не определено: %1$s. Добавьте значения ниже, чтобы сохранить.</string>
+    <string name="review_missing_calories">калории</string>
+    <string name="review_missing_carbs">углеводы</string>
+    <string name="review_missing_fat">жиры</string>
+    <string name="review_missing_protein">белки</string>
+    <string name="review_portion">Размер порции</string>
+    <string name="review_portion_a11y">Размер порции в граммах</string>
+    <string name="review_grams_less">Уменьшить порцию на %1$d г</string>
+    <string name="review_grams_more">Увеличить порцию на %1$d г</string>
+    <string name="review_grams_error">Введите от 1 до 5000 г</string>
+    <string name="review_reset">Вернуть оценку (%1$s г)</string>
+    <string name="review_calories">Калорийность</string>
+    <string name="review_meal">Приём пищи</string>
+    <string name="review_meal_choose">Приём пищи: %1$s. Нажмите дважды, чтобы изменить</string>
+    <string name="review_edit_values">Изменить значения</string>
+    <string name="review_macro_title">Соотношение БЖУ</string>
+    <string name="review_macro_text">Процент — доля каждого макронутриента в калориях этого блюда.</string>
+    <string name="review_macro_text_missing">Добавьте недостающие значения, чтобы увидеть долю каждого макронутриента в калориях.</string>
+    <string name="review_missing">Нет данных</string>
+    <string name="review_macro_a11y">%1$s: %2$d г</string>
+    <string name="review_macro_share_a11y">%1$s: %2$d г, %3$d%% калорий этого блюда</string>
+    <string name="review_macro_missing_a11y">%1$s: нет данных</string>
+    <string name="review_save_blocked">Добавьте недостающие значения, чтобы сохранить</string>
+    <string name="review_retake">Переснять</string>
+    <string name="review_discard">Удалить</string>
+    <string name="review_discard_title">Удалить этот приём пищи?</string>
+    <string name="review_discard_text">Фото и значения будут удалены с этого устройства.</string>
+    <string name="edit_title">Изменить пищевую ценность</string>
+    <string name="edit_reset">Сбросить</string>
+    <string name="edit_food_name">Название блюда</string>
+    <string name="edit_ai_estimate">Оценка ИИ</string>
+    <string name="edit_time">Время</string>
+    <string name="edit_weight">Вес</string>
+    <string name="edit_nutrition">Пищевая ценность</string>
+    <string name="edit_invalid">Проверьте выделенные значения: вес от 1 до 5000 г, только числа</string>
+    <string name="edit_apply">Применить</string>
+
+    <!-- Shared meal list, delete and undo -->
+    <string name="action_undo">Отменить</string>
+    <string name="meal_open">Открыть приём пищи</string>
+    <string name="meal_menu_edit">Изменить</string>
+    <string name="meal_menu_delete">Удалить</string>
+    <string name="meal_menu_more">Другие действия: %1$s</string>
+    <string name="meal_meta_grams">%1$s · %2$s · %3$s г</string>
+    <string name="meal_deleted">«%1$s» удалено</string>
+    <string name="meal_changes_saved">Изменения сохранены</string>
+    <string name="meal_delete_title">Удалить этот приём пищи?</string>
+    <string name="meal_delete_text">Он будет удалён с этого устройства и из Health Connect, если он подключён. Дневные итоги обновятся.</string>
+
+    <!-- S-15 saved mode -->
+    <string name="review_from_quick_add">Введено вручную</string>
+    <string name="review_low_text_saved">Этот приём пищи сохранён по менее точной оценке. При необходимости поправьте граммы или значения.</string>
+    <string name="review_reset_saved">Отменить изменения</string>
+    <string name="review_save_changes">Сохранить изменения</string>
+    <string name="review_unavailable_title">Этот приём пищи недоступен</string>
+    <string name="review_unavailable_text">Возможно, он был удалён. Остальные приёмы пищи — в истории.</string>
+    <string name="review_back_to_history">Назад к истории</string>
+
+    <!-- S-14 History -->
+    <string name="history_date_filter">Фильтр по дате</string>
+    <string name="history_date_change">Фильтр по дате: %1$s. Изменить дату</string>
+    <string name="history_date_clear">Сбросить фильтр по дате, показать все дни</string>
+    <string name="history_filter_all">Все</string>
+    <string name="history_showing">Показано</string>
+    <string name="history_empty_title">Пока нет приёмов пищи</string>
+    <string name="history_empty_text">Здесь появятся сохранённые приёмы пищи, сначала новые, с калориями и БЖУ. Сфотографируйте тарелку на главном экране или добавьте вручную.</string>
+    <string name="history_error">Не удалось загрузить приёмы пищи</string>
+    <string name="history_start">Это начало вашей истории</string>
+    <string name="history_loading">Загрузка истории</string>
+    <string name="history_loading_older">Загрузка более ранних приёмов пищи</string>
+    <plurals name="history_meal_count">
+        <item quantity="one">%d приём пищи</item>
+        <item quantity="few">%d приёма пищи</item>
+        <item quantity="many">%d приёмов пищи</item>
+        <item quantity="other">%d приёма пищи</item>
+    </plurals>
+    <string name="history_day_total_a11y">Итого за день %1$s килокалорий</string>
+    <string name="history_day_total_partial_a11y">%1$s из %2$s килокалорий за день</string>
+    <string name="history_of">из</string>
+    <string name="history_filtered_type_day">Ничего не записано как «%1$s» %2$s. Измените фильтры, чтобы увидеть другие приёмы пищи.</string>
+    <string name="history_filtered_type">Ничего не записано как «%1$s». Измените фильтры, чтобы увидеть другие приёмы пищи.</string>
+    <string name="history_filtered_day">Нет приёмов пищи %1$s. Измените фильтры, чтобы увидеть другие.</string>
+    <string name="history_filtered_none">Нет приёмов пищи, подходящих под фильтры.</string>
+    <string name="history_clear_filters">Сбросить фильтры</string>
+    <string name="history_phrase_today">сегодня</string>
+    <string name="history_phrase_yesterday">вчера</string>
+    <string name="history_phrase_on">%1$s</string>
+    <string name="history_delete_summary">%1$s · %2$s, %3$s · %4$s ккал</string>
+
+    <!-- S-12 Dashboard, S-13 Weekly summary -->
+    <string name="dashboard_range_d">Д</string>
+    <string name="dashboard_range_w">Н</string>
+    <string name="dashboard_range_m">М</string>
+    <string name="dashboard_range_3m">3М</string>
+    <string name="dashboard_range_y">Г</string>
+    <string name="dashboard_range_day">День</string>
+    <string name="dashboard_range_week">Неделя</string>
+    <string name="dashboard_range_month">Месяц</string>
+    <string name="dashboard_range_three_months">Три месяца</string>
+    <string name="dashboard_range_year">Год</string>
+    <string name="dashboard_choose_date">Выбрать дату</string>
+    <string name="dashboard_choose_week">Выберите неделю</string>
+    <string name="dashboard_choose_period">Выберите период</string>
+    <string name="dashboard_previous">Предыдущий период</string>
+    <string name="dashboard_next">Следующий период</string>
+    <string name="dashboard_current">Вернуться к текущему периоду</string>
+    <string name="dashboard_this_year">Этот год</string>
+    <string name="dashboard_no_data">Нет данных</string>
+    <string name="dashboard_no_data_today">Сегодня ещё нет приёмов пищи. Сфотографируйте блюдо на главном экране или добавьте вручную — Snackshot посчитает калории и БЖУ.</string>
+    <string name="dashboard_no_data_day">В этот день нет приёмов пищи.</string>
+    <string name="dashboard_no_data_this_week">На этой неделе ещё нет приёмов пищи. Сфотографируйте блюдо на главном экране или добавьте вручную — Snackshot посчитает калории и БЖУ.</string>
+    <string name="dashboard_no_data_week">На этой неделе нет приёмов пищи. Средние за неделю появятся, когда будет записан хотя бы один.</string>
+    <string name="dashboard_no_data_period">За этот период нет приёмов пищи. Средние появятся, когда будет записан хотя бы один.</string>
+    <string name="dashboard_empty_text">Итоги за день, неделю, месяц и год появятся здесь, когда вы добавите приём пищи.</string>
+    <string name="dashboard_error">Не удалось загрузить итоги</string>
+    <string name="dashboard_see_history">Все приёмы пищи в истории</string>
+
+    <string name="dashboard_kcal_eaten">ккал съедено</string>
+    <string name="dashboard_kcal_under">ккал ниже цели</string>
+    <string name="dashboard_kcal_over">ккал выше цели</string>
+    <string name="dashboard_day_no_goal">Цель по калориям не задана, поэтому сравнить с ней нельзя.</string>
+    <string name="dashboard_day_below_today">Не забывайте питаться, чтобы сохранить энергию до конца дня.</string>
+    <string name="dashboard_day_below">Вы съели меньше цели. Слишком малое питание может оставить без сил.</string>
+    <string name="dashboard_day_above">Вы съели больше цели. Лёгкий следующий приём пищи поможет сбалансировать день.</string>
+    <string name="dashboard_day_in">Вы уложились в цель по калориям. Хорошо сбалансированный день.</string>
+    <string name="dashboard_target_title">Ваша цель по калориям</string>
+    <string name="dashboard_target_under">Ниже</string>
+    <string name="dashboard_target_on">В цели</string>
+    <string name="dashboard_target_over">Выше</string>
+    <string name="dashboard_target_a11y">Цель по калориям от %1$s до %2$s ккал. Съедено %3$s ккал, %4$s</string>
+    <string name="dashboard_day_filter_empty">В этот день нет записей «%1$s».</string>
+    <string name="dashboard_group_a11y">%1$s, %2$s, %3$s килокалорий</string>
+    <plurals name="dashboard_items">
+        <item quantity="one">%d запись</item>
+        <item quantity="few">%d записи</item>
+        <item quantity="many">%d записей</item>
+        <item quantity="other">%d записи</item>
+    </plurals>
+
+    <string name="dashboard_per_day_avg">%1$s в день (в среднем)</string>
+    <string name="dashboard_avg_no_goal_kcal">Цель по калориям не задана, поэтому среднее нельзя сравнить с ней.</string>
+    <string name="dashboard_avg_no_goal_macro">Цель «%1$s» не задана, поэтому среднее нельзя сравнить с ней.</string>
+    <string name="dashboard_avg_kcal_below">В среднем вы ели меньше целевого диапазона. Убедитесь, что питания хватает для вашей активности.</string>
+    <string name="dashboard_avg_kcal_in">В среднем вы оставались в целевом диапазоне.</string>
+    <string name="dashboard_avg_kcal_above">В среднем вы ели больше целевого диапазона. Порции полегче в некоторые дни помогут вернуться в диапазон.</string>
+    <string name="dashboard_avg_macro_below">В среднем «%1$s» ниже целевого диапазона.</string>
+    <string name="dashboard_avg_macro_in">В среднем «%1$s» в пределах целевого диапазона.</string>
+    <string name="dashboard_avg_macro_above">В среднем «%1$s» выше целевого диапазона.</string>
+    <plurals name="dashboard_logged_days">
+        <item quantity="one">%d день с записями</item>
+        <item quantity="few">%d дня с записями</item>
+        <item quantity="many">%d дней с записями</item>
+        <item quantity="other">%d дня с записями</item>
+    </plurals>
+    <string name="dashboard_meta">Среднее за %1$s</string>
+    <string name="dashboard_meta_today">Среднее за %1$s · сегодняшний день ещё идёт</string>
+
+    <string name="dashboard_metric_intake">Потребление</string>
+    <string name="dashboard_metric_calories">Калории</string>
+    <string name="dashboard_legend_intake">Потребление за день</string>
+    <string name="dashboard_legend_daily">%1$s за день</string>
+    <string name="dashboard_legend_month">Среднее в день за месяц</string>
+    <string name="dashboard_legend_range">Личный диапазон %1$s–%2$s %3$s</string>
+    <string name="dashboard_chart_a11y">График: %1$s, %2$s. %3$s. %4$s</string>
+    <string name="dashboard_chart_range_a11y">Личный диапазон от %1$s до %2$s %3$s</string>
+    <string name="dashboard_no_goal_a11y">Цель не задана</string>
+    <string name="dashboard_unit_kcal_spoken">килокалорий</string>
+    <string name="dashboard_unit_g_spoken">граммов</string>
+
+    <string name="dashboard_weeks">Недели</string>
+    <string name="dashboard_months">Месяцы</string>
+    <plurals name="dashboard_days_logged">
+        <item quantity="one">%d день с записями</item>
+        <item quantity="few">%d дня с записями</item>
+        <item quantity="many">%d дней с записями</item>
+        <item quantity="other">%d дня с записями</item>
+    </plurals>
+    <string name="dashboard_pct_goal">%1$d%% цели</string>
+    <string name="dashboard_pct_calories">%1$d%% калорий</string>
+    <string name="dashboard_open_day">Открыть день</string>
+    <string name="dashboard_open_week">Открыть неделю</string>
+    <string name="dashboard_open_month">Открыть месяц</string>
+    <string name="dashboard_status_below">Ниже диапазона</string>
+    <string name="dashboard_status_in">В диапазоне</string>
+    <string name="dashboard_status_above">Выше диапазона</string>
+
+    <string name="dashboard_macros_goal">Цели по БЖУ</string>
+    <string name="dashboard_macros">БЖУ</string>
+    <string name="dashboard_macros_text">Баланс углеводов, белков и жиров важен для энергии, восстановления и здоровья.</string>
+    <string name="dashboard_macros_text_avg">Средние в день за этот период. Баланс углеводов, белков и жиров важен для энергии, восстановления и здоровья.</string>
+    <string name="dashboard_macro_goal">%1$s · %2$d%% · %3$d из %4$s г</string>
+    <string name="dashboard_macro_share">%1$s · %2$d%% · %3$d г</string>
+    <string name="dashboard_macro_goal_a11y">%1$s: %2$d из %3$s г, %4$d%% цели. %5$s</string>
+    <string name="dashboard_macro_goal_avg_a11y">%1$s: в среднем %2$d из %3$s г в день, %4$d%% цели. %5$s</string>
+    <string name="dashboard_macro_share_a11y">%1$s: %2$d г, %3$d%% БЖУ за день. Цель не задана</string>
+    <string name="dashboard_macro_share_avg_a11y">%1$s: в среднем %2$d г в день, %3$d%% БЖУ. Цель не задана</string>
+
+    <!-- Google Health Connect -->
+    <string name="action_done">Готово</string>
+    <string name="home_sync_syncing">Синхронизация…</string>
+    <string name="home_sync_synced">Health Connect</string>
+    <string name="home_sync_not_synced">Не синхронизировано</string>
+    <string name="home_sync_synced_at">Синхронизировано в %1$s</string>
+    <string name="home_sync_open">Открыть настройки Google Health Connect</string>
+
+    <string name="hc_prompt_title">Также передавать в Google Health Connect?</string>
+    <string name="hc_prompt_local_title">Приёмы пищи остаются на телефоне</string>
+    <string name="hc_prompt_local_text">У Snackshot нет серверов и аккаунтов. История питания хранится на этом устройстве.</string>
+    <string name="hc_prompt_optional_title">Health Connect необязателен</string>
+    <string name="hc_prompt_optional_text">Если подключить, калории и БЖУ каждого приёма пищи также сохранятся в Health Connect. Приложения, которым вы там разрешите, смогут использовать эти данные. Ваши цели остаются на телефоне.</string>
+    <string name="hc_prompt_choice_title">Решаете вы, в любой момент</string>
+    <string name="hc_prompt_choice_text">Вход в Snackshot не нужен. Изменить можно позже в настройках.</string>
+    <string name="hc_prompt_keep_local">Только на устройстве</string>
+    <string name="hc_prompt_later">Позже</string>
+    <string name="hc_prompt_kept_title">Сохранено на устройстве</string>
+    <string name="hc_prompt_kept_text">Этот и следующие приёмы пищи остаются только на этом телефоне. Подключить Health Connect можно в любой момент в настройках.</string>
+
+    <string name="hc_title">Health Connect</string>
+    <string name="hc_settings_title">Google Health Connect</string>
+    <string name="hc_settings_not_connected">Не подключено · приёмы пищи остаются на телефоне</string>
+    <string name="hc_settings_unavailable">Недоступно на этом телефоне</string>
+    <string name="hc_settings_connected_synced">Подключено · последняя синхронизация %1$s</string>
+    <string name="hc_checking_title">Проверяем Health Connect…</string>
+    <string name="hc_checking_text">Snackshot проверяет Health Connect и выбранные вами разрешения.</string>
+    <string name="hc_unavailable_title">Health Connect недоступен</string>
+    <string name="hc_unavailable_text">Health Connect не поддерживается на этом телефоне или в этом профиле. Snackshot продолжает работать на устройстве.</string>
+    <string name="hc_update_title">Health Connect нужно обновить</string>
+    <string name="hc_update_text">Установите или обновите приложение Health Connect в Google Play и подключитесь снова. Snackshot продолжает работать на устройстве.</string>
+    <string name="hc_not_connected_title">Не подключено</string>
+    <string name="hc_not_connected_text">Snackshot полностью работает на этом устройстве. Подключение Health Connect необязательно.</string>
+    <string name="hc_declined_title">Хранится на телефоне</string>
+    <string name="hc_declined_text">Доступ к Health Connect не разрешён, поэтому ничего не передаётся. Snackshot полностью работает на этом устройстве. Если окно разрешений больше не открывается, разрешите доступ в Health Connect.</string>
+    <string name="hc_connected_title">Подключено</string>
+    <string name="hc_connected_text">Новые, изменённые и удалённые приёмы пищи автоматически синхронизируются с Health Connect.</string>
+    <string name="hc_partial_title">Подключено частично</string>
+    <string name="hc_partial_text">Приёмы пищи сохраняются в Health Connect, но Snackshot не может читать их обратно, поэтому изменения оттуда не подтягиваются.</string>
+    <string name="hc_revoked_title">Доступ выключен</string>
+    <string name="hc_revoked_text">Доступ Snackshot к Health Connect выключен вне приложения. Новые приёмы пищи по-прежнему сохраняются на устройстве и попадут в Health Connect, когда вы снова разрешите доступ.</string>
+
+    <string name="hc_benefits_title">Что даёт подключение</string>
+    <string name="hc_benefit_copy">Копия ваших приёмов пищи</string>
+    <string name="hc_benefit_copy_support">Калории и БЖУ каждого приёма пищи в Health Connect</string>
+    <string name="hc_benefit_share">Передача приложениям, которым вы разрешите</string>
+    <string name="hc_benefit_share_support">Другие приложения для здоровья смогут использовать ваше питание</string>
+    <string name="hc_benefit_local">Остаётся на телефоне</string>
+    <string name="hc_benefit_local_support">Данные передаются только между Snackshot и Health Connect</string>
+    <string name="hc_needs_title">Что нужно для Health Connect</string>
+    <string name="hc_needs_android">Android 9 или новее</string>
+    <string name="hc_needs_android_support">Встроен в Android 14 и новее</string>
+    <string name="hc_needs_app">Приложение Health Connect</string>
+    <string name="hc_needs_app_support">На Android 13 и старше установите или обновите его в Google Play</string>
+    <string name="hc_needs_profile">Личный профиль</string>
+    <string name="hc_needs_profile_support">Рабочие профили не поддерживаются</string>
+
+    <string name="hc_permissions">Разрешения</string>
+    <string name="hc_permission_write">Сохранять приёмы пищи</string>
+    <string name="hc_permission_write_support">Калории и БЖУ</string>
+    <string name="hc_permission_read">Читать приёмы пищи</string>
+    <string name="hc_permission_read_support">Восстанавливать и обновлять ваши приёмы пищи Snackshot</string>
+    <string name="hc_allowed">Разрешено</string>
+    <string name="hc_not_allowed">Не разрешено</string>
+
+    <string name="hc_sync">Синхронизация</string>
+    <string name="hc_syncing">Синхронизация с Health Connect…</string>
+    <string name="hc_last_sync">Последняя синхронизация</string>
+    <string name="hc_never">Ещё не было</string>
+    <string name="hc_today_at">Сегодня, %1$s</string>
+    <string name="hc_yesterday_at">Вчера, %1$s</string>
+    <string name="hc_sync_failed">Последняя синхронизация не завершилась. Приёмы пищи в сохранности на телефоне; Snackshot попробует снова в следующий раз.</string>
+    <plurals name="hc_written">
+        <item quantity="one">Записан %d приём пищи</item>
+        <item quantity="few">Записано %d приёма пищи</item>
+        <item quantity="many">Записано %d приёмов пищи</item>
+        <item quantity="other">Записано %d приёма пищи</item>
+    </plurals>
+    <string name="hc_up_to_date">Всё актуально</string>
+    <plurals name="hc_deleted">
+        <item quantity="one">%d приём пищи удалён из Health Connect</item>
+        <item quantity="few">%d приёма пищи удалено из Health Connect</item>
+        <item quantity="many">%d приёмов пищи удалено из Health Connect</item>
+        <item quantity="other">%d приёма пищи удалено из Health Connect</item>
+    </plurals>
+    <plurals name="hc_restored">
+        <item quantity="one">%d приём пищи восстановлен из Health Connect</item>
+        <item quantity="few">%d приёма пищи восстановлено из Health Connect</item>
+        <item quantity="many">%d приёмов пищи восстановлено из Health Connect</item>
+        <item quantity="other">%d приёма пищи восстановлено из Health Connect</item>
+    </plurals>
+    <plurals name="hc_removed">
+        <item quantity="one">%d приём пищи удалён в Health Connect и убран здесь</item>
+        <item quantity="few">%d приёма пищи удалено в Health Connect и убрано здесь</item>
+        <item quantity="many">%d приёмов пищи удалено в Health Connect и убрано здесь</item>
+        <item quantity="other">%d приёма пищи удалено в Health Connect и убрано здесь</item>
+    </plurals>
+    <string name="hc_local_note">Ваши приёмы пищи сохранены на этом телефоне. Ничего не теряется и не передаётся.</string>
+    <string name="hc_local_note_connected">Приёмы пищи также остаются на этом телефоне. Отключение их никогда не удаляет.</string>
+
+    <string name="hc_connect">Подключить Health Connect</string>
+    <string name="hc_continue">Продолжить</string>
+    <string name="hc_continue_local">Продолжить только на устройстве</string>
+    <string name="hc_try_again">Попробовать снова</string>
+    <string name="hc_open_settings">Открыть Health Connect</string>
+    <string name="hc_get_app">Установить Health Connect</string>
+    <string name="hc_sync_now">Синхронизировать</string>
+    <string name="hc_allow_reading">Разрешить чтение</string>
+    <string name="hc_manage">Управлять в Health Connect</string>
+    <string name="hc_disconnect_action">Отключить Health Connect</string>
+    <string name="hc_disconnect_title">Отключить Health Connect?</string>
+    <string name="hc_disconnect_text">Приёмы пищи останутся на устройстве. Snackshot прекратит синхронизацию с Health Connect и откажется от доступа. Приёмы пищи, уже сохранённые в Health Connect, не удаляются.</string>
+    <string name="hc_disconnect">Отключить</string>
+
+    <!-- S-16 Theme, Image retention, language, S-17 Delete all data -->
+    <string name="settings_theme_title">Тема</string>
+    <string name="settings_theme_system">Как в системе</string>
+    <string name="settings_theme_system_support">Следует настройке телефона</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_language_title">Язык приложения</string>
+    <string name="settings_language_intro">Язык экранов Snackshot. Названия блюд от ИИ зависят от языка и региона распознавания.</string>
+    <string name="settings_language_system">Как в системе</string>
+    <string name="settings_language_system_support">Следует языку телефона</string>
+    <string name="settings_retention_title">Хранение фото</string>
+    <string name="settings_retention_intro">Фото блюд хранятся только на этом телефоне. Выберите, как долго. Приёмы пищи всегда сохраняют свои значения, с фото или без.</string>
+    <string name="settings_retention_30">Хранить 30 дней</string>
+    <string name="settings_retention_30_support">Более старые фото удаляются автоматически</string>
+    <string name="settings_retention_365">Хранить 365 дней</string>
+    <string name="settings_retention_365_support">По умолчанию</string>
+    <string name="settings_retention_forever">Хранить всегда</string>
+    <string name="settings_retention_forever_support">Фото хранятся, пока вы их не удалите</string>
+    <string name="settings_retention_none">Не хранить фото</string>
+    <string name="settings_retention_none_support">Удаляются при сохранении приёма пищи</string>
+    <string name="settings_retention_note">Исходный снимок камеры всегда удаляется сразу после обработки.</string>
+    <string name="settings_retention_confirm_title">Удалить старые фото?</string>
+    <string name="settings_retention_confirm_30">Фото старше 30 дней будут удалены сейчас. Приёмы пищи останутся со всеми значениями.</string>
+    <string name="settings_retention_confirm_365">Фото старше 365 дней будут удалены сейчас. Приёмы пищи останутся со всеми значениями.</string>
+    <string name="settings_retention_confirm_none">Все фото блюд на этом телефоне будут удалены сейчас. Приёмы пищи останутся со всеми значениями.</string>
+    <string name="settings_retention_confirm_action">Удалить фото</string>
+    <string name="settings_photos_storage">Память</string>
+    <string name="settings_photos_measuring">Подсчёт…</string>
+    <string name="settings_photos_size">%1$s на этом телефоне</string>
+    <plurals name="settings_photos_count">
+        <item quantity="one">%d фото блюда</item>
+        <item quantity="few">%d фото блюд</item>
+        <item quantity="many">%d фото блюд</item>
+        <item quantity="other">%d фото блюд</item>
+    </plurals>
+    <string name="settings_photos_delete_now">Удалить фото сейчас</string>
+    <string name="settings_photos_delete_now_title">Удалить все фото блюд?</string>
+    <string name="settings_photos_delete_now_text">Все фото блюд на этом телефоне будут удалены сейчас. Приёмы пищи останутся со всеми значениями. Настройка хранения не меняется.</string>
+    <string name="settings_locale_title">Язык и регион распознавания</string>
+    <string name="settings_locale_intro">ИИ использует их, чтобы называть блюда и находить региональную еду. Отправляются только язык и регион, ничего больше о вас.</string>
+    <string name="settings_locale_language">Язык</string>
+    <string name="settings_locale_country">Регион</string>
+    <string name="settings_locale_follow_phone">Как на телефоне</string>
+    <string name="settings_locale_now">Сейчас: %1$s</string>
+    <string name="settings_locale_search">Поиск</string>
+    <string name="settings_locale_saving">Обновляем распознавание…</string>
+    <string name="settings_locale_failed">Сохранено на телефоне, но распознавание не удалось обновить. Проверьте подключение и попробуйте ещё раз.</string>
+    <string name="settings_delete_title_short">Удалить все данные</string>
+    <string name="settings_delete_support">Приёмы пищи, фото, цели и настройки на этом телефоне и ваша запись доступа к ИИ</string>
+    <string name="settings_delete_title">Удалить все данные?</string>
+    <string name="settings_delete_text">Ваши приёмы пищи, фото, цели и настройки будут удалены с этого телефона, а запись доступа к ИИ — из сервиса Snackshot. Использованные бесплатные снимки не обнуляются. Приёмы пищи, уже переданные в Google Health Connect, останутся там; Snackshot перестанет их передавать. Это действие нельзя отменить.</string>
+    <string name="settings_delete_action">Удалить</string>
+    <string name="settings_delete_working">Удаление…</string>
+    <string name="settings_delete_failed">Не удалось связаться с сервисом Snackshot. Ничего не удалено. Проверьте подключение и попробуйте ещё раз.</string>
+
+    <!-- My foods (F-13) -->
+    <string name="foods_title">Мои продукты</string>
+    <string name="foods_settings_support">Продукты, сохранённые для ручного ввода</string>
+    <string name="foods_intro">Продукты, сохранённые при ручном вводе. Выберите продукт там, чтобы подставить его значения.</string>
+    <string name="foods_choose">Выбрать из «Моих продуктов»</string>
+    <string name="foods_search">Поиск по моим продуктам</string>
+    <string name="foods_clear_search">Очистить поиск</string>
+    <string name="foods_empty">Сохранённых продуктов пока нет. Включите «Сохранить в Мои продукты» при ручном вводе.</string>
+    <string name="foods_no_match">Ничего не найдено.</string>
+    <string name="foods_one_serving">одна порция</string>
+    <string name="foods_save">Сохранить в Мои продукты</string>
+    <string name="foods_save_support">Сохраняет название, порцию и значения для повторного использования</string>
+    <string name="foods_scales">Значения пересчитываются по порции</string>
+    <string name="foods_error_name">Укажите название, чтобы сохранить продукт</string>
+    <string name="foods_delete">Удалить «%1$s»</string>
+    <string name="foods_delete_title">Удалить этот продукт?</string>
+    <string name="foods_delete_text">«%1$s» будет удалён из «Моих продуктов». Уже записанные приёмы пищи останутся.</string>
+    <string name="foods_delete_action">Удалить</string>
+    <string name="foods_deleted">«%1$s» удалён</string>
+</resources>

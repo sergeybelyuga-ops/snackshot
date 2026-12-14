@@ -23,6 +23,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object MyFoodsRoute
 
+@Serializable data object LanguageRoute
+
 @Serializable data object RecognitionLocaleRoute
 
 /** S-09. [fromDraft]: opened from a failed recognition, keeping its photo and time (doc 10 §4.8). */
