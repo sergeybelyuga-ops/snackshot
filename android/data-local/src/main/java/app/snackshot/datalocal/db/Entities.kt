@@ -69,3 +69,19 @@ data class MetricCounterEntity(val day: String, val counter: String, val value: 
 /** One duration measurement for one local day, for p50 / p95. */
 @Entity(tableName = "metric_samples", indices = [Index("day")])
 data class MetricSampleEntity(@PrimaryKey(autoGenerate = true) val id: Long = 0, val day: String, val sample: String, val value: Long)
+
+/** A food saved to reuse (F-13 "My foods"); [nameKey] is the name folded for matching and search. */
+@Entity(tableName = "custom_foods", indices = [Index(value = ["name_key"], unique = true)])
+data class CustomFoodEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    @ColumnInfo(name = "name_key") val nameKey: String,
+    @ColumnInfo(name = "serving_g") val servingGrams: Double?,
+    @ColumnInfo(name = "energy_kcal") val energyKcal: Double?,
+    @ColumnInfo(name = "protein_g") val proteinGrams: Double?,
+    @ColumnInfo(name = "carbs_g") val carbsGrams: Double?,
+    @ColumnInfo(name = "fat_g") val fatGrams: Double?,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    @ColumnInfo(name = "last_used_at") val lastUsedAt: Long,
+    @ColumnInfo(name = "times_used") val timesUsed: Int,
+)

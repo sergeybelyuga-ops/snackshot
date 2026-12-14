@@ -41,6 +41,7 @@ class HomeScreenTest {
     @get:Rule val compose = createComposeRule()
 
     private val entries = mutableListOf<EntryAction>()
+    private val chosen = mutableListOf<EntryAction>()
     private var opened = ""
 
     private val lunch = MealListItem(
@@ -61,7 +62,7 @@ class HomeScreenTest {
         yesterday: List<MealListItem> = emptyList(),
     ) = HomeContent(LocalDate.parse("2026-11-27"), NutritionTotals(750.0, 58.0, 54.0, 31.0), goals, today, yesterday)
 
-    private fun show(state: UiState<HomeContent>, busy: Boolean = false) {
+    private fun show(state: UiState<HomeContent>, busy: Boolean = false, default: EntryAction = EntryAction.TAKE_PHOTO) {
         compose.setContent {
             SnackshotTheme {
                 HomeScreen(
@@ -74,6 +75,8 @@ class HomeScreenTest {
                     onManualAdd = { opened = "quick add" },
                     onOpenDashboard = { opened = "dashboard" },
                     onOpenHistory = { opened = "history" },
+                    entryDefault = default,
+                    onEntryChosen = { chosen += it },
                 )
             }
         }
@@ -120,19 +123,28 @@ class HomeScreenTest {
     fun `the carousel starts on Take a photo and loops through Gallery and Manual add`() {
         show(UiState.Success(content()))
         center("Take a photo").performClick()
-        // Sliding down points at the next action on the arc, up at the previous; lifting the finger picks it.
+        // Sliding down points at the next action on the arc, up at the previous; lifting the finger
+        // chooses it, starts it and remembers it (F-35).
         center("Take a photo").performTouchInput { swipeDown() }
-        center("Gallery").performClick()
         center("Gallery").performTouchInput { swipeDown() }
-        center("Manual add").performClick()
         center("Manual add").performTouchInput { swipeDown() }
         center("Take a photo").performTouchInput { swipeUp() }
         center("Manual add").assertIsDisplayed()
-        assertEquals(listOf(EntryAction.TAKE_PHOTO, EntryAction.GALLERY, EntryAction.MANUAL_ADD), entries)
+        val expected = listOf(EntryAction.GALLERY, EntryAction.MANUAL_ADD, EntryAction.TAKE_PHOTO, EntryAction.MANUAL_ADD)
+        assertEquals(listOf(EntryAction.TAKE_PHOTO) + expected, entries)
+        assertEquals(expected, chosen)
     }
 
     @Test
-    fun `holding and sliding changes the action without starting it`() {
+    fun `the carousel starts on the remembered action and a tap opens it`() {
+        show(UiState.Success(content()), default = EntryAction.MANUAL_ADD)
+        center("Manual add").performClick()
+        assertEquals(listOf(EntryAction.MANUAL_ADD), entries)
+        assertEquals(emptyList<EntryAction>(), chosen)
+    }
+
+    @Test
+    fun `lifting the finger on an action opens it at once`() {
         show(UiState.Success(content()))
         center("Take a photo").performTouchInput {
             down(center)
@@ -142,23 +154,40 @@ class HomeScreenTest {
             up()
         }
         center("Gallery").assertIsDisplayed()
+        assertEquals(listOf(EntryAction.GALLERY), entries)
+        assertEquals(listOf(EntryAction.GALLERY), chosen)
+    }
+
+    @Test
+    fun `lifting the finger in the dead zone changes nothing`() {
+        show(UiState.Success(content()), default = EntryAction.GALLERY)
         center("Gallery").performTouchInput {
             down(center)
             // A slide inside the dead zone stays on the action it started from.
             moveBy(Offset(0f, -24.dp.toPx()))
             up()
         }
+        center("Gallery").performTouchInput {
+            down(center)
+            // Out and back again: the finger is lifted where the hold started.
+            moveBy(Offset(0f, 60.dp.toPx()))
+            moveBy(Offset(0f, -60.dp.toPx()))
+            up()
+        }
         center("Gallery").assertIsDisplayed()
         assertEquals(emptyList<EntryAction>(), entries)
+        assertEquals(emptyList<EntryAction>(), chosen)
     }
 
     @Test
-    fun `TalkBack users switch actions with custom actions`() {
+    fun `TalkBack users switch actions with custom actions, and the choice is remembered`() {
         show(UiState.Success(content()))
         center("Take a photo").performCustomAccessibilityActionWithLabel("Switch to Gallery")
         center("Gallery").performCustomAccessibilityActionWithLabel("Switch to Take a photo")
         center("Take a photo").performCustomAccessibilityActionWithLabel("Switch to Manual add")
         center("Manual add").assertIsDisplayed()
+        assertEquals(listOf(EntryAction.GALLERY, EntryAction.TAKE_PHOTO, EntryAction.MANUAL_ADD), chosen)
+        assertEquals(emptyList<EntryAction>(), entries)
     }
 
     @Test

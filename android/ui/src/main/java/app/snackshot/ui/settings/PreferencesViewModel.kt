@@ -14,7 +14,6 @@ import app.snackshot.domain.settings.ImageRetentionChoice
 import app.snackshot.domain.settings.LocalDataEraser
 import app.snackshot.domain.settings.SettingsRepository
 import app.snackshot.domain.settings.ThemePreference
-import app.snackshot.domain.sync.HealthConnectGateway
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
@@ -44,7 +43,6 @@ class PreferencesViewModel @Inject constructor(
     private val retention: ImageRetentionJob,
     private val photos: PhotoStorage,
     private val eraser: LocalDataEraser,
-    private val healthConnect: HealthConnectGateway,
 ) : ViewModel() {
     val state: StateFlow<AppSettings?> = settings.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
@@ -122,7 +120,8 @@ class PreferencesViewModel @Inject constructor(
     /**
      * The broker record goes first (the device keeps its used-picture count there); if the broker
      * can't be reached nothing is deleted, so the user can try again. Then everything on the phone,
-     * and Health Connect access is given up. Records already in Health Connect stay there.
+     * Health Connect access is left to Health Connect (see
+     * [app.snackshot.domain.sync.HealthConnectGateway]); records already there stay.
      */
     fun deleteAll() {
         if (_delete.value == DeleteState.DELETING) return
@@ -135,7 +134,6 @@ class PreferencesViewModel @Inject constructor(
                 _delete.value = DeleteState.FAILED
                 return@launch
             }
-            runCatching { healthConnect.revokeAll() }
             eraser.eraseAll()
             _delete.value = DeleteState.DONE
         }

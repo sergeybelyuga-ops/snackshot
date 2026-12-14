@@ -124,3 +124,25 @@ interface MetricsDao {
         deleteAllSamples()
     }
 }
+
+@Dao
+interface CustomFoodDao {
+    /** [pattern] is a LIKE pattern over the folded name, with `!` as the escape character. */
+    @Query(
+        "SELECT * FROM custom_foods WHERE name_key LIKE :pattern ESCAPE '!' " +
+            "ORDER BY times_used DESC, last_used_at DESC, name_key",
+    )
+    fun search(pattern: String): Flow<List<CustomFoodEntity>>
+
+    @Query("SELECT * FROM custom_foods WHERE name_key = :key")
+    suspend fun byKey(key: String): CustomFoodEntity?
+
+    @Upsert
+    suspend fun upsert(food: CustomFoodEntity)
+
+    @Query("UPDATE custom_foods SET times_used = times_used + 1, last_used_at = :at WHERE id = :id")
+    suspend fun markUsed(id: String, at: Long)
+
+    @Query("DELETE FROM custom_foods WHERE id = :id")
+    suspend fun delete(id: String)
+}

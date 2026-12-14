@@ -7,6 +7,7 @@ import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
+import app.snackshot.domain.meal.CropBox
 import app.snackshot.domain.meal.InvalidPhoto
 import app.snackshot.domain.meal.MealImageStore
 import app.snackshot.domain.meal.PhotoLimits
@@ -67,17 +68,20 @@ class AndroidPhotoPreprocessor @Inject constructor(@ApplicationContext private v
                 is PhotoSource.Picked -> ImageDecoder.createSource(context.contentResolver, Uri.parse(source.uri))
             }
             val bytes = sourceBytes(source)
-            val bitmap = ImageDecoder.decodeBitmap(decoderSource) { decoder, info, _ ->
+            val crop = (source as? PhotoSource.Capture)?.crop
+            val decoded = ImageDecoder.decodeBitmap(decoderSource) { decoder, info, _ ->
                 PhotoLimits.check(info.size.width, info.size.height, bytes)?.let { throw Refusal(it) }
-                val (width, height) = PhotoLimits.targetSize(info.size.width, info.size.height)
+                // Cropped photos are decoded larger, so the kept part still reaches MAX_SIDE_PX.
+                val share = crop?.let { maxOf(it.width, it.height) } ?: 1f
+                val (width, height) = PhotoLimits.targetSize(info.size.width, info.size.height, (PhotoLimits.MAX_SIDE_PX / share).toInt())
                 decoder.setTargetSize(width, height)
                 // A software, mutable bitmap: it is encoded on the CPU, and its gain map can be dropped.
                 decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
                 decoder.isMutableRequired = true
                 decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB))
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && bitmap.hasGainmap()) bitmap.gainmap = null
-            Decoded.Image(bitmap)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && decoded.hasGainmap()) decoded.gainmap = null
+            Decoded.Image(if (crop == null) decoded else decoded.cropTo(crop))
         } catch (e: Refusal) {
             Decoded.Refused(e.reason)
         } catch (e: IOException) {
@@ -99,6 +103,25 @@ class AndroidPhotoPreprocessor @Inject constructor(@ApplicationContext private v
                 if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null
             }
         }.getOrNull()
+    }
+
+    /** The [crop] part, at most [PhotoLimits.MAX_SIDE_PX] on its long side. The original bitmap is recycled. */
+    private fun Bitmap.cropTo(crop: CropBox): Bitmap {
+        val x = (crop.left * width).toInt().coerceIn(0, width - 1)
+        val y = (crop.top * height).toInt().coerceIn(0, height - 1)
+        val w = (crop.width * width).toInt().coerceIn(1, width - x)
+        val h = (crop.height * height).toInt().coerceIn(1, height - y)
+        val (tw, th) = PhotoLimits.targetSize(w, h)
+        val cropped = Bitmap.createBitmap(this, x, y, w, h)
+        val out = if (tw == w &&
+            th == h
+        ) {
+            cropped
+        } else {
+            Bitmap.createScaledBitmap(cropped, tw, th, true).also { if (it !== cropped) cropped.recycle() }
+        }
+        if (out !== this) recycle()
+        return out
     }
 
     private fun Bitmap.encode(quality: Int): ByteArray = ByteArrayOutputStream().also { out ->

@@ -169,6 +169,12 @@ class MealReviewViewModel @Inject constructor(
 
     fun onMealType(type: MealType) = change { it.withMealType(type) }
 
+    /** A mixed plate: ticks or unticks one of its foods; the portion follows. */
+    fun onPlateItem(index: Int, included: Boolean) {
+        change { it.withItem(index, included) }
+        _state.update { s -> s.copy(gramsText = gramsText(s.draft?.grams), gramsInvalid = false) }
+    }
+
     /** A value LogMeal didn't return, typed inline on S-15. */
     fun onMissingValue(field: NutrientField, text: String) {
         _state.update { it.copy(missingText = it.missingText + (field to text)) }

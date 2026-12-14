@@ -19,6 +19,8 @@ import app.snackshot.domain.meal.PendingMealStore
 import app.snackshot.domain.nutrition.GoalsRepository
 import app.snackshot.domain.nutrition.NutritionGoals
 import app.snackshot.domain.nutrition.NutritionValues
+import app.snackshot.domain.settings.EntryMethod
+import app.snackshot.domain.settings.EntryMethodStore
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -292,10 +294,6 @@ class FakeHealthConnectGateway : app.snackshot.domain.sync.HealthConnectGateway 
 
     override suspend fun changes(token: String) =
         app.snackshot.domain.sync.RemoteChanges(emptyList(), emptyList(), token, hasMore = false, tokenExpired = false)
-
-    override suspend fun revokeAll() {
-        permissions = emptySet()
-    }
 }
 
 /** No meal waits for Health Connect. */
@@ -395,5 +393,58 @@ class FakePhotoStorage(var photos: Int = 0, var bytes: Long = 0) : app.snackshot
         photos = 0
         bytes = 0
         return report
+    }
+}
+
+/** My foods in memory, with the same name matching and order as the Room store. */
+class FakeCustomFoods(initial: List<app.snackshot.domain.food.CustomFood> = emptyList()) : app.snackshot.domain.food.CustomFoodRepository {
+    val foods = MutableStateFlow(initial)
+    private var next = 0
+
+    override fun search(query: String): Flow<List<app.snackshot.domain.food.CustomFood>> = foods.map { list ->
+        val key = app.snackshot.domain.food.CustomFood.keyOf(query)
+        list.filter { app.snackshot.domain.food.CustomFood.keyOf(it.name).contains(key) }
+            .sortedWith(compareByDescending<app.snackshot.domain.food.CustomFood> { it.timesUsed }.thenByDescending { it.lastUsedAt })
+    }
+
+    override suspend fun save(
+        name: String,
+        servingGrams: Double?,
+        values: app.snackshot.domain.nutrition.NutritionValues,
+    ): app.snackshot.domain.food.CustomFood {
+        val key = app.snackshot.domain.food.CustomFood.keyOf(name)
+        val existing = foods.value.firstOrNull { app.snackshot.domain.food.CustomFood.keyOf(it.name) == key }
+        val food = app.snackshot.domain.food.CustomFood(
+            id = existing?.id ?: app.snackshot.domain.food.FoodId("food-${next++}"),
+            name = app.snackshot.domain.food.CustomFood.displayName(name),
+            servingGrams = servingGrams,
+            values = values,
+            createdAt = existing?.createdAt ?: Instant.EPOCH,
+            lastUsedAt = Instant.EPOCH,
+            timesUsed = existing?.timesUsed ?: 0,
+        )
+        foods.value = foods.value.filterNot { it.id == food.id } + food
+        return food
+    }
+
+    override suspend fun markUsed(id: app.snackshot.domain.food.FoodId) {
+        foods.value = foods.value.map { if (it.id == id) it.copy(timesUsed = it.timesUsed + 1) else it }
+    }
+
+    override suspend fun delete(id: app.snackshot.domain.food.FoodId) {
+        foods.value = foods.value.filterNot { it.id == id }
+    }
+
+    override suspend fun restore(food: app.snackshot.domain.food.CustomFood) {
+        foods.value = foods.value + food
+    }
+}
+
+class FakeEntryMethods : EntryMethodStore {
+    val chosen = MutableStateFlow(EntryMethod.TAKE_PHOTO)
+    override val default: Flow<EntryMethod> = chosen
+
+    override suspend fun remember(method: EntryMethod) {
+        chosen.value = method
     }
 }

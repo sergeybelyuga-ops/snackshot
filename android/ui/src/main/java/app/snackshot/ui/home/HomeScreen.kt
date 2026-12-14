@@ -116,6 +116,7 @@ fun HomeRoute(
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val lastSyncTime by viewModel.lastSyncTime.collectAsStateWithLifecycle()
     val trial by viewModel.trial.collectAsStateWithLifecycle()
+    val entryDefault by viewModel.entryDefault.collectAsStateWithLifecycle()
     val aiSheet by viewModel.aiSheet.collectAsStateWithLifecycle()
     aiSheet?.let { sheet ->
         AiAccessSheet(
@@ -154,6 +155,8 @@ fun HomeRoute(
         checkingAccess = checking,
         onMessageShown = viewModel::messageShown,
         onRetry = viewModel::retry,
+        entryDefault = entryDefault?.let(EntryAction::of) ?: EntryAction.TAKE_PHOTO,
+        onEntryChosen = { viewModel.chooseEntry(it.method) },
         onEntry = { action ->
             when (action) {
                 EntryAction.TAKE_PHOTO -> viewModel.onAiAction(MealSource.PHOTO)
@@ -203,6 +206,8 @@ fun HomeScreen(
     onRefresh: () -> Unit = {},
     trial: PictureAllowance? = null,
     holdMessages: Boolean = false,
+    entryDefault: EntryAction = EntryAction.TAKE_PHOTO,
+    onEntryChosen: (EntryAction) -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     DeletedMealSnackbar(deleted, snackbar, onUndoDelete, onDeleteDismissed)
@@ -280,6 +285,8 @@ fun HomeScreen(
                             enabled = content != null,
                             busy = checkingAccess,
                             onAction = onEntry,
+                            default = entryDefault,
+                            onChoose = onEntryChosen,
                             modifier = Modifier.align(Alignment.BottomEnd).padding(Spacing.content),
                         )
                     }

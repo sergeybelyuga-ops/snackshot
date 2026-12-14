@@ -140,10 +140,12 @@ class HealthConnectViewModel @Inject constructor(
         }
     }
 
-    /** Stops syncing and gives up the permissions. Meals stay here, and records stay in Health Connect. */
+    /**
+     * Stops syncing. Meals stay here, and records stay in Health Connect. The permissions are left
+     * as they are (see [HealthConnectGateway]); the user removes them in Health Connect if wanted.
+     */
     fun disconnect() {
         viewModelScope.launch {
-            runCatching { gateway.revokeAll() }.onFailure { if (it is CancellationException) throw it }
             // A later connect starts again with a bootstrap import.
             store.update { it.copy(choice = HealthConnectChoice.LOCAL_ONLY, changesToken = null) }
             check(requested = false)

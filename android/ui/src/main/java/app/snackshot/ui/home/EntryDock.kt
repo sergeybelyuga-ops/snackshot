@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import app.snackshot.domain.settings.EntryMethod
 import app.snackshot.ui.R
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -74,10 +75,15 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** The three ways to log a meal, in carousel order (doc 10 §4.4). */
-enum class EntryAction(@StringRes val label: Int, @DrawableRes val icon: Int) {
-    TAKE_PHOTO(R.string.home_entry_photo, R.drawable.ic_photo_camera),
-    GALLERY(R.string.home_entry_gallery, R.drawable.ic_photo_library),
-    MANUAL_ADD(R.string.home_entry_manual, R.drawable.ic_edit_note),
+enum class EntryAction(@StringRes val label: Int, @DrawableRes val icon: Int, val method: EntryMethod) {
+    TAKE_PHOTO(R.string.home_entry_photo, R.drawable.ic_photo_camera, EntryMethod.TAKE_PHOTO),
+    GALLERY(R.string.home_entry_gallery, R.drawable.ic_photo_library, EntryMethod.GALLERY),
+    MANUAL_ADD(R.string.home_entry_manual, R.drawable.ic_edit_note, EntryMethod.MANUAL_ADD),
+    ;
+
+    companion object {
+        fun of(method: EntryMethod): EntryAction = entries.first { it.method == method }
+    }
 }
 
 /** A hold-and-slide gesture in progress: where it started, where the finger is, what it points at. */
@@ -85,20 +91,33 @@ private data class Joystick(val base: Offset, val finger: Offset, val start: Int
 
 /**
  * The meal-entry carousel (doc 10 §4.4), in the thumb zone: the current action in front, the other
- * two stacked behind it. A tap on the front action starts it.
+ * two stacked behind it. It starts on [default], the action chosen last (F-35). A tap on the front
+ * action starts it.
  *
  * Holding it (or sliding from it) fans the three actions out on an arc to the left of the finger,
  * where the finger doesn't cover them, and puts a joystick ring under the finger: the previous
  * action above it, the current one up-left, the next one to the left. Sliding toward an action
- * (up for the previous, down for the next) points at it; lifting the finger makes it the front one
- * without starting it, and the arc folds back into the stack. TalkBack users get "Switch to …"
- * actions instead.
+ * (up for the previous, down for the next) points at it; lifting the finger there chooses it: it
+ * becomes the front one, is remembered through [onChoose], and starts at once. Lifting the finger
+ * in the dead zone, back where the hold started, changes nothing. TalkBack users get "Switch to …" actions, which
+ * are remembered the same way; a double tap then starts the action.
  */
 @Composable
-fun EntryDock(enabled: Boolean, busy: Boolean, onAction: (EntryAction) -> Unit, modifier: Modifier = Modifier) {
+fun EntryDock(
+    enabled: Boolean,
+    busy: Boolean,
+    onAction: (EntryAction) -> Unit,
+    modifier: Modifier = Modifier,
+    default: EntryAction = EntryAction.TAKE_PHOTO,
+    onChoose: (EntryAction) -> Unit = {},
+) {
     val actions = EntryAction.entries
     val n = actions.size
-    var index by rememberSaveable { mutableIntStateOf(0) }
+    var index by rememberSaveable(default) { mutableIntStateOf(default.ordinal) }
+    val choose by rememberUpdatedState { i: Int ->
+        index = i
+        onChoose(actions[i])
+    }
     var joystick by remember { mutableStateOf<Joystick?>(null) }
     // Keeps the arc in place while it folds back into the stack.
     var shown by remember { mutableStateOf<Joystick?>(null) }
@@ -169,8 +188,12 @@ fun EntryDock(enabled: Boolean, busy: Boolean, onAction: (EntryAction) -> Unit, 
                                 stick = stick.copy(finger = change.position, offset = offset)
                                 joystick = stick
                             }
-                            index = (stick.start + stick.offset + n) % n
                             joystick = null
+                            // Lifted in the dead zone, under the ring's center: nothing was chosen.
+                            if (!inDeadZone(stick.finger - down.position, deadZone)) {
+                                choose((stick.start + stick.offset + n) % n)
+                                if (active) launch()
+                            }
                         }
                     }
                 }
@@ -216,11 +239,11 @@ fun EntryDock(enabled: Boolean, busy: Boolean, onAction: (EntryAction) -> Unit, 
                                     }
                                     customActions = listOf(
                                         CustomAccessibilityAction(toPrevious) {
-                                            index = (index - 1 + n) % n
+                                            choose((index - 1 + n) % n)
                                             true
                                         },
                                         CustomAccessibilityAction(toNext) {
-                                            index = (index + 1) % n
+                                            choose((index + 1) % n)
                                             true
                                         },
                                     )
@@ -260,6 +283,8 @@ private fun arcSlot(rel: Int, radius: Float): Offset {
     val angle = Math.toRadians(arcAngle(rel))
     return Offset((radius * cos(angle)).toFloat(), (-radius * sin(angle)).toFloat())
 }
+
+private fun inDeadZone(d: Offset, deadZone: Float) = d.getDistance() < deadZone
 
 /** What a slide of [d] points at: the action whose direction is closest, or the current one inside the dead zone. */
 private fun pointAt(d: Offset, deadZone: Float): Int {

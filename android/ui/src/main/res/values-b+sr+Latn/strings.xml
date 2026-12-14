@@ -1,0 +1,696 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared states -->
+    <string name="state_loading">Učitavanje</string>
+    <string name="state_retry">Pokušaj ponovo</string>
+    <string name="state_error">Greška</string>
+    <string name="action_back">Nazad</string>
+    <string name="action_cancel">Otkaži</string>
+    <string name="action_save">Sačuvaj</string>
+    <string name="action_ok">U redu</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Početna</string>
+    <string name="nav_dashboard">Pregled</string>
+    <string name="nav_history">Istorija</string>
+    <string name="nav_settings">Podešavanja</string>
+
+    <!-- S-01 Welcome -->
+    <string name="welcome_title">Dobro došli u Snackshot</string>
+    <string name="welcome_body">Prepoznavanje hrane pomoću veštačke inteligencije i dnevnik ishrane koji čuva vašu privatnost. Registracija nije potrebna. Ne čuvamo vaše zdravstvene podatke na spoljnim serverima. Prvih 90 slika za AI je besplatno.</string>
+    <string name="welcome_continue">Nastavi</string>
+    <string name="welcome_privacy_details">O privatnosti</string>
+    <string name="welcome_loading_title">Pripremamo sve</string>
+    <string name="welcome_loading_body">Vraćamo vaša podešavanja i nezavršen obrok na ovom uređaju.</string>
+    <string name="welcome_error_title">Lokalna memorija nije mogla da se otvori</string>
+    <string name="welcome_error_body">Snackshot nije mogao da pokrene bazu podataka na uređaju. Ništa nije obrisano niti poslato. Pokušajte ponovo ili ponovo pokrenite aplikaciju.</string>
+
+    <!-- S-01A Privacy details -->
+    <string name="privacy_title">O privatnosti</string>
+    <string name="privacy_headline">Vaši podaci ostaju na telefonu</string>
+    <string name="privacy_intro">Ovde piše gde se čuvaju vaši podaci, šta napušta telefon radi prepoznavanja hrane i šta se menja ako povežete Google Health Connect.</string>
+
+    <string name="privacy_usage_heading">Kako Snackshot koristi vaše podatke</string>
+    <string name="privacy_usage_body">Snackshot ne traži registraciju i ne čuva zdravstvene podatke na svojim serverima. Vaši obroci, kalorije i makronutrijenti čuvaju se u bazi aplikacije na ovom telefonu i rade i bez interneta.</string>
+    <string name="privacy_not_stored_title">Ne čuva se na Snackshot serverima</string>
+    <string name="privacy_not_stored_body">Korisnički profili, dnevnici ishrane, lični zdravstveni podaci i fotografije</string>
+    <string name="privacy_access_title">Servis za AI pristup</string>
+    <string name="privacy_access_body">Da bi brojao vaših 90 besplatnih AI slika i upravljao AI pristupom, mali Snackshot servis čuva anonimni ID, šifrovani identifikator uređaja, broj iskorišćenih slika i status AI pristupa. Ništa što vas identifikuje, bez fotografija i obroka.</string>
+    <string name="privacy_goals_title">Vaši ciljevi</string>
+    <string name="privacy_goals_body">Ciljevi za kalorije i makronutrijente ostaju samo na ovom telefonu.</string>
+
+    <string name="privacy_ai_heading">AI prepoznavanje hrane</string>
+    <string name="privacy_ai_body">Da bi prepoznao obrok, Snackshot servisu za prepoznavanje LogMeal šalje samo izabranu sliku, zajedno sa vašim jezikom i zemljom, kako bi nazivi hrane i regionalna jela bili tačno prepoznati. Slika nije povezana sa vašim ličnim podacima.</string>
+    <string name="privacy_sent_title">Šalje se servisu LogMeal</string>
+    <string name="privacy_sent_body">Jedna fotografija koju ste snimili ili izabrali iz galerije, i vaš jezik i zemlja</string>
+    <string name="privacy_never_title">Nikad se ne šalje</string>
+    <string name="privacy_never_body">Vaše ime, nalog, ciljevi, istorija obroka ili druge fotografije</string>
+    <string name="privacy_kept_title">Čuva se na ovom telefonu</string>
+    <string name="privacy_kept_body">Obrađena slika obroka čuva se uz obrok do 365 dana. Originalni snimak se briše posle obrade.</string>
+
+    <string name="privacy_metrics_heading">Metrike proizvoda</string>
+    <string name="privacy_metrics_body">Da bismo poboljšali Snackshot, aplikacija jednom dnevno šalje jedan anonimni rezime, na primer koliko je trajalo AI prepoznavanje i koliko su često korišćene funkcije.</string>
+    <string name="privacy_metrics_contains_title">Šta sadrži</string>
+    <string name="privacy_metrics_contains_body">Samo brojeve i trajanja. Bez ličnih podataka, identifikatora, naziva hrane, fotografija i nutritivnih vrednosti.</string>
+    <string name="privacy_metrics_off_title">Vaš izbor</string>
+    <string name="privacy_metrics_off_body">Metrike možete isključiti bilo kada u podešavanjima</string>
+
+    <string name="privacy_hc_heading">Google Health Connect</string>
+    <string name="privacy_hc_body">Health Connect nije obavezan. Snackshot radi potpuno i bez njega, a vaši obroci ostaju samo na ovom telefonu.</string>
+    <string name="privacy_hc_account_title">Vaš Google nalog</string>
+    <string name="privacy_hc_account_body">Da biste ga koristili, prijavite se u aplikaciju Google Health postojećim Google nalogom ili napravite novi i tamo povežite Snackshot</string>
+    <string name="privacy_hc_connected_title">Kada je povezano</string>
+    <string name="privacy_hc_connected_body">Novi obroci se čuvaju i u Health Connect-u, koji čuva vašu istoriju i može da je deli sa kompatibilnim aplikacijama kojima dozvolite, radi preporuka ili drugih usluga</string>
+    <string name="privacy_hc_choice_title">Vaš izbor, bilo kada</string>
+    <string name="privacy_hc_choice_body">Povežite ili prekinite vezu kasnije u podešavanjima</string>
+
+    <string name="privacy_footer">Uz aplikaciju · Verzija 1.2 · Ažurirano 26. novembra 2026.</string>
+    <string name="privacy_done">Razumem</string>
+
+    <!-- Shared units and labels -->
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_g">g</string>
+    <string name="value_unknown">–</string>
+    <string name="macro_carbs">Ugljeni hidrati</string>
+    <string name="macro_fat">Masti</string>
+    <string name="macro_protein">Proteini</string>
+    <string name="meal_type_breakfast">Doručak</string>
+    <string name="meal_type_lunch">Ručak</string>
+    <string name="meal_type_dinner">Večera</string>
+    <string name="meal_type_snack">Užina</string>
+
+    <!-- S-02 Home -->
+    <string name="home_today">Danas</string>
+    <string name="home_yesterday">Juče</string>
+    <string name="home_ring_title">Kalorije</string>
+    <string name="home_ring_of">%1$s od %2$s kcal</string>
+    <string name="home_ring_no_goal">kcal danas</string>
+    <string name="home_ring_percent">%1$d%%</string>
+    <string name="home_macro_over">%1$s · iznad cilja</string>
+    <string name="home_kcal_amount">%1$s kcal</string>
+    <string name="home_kcal_left">Do dnevnog cilja ostalo je %1$s</string>
+    <string name="home_kcal_over">Dnevni cilj je premašen za %1$s</string>
+    <string name="home_no_goal">Dnevni cilj nije postavljen</string>
+    <string name="home_open_dashboard">Otvori dnevni pregled</string>
+    <string name="home_a11y_summary">Danas: %1$s kcal, dnevni cilj nije postavljen. %2$s.</string>
+    <string name="home_a11y_summary_goal">Danas: %1$s od %2$s kcal, ostalo %3$s. %4$s.</string>
+    <string name="home_a11y_macro">%1$s %2$d grama</string>
+    <string name="home_a11y_macro_goal">%1$s %2$d od %3$d grama</string>
+    <string name="home_recent_meals">Nedavni obroci</string>
+    <string name="home_see_all">Prikaži sve</string>
+    <string name="home_empty_title">Još nema obroka</string>
+    <string name="home_empty_body">Unesite prvi obrok dugmetom ispod: fotografišite ga, izaberite sliku iz galerije ili ga unesite ručno.</string>
+    <string name="home_meal_meta">%1$s · %2$s</string>
+    <string name="home_a11y_meal">%1$s, %2$s u %3$s, %4$d kilokalorija, %5$s</string>
+    <string name="a11y_macro_grams">%1$s %2$d grama</string>
+    <string name="a11y_macro_unknown">%1$s nije uneto</string>
+    <string name="a11y_protein">proteini</string>
+    <string name="a11y_carbs">ugljeni hidrati</string>
+    <string name="a11y_fat">masti</string>
+    <string name="home_sync_local">Na uređaju</string>
+    <string name="home_error">Obroci nisu mogli da se učitaju</string>
+    <string name="home_error_detail">Vaši obroci su i dalje na ovom telefonu. Pokušajte ponovo ili dodajte obrok ručno.</string>
+    <string name="home_meal_saved">Obrok je sačuvan na uređaju</string>
+
+    <!-- Meal-entry carousel -->
+    <string name="home_entry_photo">Fotografiši</string>
+    <string name="home_entry_gallery">Galerija</string>
+    <string name="home_entry_manual">Ručni unos</string>
+    <string name="home_entry_hint">Zadržite i prevucite gore ili dole da promenite radnju</string>
+    <string name="home_entry_switch_to">Prebaci na „%1$s”</string>
+
+    <plurals name="home_ai_few_left">
+        <item quantity="one">Ostala je još %d besplatna AI slika. Ručni unos je uvek besplatan.</item>
+        <item quantity="few">Ostale su još %d besplatne AI slike. Ručni unos je uvek besplatan.</item>
+        <item quantity="other">Ostalo je još %d besplatnih AI slika. Ručni unos je uvek besplatan.</item>
+    </plurals>
+    <string name="home_trial_low">Ostalo je još samo %1$d od %2$d besplatnih slika</string>
+
+    <!-- S-19 AI paywall, S-20 AI waitlist -->
+    <string name="ai_paywall_title">Iskoristili ste %1$d besplatnih AI slika</string>
+    <string name="ai_paywall_body">Hvala što ste isprobali Snackshot AI. Pretplate stižu uskoro. I dalje možete da unosite obroke ručno — istorija, pregledi, ciljevi i sinhronizacija sa Google Health Connect-om ostaju besplatni.</string>
+    <string name="ai_paywall_used">Iskorišćeno %1$d od %2$d besplatnih slika</string>
+    <string name="ai_waitlist_title">AI prepoznavanje je u zatvorenom pilotu</string>
+    <string name="ai_waitlist_body">Sva mesta u pilotu su trenutno zauzeta. Na listi čekanja ste i AI će se uključiti automatski kada se mesto oslobodi. U međuvremenu unosite obroke ručno.</string>
+    <string name="ai_waitlist_pill">Na listi čekanja</string>
+    <string name="ai_free_quick_add">Ručni unos</string>
+    <string name="ai_free_history">Istorija, pregledi i ciljevi</string>
+    <string name="ai_free_health_connect">Sinhronizacija sa Google Health Connect-om</string>
+    <string name="ai_checking">Proveravamo AI pristup…</string>
+    <string name="ai_check_failed">AI pristup nije mogao da se proveri</string>
+    <string name="ai_check_failed_text">Proverite vezu i pokušajte ponovo. Obroke i dalje možete da unosite ručno.</string>
+    <string name="ai_close">Zatvori</string>
+
+    <!-- S-16 AI recognition row -->
+    <string name="settings_metrics_title">Metrike proizvoda</string>
+    <string name="settings_metrics_support">Anonimni dnevni brojevi, bez ličnih podataka</string>
+    <string name="ai_settings_title">AI prepoznavanje</string>
+    <string name="ai_settings_not_started">Prvih 90 AI slika je besplatno · bez registracije</string>
+    <string name="ai_settings_trial">Ostalo %1$d od %2$d besplatnih slika · bez registracije</string>
+    <string name="ai_settings_active">Uključeno</string>
+    <string name="ai_settings_trial_ended">Besplatne slike su iskorišćene — pretplate stižu uskoro</string>
+    <string name="ai_settings_waitlisted">Na listi čekanja</string>
+    <string name="ai_settings_paused">AI je pauziran</string>
+    <string name="home_ai_paused">AI prepoznavanje je trenutno pauzirano. Ručni unos i dalje radi.</string>
+    <string name="home_ai_unavailable">AI prepoznavanje trenutno nije dostupno na ovom uređaju. Ručni unos i dalje radi.</string>
+    <string name="home_ai_offline">AI pristup nije mogao da se proveri. Proverite vezu i pokušajte ponovo.</string>
+    <string name="home_ai_busy">AI pristup se ažurira. Pokušajte ponovo za trenutak.</string>
+    <string name="home_ai_error">AI pristup nije mogao da se proveri. Pokušajte kasnije ili unesite ručno.</string>
+
+    <!-- S-09 Quick add -->
+    <string name="quick_add_title">Ručni unos</string>
+    <string name="quick_add_default_name">Ručni unos</string>
+    <string name="quick_add_intro">Unesite kalorije i makronutrijente koje znate ili namirnicu sačuvanu u „Mojim namirnicama”. Fotografija nije potrebna.</string>
+    <string name="quick_add_name">Naziv</string>
+    <string name="quick_add_name_hint">Nije obavezno. Ako ostane prazno, prikazuje se „Ručni unos”.</string>
+    <string name="quick_add_meal_type">Obrok</string>
+    <string name="quick_add_today">Danas, %1$s</string>
+    <string name="quick_add_yesterday">Juče, %1$s</string>
+    <string name="quick_add_section_nutrition">Nutritivne vrednosti</string>
+    <string name="quick_add_nothing_entered">Unesite kalorije ili bar jedan makronutrijent da biste sačuvali obrok.</string>
+    <string name="quick_add_calories">Kalorije</string>
+    <string name="quick_add_energy_from_macros">Biće sačuvano %1$s kcal iz vaših makronutrijenata</string>
+    <string name="quick_add_calculate">Izračunaj kcal iz makronutrijenata</string>
+    <string name="quick_add_section_custom_food">Sačuvaj kao svoju namirnicu</string>
+    <string name="quick_add_serving">Veličina porcije</string>
+    <string name="quick_add_optional">Nije obavezno</string>
+    <string name="quick_add_error_number">Unesite broj</string>
+    <string name="quick_add_error_negative">Ne može biti negativno</string>
+    <string name="quick_add_error_energy_high">Najviše 10.000 kcal</string>
+    <string name="quick_add_error_grams_high">Najviše 1.000 g</string>
+    <string name="quick_add_error_name_long">Najviše 80 znakova</string>
+    <string name="quick_add_error_portion">Unesite od 1 do 5.000 g ili ostavite prazno</string>
+
+    <!-- S-16 Nutrition preferences -->
+    <string name="goals_title">Ciljevi ishrane</string>
+    <string name="goals_settings_support">Neobavezni dnevni ciljevi za kalorije i makronutrijente</string>
+    <string name="goals_intro">Ciljevi se čuvaju samo na ovom uređaju i nikad ga ne napuštaju. Postavite one koje želite; Snackshot radi i bez njih.</string>
+    <string name="goals_daily">Dnevni ciljevi</string>
+    <string name="goals_calories">Kalorije</string>
+    <string name="goals_not_set">Nije postavljeno</string>
+    <string name="goals_value_kcal">%1$s kcal</string>
+    <string name="goals_value_g">%1$d g</string>
+    <string name="goals_range_kcal">Opseg %1$s–%2$s kcal</string>
+    <string name="goals_range_g">Opseg %1$d–%2$d g</string>
+    <string name="goals_band_note">Pregledi prikazuju cilj za svaki makronutrijent kao lični opseg od ±10%.</string>
+    <string name="goals_clear_all">Obriši sve ciljeve</string>
+    <string name="goals_clear_all_title">Obrisati sve ciljeve?</string>
+    <string name="goals_clear_all_body">Ciljevi za kalorije i makronutrijente biće uklonjeni sa ovog uređaja. Obroci ostaju kakvi jesu.</string>
+    <string name="goals_clear">Obriši cilj</string>
+    <string name="goals_set">Postavi cilj</string>
+    <string name="goals_minimum">Minimum</string>
+    <string name="goals_maximum">Maksimum</string>
+    <string name="goals_kcal_per_day">kcal dnevno</string>
+    <string name="goals_g_per_day">g dnevno</string>
+    <string name="goals_decrease_min">Smanji minimum za 10 kcal</string>
+    <string name="goals_increase_min">Povećaj minimum za 10 kcal</string>
+    <string name="goals_decrease_max">Smanji maksimum za 10 kcal</string>
+    <string name="goals_increase_max">Povećaj maksimum za 10 kcal</string>
+    <string name="goals_decrease_grams">Smanji „%1$s” za 1 gram</string>
+    <string name="goals_increase_grams">Povećaj „%1$s” za 1 gram</string>
+    <string name="goals_target">Cilj %1$s kcal · sredina vašeg opsega</string>
+    <string name="goals_shown_as">U pregledu: %1$d–%2$d g</string>
+    <string name="goals_band_g">%1$d–%2$d g</string>
+    <string name="goals_note_carbs">Ugljeni hidrati su glavni izvor stabilne energije tokom dana.</string>
+    <string name="goals_note_fat">Masti pomažu apsorpciju hranljivih materija i duže daju osećaj sitosti.</string>
+    <string name="goals_note_protein">Proteini pomažu oporavak mišića i daju osećaj sitosti.</string>
+    <string name="goals_about">O ovom cilju</string>
+    <string name="goals_about_calories">Dani između minimuma i maksimuma računaju se u pregledu kao dani u opsegu. Početni opseg je 2.300 kcal ±10%.</string>
+    <string name="goals_about_macro">%1$d g (%2$s) je oko %3$s kcal.</string>
+    <string name="goals_about_macro_share">%1$d g (%2$s) je oko %3$s kcal, odnosno %4$d%% vašeg cilja od %5$s kcal.</string>
+    <string name="goals_advice">Za lične savete o ishrani najbolje je da se obratite lekaru ili nutricionisti.</string>
+
+    <!-- S-16 Settings hub -->
+    <string name="settings_privacy_support">Gde se vaši podaci čuvaju i sa kim se dele</string>
+    <string name="settings_storage_note">Vaši obroci se čuvaju na ovom uređaju. Snackshot ne čuva zdravstvene podatke na svojim serverima, samo anonimni brojač AI slika.</string>
+    <string name="settings_goal_carbs">UH %1$d</string>
+    <string name="settings_goal_fat">M %1$d</string>
+    <string name="settings_goal_protein">P %1$d</string>
+    <string name="settings_build">Verzija: %1$s</string>
+
+    <!-- S-03 Camera capture -->
+    <string name="camera_close">Zatvori kameru</string>
+    <string name="camera_flash_on">Svetlo uključeno</string>
+    <string name="camera_flash_off">Svetlo isključeno</string>
+    <string name="camera_starting">Pokretanje kamere…</string>
+    <string name="camera_hint">Neka ceo tanjir bude u okviru</string>
+    <string name="camera_trial">Ostalo %1$d od %2$d besplatnih slika</string>
+    <string name="camera_take_photo">Snimi</string>
+    <string name="camera_gallery">Galerija</string>
+    <string name="camera_gallery_action">Izaberi iz galerije</string>
+    <string name="camera_permission_title">Dozvolite pristup kameri</string>
+    <string name="camera_permission_text">Fotografišite obrok i Snackshot će za vas prepoznati hranu, grame, kcal i makronutrijente.</string>
+    <string name="camera_permission_note">Samo snimljena fotografija šalje se servisu LogMeal radi prepoznavanja, bez vaših ličnih podataka. Kamera se koristi samo dok je ovaj ekran otvoren.</string>
+    <string name="camera_permission_allow">Dozvoli kameru</string>
+    <string name="camera_none_title">Kamera nije dostupna</string>
+    <string name="camera_none_text">Ovaj uređaj nema kameru koju Snackshot može da koristi. Obrok i dalje možete uneti sa fotografije iz galerije.</string>
+    <string name="camera_denied_title">Pristup kameri je isključen</string>
+    <string name="camera_denied_text">Da biste fotografisali obroke, uključite kameru za Snackshot u Android podešavanjima › Aplikacije › Dozvole. Možete koristiti i sačuvanu fotografiju.</string>
+    <string name="camera_open_settings">Otvori podešavanja</string>
+    <string name="camera_failed_title">Kamera nije mogla da se pokrene</string>
+    <string name="camera_failed_text">Kameru možda koristi druga aplikacija. Zatvorite je i pokušajte ponovo ili koristite sačuvanu fotografiju.</string>
+    <string name="camera_try_again">Pokušaj ponovo</string>
+
+    <!-- S-05 Recognition progress -->
+    <string name="recognition_title">Prepoznajemo obrok</string>
+    <string name="recognition_title_slow">Traje duže nego obično</string>
+    <string name="recognition_title_failed">Prepoznavanje nije uspelo</string>
+    <string name="recognition_title_retrying">Ponovno prepoznavanje</string>
+    <string name="recognition_title_unavailable">Prepoznavanje nije dostupno</string>
+    <string name="recognition_title_unusable">Fotografija ne može da se koristi</string>
+    <string name="recognition_title_done">Obrok je prepoznat</string>
+    <string name="recognition_photo">Fotografija vašeg obroka</string>
+    <string name="recognition_cancel">Otkaži i sačuvaj nacrt</string>
+    <string name="recognition_checking">Provera slike</string>
+    <string name="recognition_checking_meta">Orijentacija, veličina i format</string>
+    <string name="recognition_checked">Slika je proverena</string>
+    <string name="recognition_checked_meta">%1$d px · JPG · %2$d KB</string>
+    <string name="recognition_unreadable">Ova fotografija ne može da se pročita</string>
+    <string name="recognition_too_small">Ova fotografija je premala</string>
+    <string name="recognition_too_large">Ova fotografija je prevelika</string>
+    <string name="recognition_unusable_text">Ponovo snimite ili izaberite drugu fotografiju.</string>
+    <string name="recognition_not_sent">Nije poslato na prepoznavanje</string>
+    <string name="recognition_not_sent_text">Ništa nije napustilo uređaj</string>
+    <string name="recognition_waiting">LogMeal prepoznavanje</string>
+    <string name="recognition_waiting_meta">Počinje posle provere slike</string>
+    <string name="recognition_running">Prepoznajemo hranu</string>
+    <string name="recognition_running_meta">LogMeal prepoznaje hranu i procenjuje porciju</string>
+    <string name="recognition_still">Još prepoznajemo</string>
+    <string name="recognition_slow_text">Ovo traje duže nego obično. Možete da sačekate ili da unesete obrok na drugi način.</string>
+    <string name="recognition_retrying">Ponovni pokušaj</string>
+    <string name="recognition_retrying_button">Ponovo pokušavamo…</string>
+    <string name="recognition_complete">Prepoznavanje je završeno</string>
+    <string name="recognition_offline">Nema internet veze</string>
+    <string name="recognition_offline_text">Za prepoznavanje je potrebna veza sa servisom LogMeal. Možda je uključen režim rada u avionu.</string>
+    <string name="recognition_offline_retried">Ponovni pokušaj nije uspeo. Za prepoznavanje je potrebna veza sa servisom LogMeal.</string>
+    <string name="recognition_service">LogMeal nije odgovorio</string>
+    <string name="recognition_service_text">Nešto nije u redu na strani servisa LogMeal.</string>
+    <string name="recognition_service_retried">Ponovni pokušaj nije uspeo. Ovaj obrok možete uneti ručno.</string>
+    <string name="recognition_limit">Dnevni AI limit je dostignut</string>
+    <string name="recognition_limit_text">Pokušajte ponovo za %1$d h. Fotografija je sačuvana; obrok sada možete uneti ručno.</string>
+    <string name="recognition_limit_text_later">Pokušajte kasnije. Fotografija je sačuvana; obrok sada možete uneti ručno.</string>
+    <string name="recognition_no_access">AI prepoznavanje nije dostupno</string>
+    <string name="recognition_no_access_text">AI pristup za ovu aplikaciju je pauziran ili je istekao. Ovaj obrok možete uneti ručno.</string>
+    <string name="recognition_refused">LogMeal nije mogao da pročita ovu fotografiju</string>
+    <string name="recognition_refused_text">Probajte drugu fotografiju ili unesite obrok ručno.</string>
+    <string name="recognition_no_food">Hrana nije pronađena</string>
+    <string name="recognition_no_food_text">Na ovoj fotografiji nismo pronašli obrok. Snimite ponovo uz dobro svetlo, sa celim tanjirom u kadru.</string>
+    <string name="recognition_retry">Pokušaj ponovo</string>
+    <string name="recognition_retake">Snimi ponovo</string>
+    <string name="recognition_quick_add">Ručni unos</string>
+    <string name="recognition_draft_retry">Fotografija je sačuvana kao nacrt · dostupan je 1 ponovni pokušaj</string>
+    <string name="recognition_draft_kept">Fotografija je sačuvana kao nacrt na ovom uređaju</string>
+
+    <!-- S-15 Meal review and S-07 Edit nutrition -->
+    <string name="review_photo">Obrađena fotografija obroka</string>
+    <string name="review_meta">%1$s · %2$s · %3$s</string>
+    <string name="review_today">Danas</string>
+    <string name="review_yesterday">Juče</string>
+    <string name="review_from_photo">Sa fotografije</string>
+    <string name="review_from_gallery">Iz galerije</string>
+    <string name="review_confidence">AI procena · %1$d%% sigurno</string>
+    <string name="review_confidence_low">Niska sigurnost · %1$d%%</string>
+    <string name="review_confidence_info">Sigurnost pokazuje koliko je prepoznavanje sigurno u vezi sa hranom. Porcija i nutritivne vrednosti procenjuju se sa fotografije, pa ih proverite pre čuvanja.</string>
+    <string name="review_low_title">Proverite hranu i porciju</string>
+    <string name="review_low_text">Ova procena je manje sigurna nego obično. Podesite grame ili unesite obrok ručno.</string>
+    <string name="review_partial_title">Neke vrednosti nedostaju</string>
+    <string name="review_partial_text">Hrana je prepoznata, ali ne i: %1$s. Dodajte ih ispod da biste sačuvali.</string>
+    <string name="review_missing_calories">kalorije</string>
+    <string name="review_missing_carbs">ugljeni hidrati</string>
+    <string name="review_missing_fat">masti</string>
+    <string name="review_missing_protein">proteini</string>
+    <string name="review_plate_title">Na tanjiru</string>
+    <string name="review_plate_text">Odčekirajte hranu koja nije vaša. Grami i vrednosti se ažuriraju.</string>
+    <string name="review_portion">Veličina porcije</string>
+    <string name="review_portion_a11y">Veličina porcije u gramima</string>
+    <string name="review_grams_less">Smanji porciju za %1$d grama</string>
+    <string name="review_grams_more">Povećaj porciju za %1$d grama</string>
+    <string name="review_grams_error">Unesite od 1 do 5.000 g</string>
+    <string name="review_reset">Vrati procenu (%1$s g)</string>
+    <string name="review_calories">Unos kalorija</string>
+    <string name="review_meal">Obrok</string>
+    <string name="review_meal_choose">Obrok: %1$s. Dodirnite dvaput da promenite</string>
+    <string name="review_edit_values">Izmeni vrednosti</string>
+    <string name="review_macro_title">Raspodela makronutrijenata</string>
+    <string name="review_macro_text">Procenat je udeo svakog makronutrijenta u kalorijama ovog obroka.</string>
+    <string name="review_macro_text_missing">Dodajte vrednosti koje nedostaju da biste videli udeo svakog makronutrijenta u kalorijama.</string>
+    <string name="review_missing">Nedostaje</string>
+    <string name="review_macro_a11y">%1$s: %2$d grama</string>
+    <string name="review_macro_share_a11y">%1$s: %2$d grama, %3$d%% kalorija ovog obroka</string>
+    <string name="review_macro_missing_a11y">%1$s: nedostaje</string>
+    <string name="review_save_blocked">Dodajte vrednosti koje nedostaju da biste sačuvali</string>
+    <string name="review_retake">Snimi ponovo</string>
+    <string name="review_discard">Odbaci</string>
+    <string name="review_discard_title">Odbaciti ovaj obrok?</string>
+    <string name="review_discard_text">Fotografija i vrednosti biće obrisane sa ovog uređaja.</string>
+    <string name="edit_title">Izmeni nutritivne vrednosti</string>
+    <string name="edit_reset">Vrati</string>
+    <string name="edit_food_name">Naziv hrane</string>
+    <string name="edit_ai_estimate">AI procena</string>
+    <string name="edit_time">Vreme</string>
+    <string name="edit_weight">Težina</string>
+    <string name="edit_nutrition">Nutritivne vrednosti</string>
+    <string name="edit_invalid">Proverite označene vrednosti: težina od 1 do 5.000 g, samo brojevi</string>
+    <string name="edit_apply">Primeni</string>
+
+    <!-- Shared meal list, delete and undo -->
+    <string name="action_undo">Opozovi</string>
+    <string name="meal_open">Otvori obrok</string>
+    <string name="meal_menu_edit">Izmeni obrok</string>
+    <string name="meal_menu_delete">Obriši</string>
+    <string name="meal_menu_more">Još opcija za %1$s</string>
+    <string name="meal_meta_grams">%1$s · %2$s · %3$s g</string>
+    <string name="meal_deleted">„%1$s” je obrisano</string>
+    <string name="meal_changes_saved">Izmene su sačuvane</string>
+    <string name="meal_delete_title">Obrisati ovaj obrok?</string>
+    <string name="meal_delete_text">Biće uklonjen sa ovog uređaja i iz Health Connect-a ako je povezan. Dnevni zbirovi će se ažurirati.</string>
+
+    <!-- S-15 saved mode -->
+    <string name="review_from_quick_add">Uneto ručno</string>
+    <string name="review_low_text_saved">Ovaj obrok je sačuvan iz manje sigurne procene. Po potrebi podesite grame ili izmenite vrednosti.</string>
+    <string name="review_reset_saved">Poništi izmene</string>
+    <string name="review_save_changes">Sačuvaj izmene</string>
+    <string name="review_unavailable_title">Ovaj obrok nije dostupan</string>
+    <string name="review_unavailable_text">Možda je obrisan. Ostali obroci su i dalje u istoriji.</string>
+    <string name="review_back_to_history">Nazad na istoriju</string>
+
+    <!-- S-14 History -->
+    <string name="history_date_filter">Filtriraj po datumu</string>
+    <string name="history_date_change">Filter datuma: %1$s. Promeni datum</string>
+    <string name="history_date_clear">Ukloni filter datuma, prikaži sve dane</string>
+    <string name="history_filter_all">Sve</string>
+    <string name="history_showing">Prikazano</string>
+    <string name="history_empty_title">Još nema obroka</string>
+    <string name="history_empty_text">Ovde se pojavljuju sačuvani obroci, najnoviji prvi, sa kalorijama i makronutrijentima. Fotografišite tanjir na početnom ekranu ili unesite obrok ručno.</string>
+    <string name="history_error">Obroci nisu mogli da se učitaju</string>
+    <string name="history_start">Ovo je početak vaše istorije</string>
+    <string name="history_loading">Učitavanje istorije obroka</string>
+    <string name="history_loading_older">Učitavanje starijih obroka</string>
+    <plurals name="history_meal_count">
+        <item quantity="one">%d obrok</item>
+        <item quantity="few">%d obroka</item>
+        <item quantity="other">%d obroka</item>
+    </plurals>
+    <string name="history_day_total_a11y">Ukupno za dan %1$s kilokalorija</string>
+    <string name="history_day_total_partial_a11y">%1$s od %2$s kilokalorija za dan</string>
+    <string name="history_of">od</string>
+    <string name="history_filtered_type_day">Ništa nije uneto kao „%1$s” %2$s. Promenite filtere da vidite druge obroke.</string>
+    <string name="history_filtered_type">Ništa nije uneto kao „%1$s”. Promenite filtere da vidite druge obroke.</string>
+    <string name="history_filtered_day">Nema obroka %1$s. Promenite filtere da vidite druge obroke.</string>
+    <string name="history_filtered_none">Nijedan obrok ne odgovara filterima.</string>
+    <string name="history_clear_filters">Ukloni filtere</string>
+    <string name="history_phrase_today">danas</string>
+    <string name="history_phrase_yesterday">juče</string>
+    <string name="history_phrase_on">%1$s</string>
+    <string name="history_delete_summary">%1$s · %2$s, %3$s · %4$s kcal</string>
+
+    <!-- S-12 Dashboard, S-13 Weekly summary -->
+    <string name="dashboard_range_d">D</string>
+    <string name="dashboard_range_w">N</string>
+    <string name="dashboard_range_m">M</string>
+    <string name="dashboard_range_3m">3M</string>
+    <string name="dashboard_range_y">G</string>
+    <string name="dashboard_range_day">Dan</string>
+    <string name="dashboard_range_week">Nedelja</string>
+    <string name="dashboard_range_month">Mesec</string>
+    <string name="dashboard_range_three_months">Tri meseca</string>
+    <string name="dashboard_range_year">Godina</string>
+    <string name="dashboard_choose_date">Izaberi datum</string>
+    <string name="dashboard_choose_week">Izaberite nedelju</string>
+    <string name="dashboard_choose_period">Izaberite period</string>
+    <string name="dashboard_previous">Prethodni period</string>
+    <string name="dashboard_next">Sledeći period</string>
+    <string name="dashboard_current">Vrati se na tekući period</string>
+    <string name="dashboard_this_year">Ova godina</string>
+    <string name="dashboard_no_data">Nema podataka</string>
+    <string name="dashboard_no_data_today">Danas još nema obroka. Fotografišite obrok na početnom ekranu ili ga unesite ručno i Snackshot će sabrati kalorije i makronutrijente.</string>
+    <string name="dashboard_no_data_day">Za ovaj dan nema obroka.</string>
+    <string name="dashboard_no_data_this_week">Ove nedelje još nema obroka. Fotografišite obrok na početnom ekranu ili ga unesite ručno i Snackshot će sabrati kalorije i makronutrijente.</string>
+    <string name="dashboard_no_data_week">Za ovu nedelju nema obroka. Nedeljni proseci se pojavljuju kada se unese bar jedan obrok.</string>
+    <string name="dashboard_no_data_period">U ovom periodu nema obroka. Proseci se pojavljuju kada se unese bar jedan obrok.</string>
+    <string name="dashboard_empty_text">Dnevni, nedeljni, mesečni i godišnji zbirovi pojaviće se ovde kada unesete obrok.</string>
+    <string name="dashboard_error">Zbirovi nisu mogli da se učitaju</string>
+    <string name="dashboard_see_history">Svi obroci u istoriji</string>
+
+    <string name="dashboard_kcal_eaten">kcal pojedeno</string>
+    <string name="dashboard_kcal_under">kcal ispod cilja</string>
+    <string name="dashboard_kcal_over">kcal iznad cilja</string>
+    <string name="dashboard_day_no_goal">Cilj za kalorije nije postavljen, pa unos ne može da se uporedi sa ciljem.</string>
+    <string name="dashboard_day_below_today">Nastavite da jedete kako biste imali energije do kraja dana.</string>
+    <string name="dashboard_day_below">Unos je bio ispod cilja. Premalo hrane može da vas ostavi bez energije.</string>
+    <string name="dashboard_day_above">Unos je bio iznad cilja. Lakši sledeći obrok može da uravnoteži dan.</string>
+    <string name="dashboard_day_in">Ostali ste u okviru cilja za kalorije. Lepo uravnotežen dan.</string>
+    <string name="dashboard_target_title">Vaš cilj za kalorije</string>
+    <string name="dashboard_target_under">Ispod</string>
+    <string name="dashboard_target_on">U cilju</string>
+    <string name="dashboard_target_over">Iznad</string>
+    <string name="dashboard_target_a11y">Cilj za kalorije od %1$s do %2$s kcal. Unos %3$s kcal, %4$s</string>
+    <string name="dashboard_day_filter_empty">Za ovaj dan nema unosa „%1$s”.</string>
+    <string name="dashboard_group_a11y">%1$s, %2$s, %3$s kilokalorija</string>
+    <plurals name="dashboard_items">
+        <item quantity="one">%d stavka</item>
+        <item quantity="few">%d stavke</item>
+        <item quantity="other">%d stavki</item>
+    </plurals>
+
+    <string name="dashboard_per_day_avg">%1$s dnevno (prosek)</string>
+    <string name="dashboard_avg_no_goal_kcal">Cilj za kalorije nije postavljen, pa prosek ne može da se uporedi sa ciljem.</string>
+    <string name="dashboard_avg_no_goal_macro">Cilj „%1$s” nije postavljen, pa prosek ne može da se uporedi sa ciljem.</string>
+    <string name="dashboard_avg_kcal_below">Prosečan unos je bio ispod ciljanog opsega. Pobrinite se da jedete dovoljno za svoju dnevnu aktivnost.</string>
+    <string name="dashboard_avg_kcal_in">Prosečan unos je ostao u ciljanom opsegu.</string>
+    <string name="dashboard_avg_kcal_above">Prosečan unos je bio iznad ciljanog opsega. Manje porcije nekoliko dana mogu da ga vrate u opseg.</string>
+    <string name="dashboard_avg_macro_below">Prosečan unos „%1$s” bio je ispod ciljanog opsega.</string>
+    <string name="dashboard_avg_macro_in">Prosečan unos „%1$s” bio je u ciljanom opsegu.</string>
+    <string name="dashboard_avg_macro_above">Prosečan unos „%1$s” bio je iznad ciljanog opsega.</string>
+    <plurals name="dashboard_logged_days">
+        <item quantity="one">%d dan sa unosom</item>
+        <item quantity="few">%d dana sa unosom</item>
+        <item quantity="other">%d dana sa unosom</item>
+    </plurals>
+    <string name="dashboard_meta">Prosek za %1$s</string>
+    <string name="dashboard_meta_today">Prosek za %1$s · današnji dan još traje</string>
+
+    <string name="dashboard_metric_intake">Unos</string>
+    <string name="dashboard_metric_calories">Kalorije</string>
+    <string name="dashboard_legend_intake">Dnevni unos</string>
+    <string name="dashboard_legend_daily">Dnevno: %1$s</string>
+    <string name="dashboard_legend_month">Dnevni prosek po mesecu</string>
+    <string name="dashboard_legend_range">Lični opseg %1$s–%2$s %3$s</string>
+    <string name="dashboard_chart_a11y">Grafikon: %1$s, %2$s. %3$s. %4$s</string>
+    <string name="dashboard_chart_range_a11y">Lični opseg od %1$s do %2$s %3$s</string>
+    <string name="dashboard_no_goal_a11y">Cilj nije postavljen</string>
+    <string name="dashboard_unit_kcal_spoken">kilokalorija</string>
+    <string name="dashboard_unit_g_spoken">grama</string>
+
+    <string name="dashboard_weeks">Nedelje</string>
+    <string name="dashboard_months">Meseci</string>
+    <plurals name="dashboard_days_logged">
+        <item quantity="one">%d dan sa unosom</item>
+        <item quantity="few">%d dana sa unosom</item>
+        <item quantity="other">%d dana sa unosom</item>
+    </plurals>
+    <string name="dashboard_pct_goal">%1$d%% cilja</string>
+    <string name="dashboard_pct_calories">%1$d%% kalorija</string>
+    <string name="dashboard_open_day">Otvori dan</string>
+    <string name="dashboard_open_week">Otvori nedelju</string>
+    <string name="dashboard_open_month">Otvori mesec</string>
+    <string name="dashboard_status_below">Ispod opsega</string>
+    <string name="dashboard_status_in">U opsegu</string>
+    <string name="dashboard_status_above">Iznad opsega</string>
+
+    <string name="dashboard_macros_goal">Ciljevi makronutrijenata</string>
+    <string name="dashboard_macros">Makronutrijenti</string>
+    <string name="dashboard_macros_text">Ravnoteža ugljenih hidrata, proteina i masti važna je za energiju, oporavak i opšte zdravlje.</string>
+    <string name="dashboard_macros_text_avg">Dnevni proseci za ovaj period. Ravnoteža ugljenih hidrata, proteina i masti važna je za energiju, oporavak i opšte zdravlje.</string>
+    <string name="dashboard_macro_goal">%1$s · %2$d%% · %3$d od %4$s g</string>
+    <string name="dashboard_macro_share">%1$s · %2$d%% · %3$d g</string>
+    <string name="dashboard_macro_goal_a11y">%1$s: %2$d od %3$s grama, %4$d%% cilja. %5$s</string>
+    <string name="dashboard_macro_goal_avg_a11y">%1$s: prosečno %2$d od %3$s grama dnevno, %4$d%% cilja. %5$s</string>
+    <string name="dashboard_macro_share_a11y">%1$s: %2$d grama, %3$d%% dnevnih makronutrijenata. Bez cilja</string>
+    <string name="dashboard_macro_share_avg_a11y">%1$s: prosečno %2$d grama dnevno, %3$d%% makronutrijenata. Bez cilja</string>
+
+    <!-- Google Health Connect -->
+    <string name="action_done">Gotovo</string>
+    <string name="home_sync_syncing">Sinhronizacija…</string>
+    <string name="home_sync_synced">Health Connect</string>
+    <string name="home_sync_not_synced">Nije sinhronizovano</string>
+    <string name="home_sync_synced_at">Sinhronizovano u %1$s</string>
+    <string name="home_sync_open">Otvori podešavanja Google Health Connect-a</string>
+
+    <string name="hc_prompt_title">Deliti i sa Google Health Connect-om?</string>
+    <string name="hc_prompt_local_title">Vaši obroci ostaju na ovom telefonu</string>
+    <string name="hc_prompt_local_text">Snackshot nema servere ni naloge. Vaša istorija ishrane čuva se na ovom uređaju.</string>
+    <string name="hc_prompt_optional_title">Health Connect nije obavezan</string>
+    <string name="hc_prompt_optional_text">Ako ga povežete, kalorije i makronutrijenti svakog obroka čuvaju se i u Health Connect-u. Aplikacije kojima tamo dozvolite mogu da koriste ove podatke. Vaši ciljevi ostaju na ovom telefonu.</string>
+    <string name="hc_prompt_choice_title">Vaš izbor, bilo kada</string>
+    <string name="hc_prompt_choice_text">Prijava u Snackshot nije potrebna. Ovo možete promeniti kasnije u podešavanjima.</string>
+    <string name="hc_prompt_keep_local">Samo na uređaju</string>
+    <string name="hc_prompt_later">Kasnije</string>
+    <string name="hc_prompt_kept_title">Sačuvano na uređaju</string>
+    <string name="hc_prompt_kept_text">Ovaj i sledeći obroci ostaju samo na ovom telefonu. Health Connect možete povezati bilo kada u podešavanjima.</string>
+
+    <string name="hc_title">Health Connect</string>
+    <string name="hc_settings_title">Google Health Connect</string>
+    <string name="hc_settings_not_connected">Nije povezano · obroci ostaju na ovom telefonu</string>
+    <string name="hc_settings_unavailable">Nije dostupno na ovom telefonu</string>
+    <string name="hc_settings_connected_synced">Povezano · poslednja sinhronizacija %1$s</string>
+    <string name="hc_checking_title">Proveravamo Health Connect…</string>
+    <string name="hc_checking_text">Snackshot proverava Health Connect i dozvole koje ste izabrali.</string>
+    <string name="hc_unavailable_title">Health Connect nije dostupan</string>
+    <string name="hc_unavailable_text">Health Connect nije podržan na ovom telefonu ili profilu. Snackshot nastavlja da radi na ovom uređaju.</string>
+    <string name="hc_update_title">Health Connect treba ažurirati</string>
+    <string name="hc_update_text">Instalirajte ili ažurirajte aplikaciju Health Connect sa Google Play-a, pa se ponovo povežite. Snackshot nastavlja da radi na ovom uređaju.</string>
+    <string name="hc_not_connected_title">Nije povezano</string>
+    <string name="hc_not_connected_text">Snackshot potpuno radi na ovom uređaju. Povezivanje sa Health Connect-om nije obavezno.</string>
+    <string name="hc_declined_title">Čuva se na ovom telefonu</string>
+    <string name="hc_declined_text">Pristup Health Connect-u nije dozvoljen, pa se ništa ne deli. Snackshot potpuno radi na ovom uređaju. Ako se ekran sa dozvolama više ne otvara, dozvolite pristup u Health Connect-u.</string>
+    <string name="hc_connected_title">Povezano</string>
+    <string name="hc_connected_text">Novi, izmenjeni i obrisani obroci automatski se sinhronizuju sa Health Connect-om.</string>
+    <string name="hc_partial_title">Delimično povezano</string>
+    <string name="hc_partial_text">Obroci se čuvaju u Health Connect-u, ali Snackshot ne može da ih čita nazad, pa se izmene napravljene tamo ne preuzimaju.</string>
+    <string name="hc_revoked_title">Pristup je isključen</string>
+    <string name="hc_revoked_text">Pristup Snackshot-a Health Connect-u isključen je van aplikacije. Novi obroci se i dalje čuvaju na ovom uređaju i biće upisani u Health Connect kada ponovo dozvolite pristup.</string>
+
+    <string name="hc_benefits_title">Šta donosi povezivanje</string>
+    <string name="hc_benefit_copy">Kopija vaših obroka</string>
+    <string name="hc_benefit_copy_support">Kalorije i makronutrijenti svakog obroka u Health Connect-u</string>
+    <string name="hc_benefit_share">Deljenje sa aplikacijama kojima dozvolite</string>
+    <string name="hc_benefit_share_support">Druge zdravstvene aplikacije mogu da koriste vašu ishranu</string>
+    <string name="hc_benefit_local">Ostaje na ovom telefonu</string>
+    <string name="hc_benefit_local_support">Podaci se kreću samo između Snackshot-a i Health Connect-a</string>
+    <string name="hc_needs_title">Šta je potrebno za Health Connect</string>
+    <string name="hc_needs_android">Android 9 ili noviji</string>
+    <string name="hc_needs_android_support">Ugrađen u Android 14 i novije</string>
+    <string name="hc_needs_app">Aplikacija Health Connect</string>
+    <string name="hc_needs_app_support">Na Androidu 13 i starijim instalirajte je ili ažurirajte sa Google Play-a</string>
+    <string name="hc_needs_profile">Lični profil</string>
+    <string name="hc_needs_profile_support">Poslovni profili nisu podržani</string>
+
+    <string name="hc_permissions">Dozvole</string>
+    <string name="hc_permission_write">Čuvanje obroka</string>
+    <string name="hc_permission_write_support">Kalorije i makronutrijenti</string>
+    <string name="hc_permission_read">Čitanje obroka</string>
+    <string name="hc_permission_read_support">Vraćanje i ažuriranje vaših Snackshot obroka</string>
+    <string name="hc_allowed">Dozvoljeno</string>
+    <string name="hc_not_allowed">Nije dozvoljeno</string>
+
+    <string name="hc_sync">Sinhronizacija</string>
+    <string name="hc_syncing">Sinhronizacija sa Health Connect-om…</string>
+    <string name="hc_last_sync">Poslednja sinhronizacija</string>
+    <string name="hc_never">Još nije bilo</string>
+    <string name="hc_today_at">Danas, %1$s</string>
+    <string name="hc_yesterday_at">Juče, %1$s</string>
+    <string name="hc_sync_failed">Poslednja sinhronizacija nije završena. Obroci su bezbedni na ovom telefonu; Snackshot će ponovo pokušati sledeći put.</string>
+    <plurals name="hc_written">
+        <item quantity="one">Upisan je %d obrok</item>
+        <item quantity="few">Upisana su %d obroka</item>
+        <item quantity="other">Upisano je %d obroka</item>
+    </plurals>
+    <string name="hc_up_to_date">Sve je ažurno</string>
+    <plurals name="hc_deleted">
+        <item quantity="one">%d obrok je obrisan iz Health Connect-a</item>
+        <item quantity="few">%d obroka su obrisana iz Health Connect-a</item>
+        <item quantity="other">%d obroka je obrisano iz Health Connect-a</item>
+    </plurals>
+    <plurals name="hc_restored">
+        <item quantity="one">%d obrok je vraćen iz Health Connect-a</item>
+        <item quantity="few">%d obroka su vraćena iz Health Connect-a</item>
+        <item quantity="other">%d obroka je vraćeno iz Health Connect-a</item>
+    </plurals>
+    <plurals name="hc_removed">
+        <item quantity="one">%d obrok je obrisan u Health Connect-u i uklonjen ovde</item>
+        <item quantity="few">%d obroka su obrisana u Health Connect-u i uklonjena ovde</item>
+        <item quantity="other">%d obroka je obrisano u Health Connect-u i uklonjeno ovde</item>
+    </plurals>
+    <string name="hc_local_note">Vaši obroci su sačuvani na ovom telefonu. Ništa se ne gubi niti deli.</string>
+    <string name="hc_local_note_connected">Vaši obroci ostaju sačuvani i na ovom telefonu. Prekid veze ih nikad ne briše.</string>
+
+    <string name="hc_connect">Poveži Health Connect</string>
+    <string name="hc_continue">Nastavi</string>
+    <string name="hc_continue_local">Nastavi samo na uređaju</string>
+    <string name="hc_try_again">Pokušaj ponovo</string>
+    <string name="hc_open_settings">Otvori Health Connect</string>
+    <string name="hc_get_app">Preuzmi Health Connect</string>
+    <string name="hc_sync_now">Sinhronizuj sada</string>
+    <string name="hc_allow_reading">Dozvoli čitanje obroka</string>
+    <string name="hc_manage">Upravljaj u Health Connect-u</string>
+    <string name="hc_disconnect_action">Prekini vezu sa Health Connect-om</string>
+    <string name="hc_disconnect_title">Prekinuti vezu sa Health Connect-om?</string>
+    <string name="hc_disconnect_text">Obroci ostaju na ovom uređaju. Snackshot prestaje da sinhronizuje sa Health Connect-om. Obroci koji su već u Health Connect-u ne brišu se. Da biste uklonili i pristup Snackshot-a, koristite „Ukloni pristup u Health Connect-u”.</string>
+    <string name="hc_remove_access">Ukloni pristup u Health Connect-u</string>
+    <string name="hc_disconnect">Prekini vezu</string>
+
+    <!-- S-16 Theme, Image retention, language, S-17 Delete all data -->
+    <string name="settings_theme_title">Tema</string>
+    <string name="settings_theme_system">Sistemska</string>
+    <string name="settings_theme_system_support">Prati podešavanje telefona</string>
+    <string name="settings_theme_light">Svetla</string>
+    <string name="settings_theme_dark">Tamna</string>
+    <string name="settings_language_title">Jezik aplikacije</string>
+    <string name="settings_language_intro">Jezik Snackshot ekrana. Nazivi jela iz AI prepoznavanja prate jezik i region prepoznavanja.</string>
+    <string name="settings_language_system">Sistemski</string>
+    <string name="settings_language_system_support">Prati jezik telefona</string>
+    <string name="settings_retention_title">Čuvanje fotografija</string>
+    <string name="settings_retention_intro">Fotografije obroka čuvaju se samo na ovom telefonu. Izaberite koliko dugo. Obroci uvek zadržavaju svoje vrednosti, sa fotografijom ili bez nje.</string>
+    <string name="settings_retention_30">Čuvaj 30 dana</string>
+    <string name="settings_retention_30_support">Starije fotografije se automatski brišu</string>
+    <string name="settings_retention_365">Čuvaj 365 dana</string>
+    <string name="settings_retention_365_support">Podrazumevano</string>
+    <string name="settings_retention_forever">Čuvaj zauvek</string>
+    <string name="settings_retention_forever_support">Fotografije ostaju dok ih ne obrišete</string>
+    <string name="settings_retention_none">Ne čuvaj fotografije</string>
+    <string name="settings_retention_none_support">Brišu se kada se obrok sačuva</string>
+    <string name="settings_retention_note">Originalni snimak kamere uvek se briše odmah posle obrade.</string>
+    <string name="settings_retention_confirm_title">Obrisati starije fotografije?</string>
+    <string name="settings_retention_confirm_30">Fotografije starije od 30 dana biće sada obrisane. Obroci ostaju, sa svim vrednostima.</string>
+    <string name="settings_retention_confirm_365">Fotografije starije od 365 dana biće sada obrisane. Obroci ostaju, sa svim vrednostima.</string>
+    <string name="settings_retention_confirm_none">Sve fotografije obroka na ovom telefonu biće sada obrisane. Obroci ostaju, sa svim vrednostima.</string>
+    <string name="settings_retention_confirm_action">Obriši fotografije</string>
+    <string name="settings_photos_storage">Memorija</string>
+    <string name="settings_photos_measuring">Merenje…</string>
+    <string name="settings_photos_size">%1$s na ovom telefonu</string>
+    <plurals name="settings_photos_count">
+        <item quantity="one">%d fotografija obroka</item>
+        <item quantity="few">%d fotografije obroka</item>
+        <item quantity="other">%d fotografija obroka</item>
+    </plurals>
+    <string name="settings_photos_delete_now">Obriši fotografije sada</string>
+    <string name="settings_photos_delete_now_title">Obrisati sve fotografije obroka?</string>
+    <string name="settings_photos_delete_now_text">Sve fotografije obroka na ovom telefonu biće sada obrisane. Obroci ostaju, sa svim vrednostima. Izbor čuvanja se ne menja.</string>
+    <string name="settings_locale_title">Jezik i region prepoznavanja</string>
+    <string name="settings_locale_intro">AI prepoznavanje ih koristi da imenuje jela i pronađe regionalnu hranu. Šalju se samo jezik i region, ništa drugo o vama.</string>
+    <string name="settings_locale_language">Jezik</string>
+    <string name="settings_locale_country">Region</string>
+    <string name="settings_locale_follow_phone">Kao na telefonu</string>
+    <string name="settings_locale_now">Sada: %1$s</string>
+    <string name="settings_locale_search">Pretraga</string>
+    <string name="settings_locale_saving">Ažuriramo AI prepoznavanje…</string>
+    <string name="settings_locale_failed">Sačuvano na telefonu, ali AI prepoznavanje nije moglo da se ažurira. Proverite vezu i pokušajte ponovo.</string>
+    <string name="settings_delete_title_short">Obriši sve podatke</string>
+    <string name="settings_delete_support">Obroci, fotografije, ciljevi i podešavanja na ovom telefonu i vaš zapis AI pristupa</string>
+    <string name="settings_delete_title">Obrisati sve podatke?</string>
+    <string name="settings_delete_text">Vaši obroci, fotografije, ciljevi i podešavanja biće obrisani sa ovog telefona, a zapis AI pristupa iz Snackshot servisa. Iskorišćene besplatne slike se ne vraćaju. Obroci već podeljeni sa Google Health Connect-om ostaju tamo; Snackshot prestaje da ih deli. Ako želite, uklonite njegov pristup u Health Connect-u. Ovo ne može da se opozove.</string>
+    <string name="settings_delete_action">Obriši</string>
+    <string name="settings_delete_working">Brisanje…</string>
+    <string name="settings_delete_failed">Snackshot servis nije dostupan. Ništa nije obrisano. Proverite vezu i pokušajte ponovo.</string>
+
+    <!-- My foods (F-13) -->
+    <string name="foods_title">Moje namirnice</string>
+    <string name="foods_settings_support">Namirnice sačuvane za ručni unos</string>
+    <string name="foods_intro">Namirnice koje ste sačuvali pri ručnom unosu. Izaberite jednu tamo da popunite njene vrednosti.</string>
+    <string name="foods_choose">Izaberi iz „Mojih namirnica”</string>
+    <string name="foods_search">Pretraži moje namirnice</string>
+    <string name="foods_clear_search">Obriši pretragu</string>
+    <string name="foods_empty">Još nema sačuvanih namirnica. Uključite „Sačuvaj u Moje namirnice” pri ručnom unosu.</string>
+    <string name="foods_no_match">Nijedna sačuvana namirnica ne odgovara.</string>
+    <string name="foods_one_serving">jedna porcija</string>
+    <string name="foods_save">Sačuvaj u Moje namirnice</string>
+    <string name="foods_save_support">Čuva naziv, veličinu porcije i vrednosti za ponovnu upotrebu</string>
+    <string name="foods_scales">Vrednosti prate veličinu porcije</string>
+    <string name="foods_error_name">Unesite naziv da biste sačuvali namirnicu</string>
+    <string name="foods_delete">Obriši %1$s</string>
+    <string name="foods_delete_title">Obrisati ovu namirnicu?</string>
+    <string name="foods_delete_text">„%1$s” se uklanja iz „Mojih namirnica”. Već uneti obroci ostaju.</string>
+    <string name="foods_delete_action">Obriši</string>
+    <string name="foods_deleted">%1$s je obrisano</string>
+</resources>

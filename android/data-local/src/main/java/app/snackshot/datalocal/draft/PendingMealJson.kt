@@ -7,6 +7,7 @@ import app.snackshot.domain.meal.MealId
 import app.snackshot.domain.meal.MealSource
 import app.snackshot.domain.meal.MealType
 import app.snackshot.domain.meal.PendingMeal
+import app.snackshot.domain.meal.PlateItem
 import app.snackshot.domain.meal.Portion
 import app.snackshot.domain.meal.RecognitionFailure
 import app.snackshot.domain.nutrition.NutritionValues
@@ -83,7 +84,12 @@ internal object PendingMealJson {
         val confidence: Double?,
         val originalName: String,
         val editing: EntryDto?,
+        /** Added with mixed plates; older drafts have none. */
+        val items: List<PlateItemDto> = emptyList(),
     )
+
+    @Serializable
+    private data class PlateItemDto(val name: String, val grams: Double, val values: ValuesDto, val included: Boolean = true)
 
     @Serializable
     private data class EntryDto(
@@ -137,6 +143,7 @@ internal object PendingMealJson {
         confidence = confidence,
         originalName = originalName,
         editing = editing?.toDto(),
+        items = items.map { PlateItemDto(it.name, it.grams, it.values.toDto(), it.included) },
     )
 
     private fun DraftDto.toDomain() = MealDraft(
@@ -152,6 +159,7 @@ internal object PendingMealJson {
         confidence = confidence,
         originalName = originalName,
         editing = editing?.toDomain(),
+        items = items.map { PlateItem(it.name, it.grams, it.values.toDomain(), it.included) },
     )
 
     private fun MealEntry.toDto() = EntryDto(

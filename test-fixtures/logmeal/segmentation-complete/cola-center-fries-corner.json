@@ -1,0 +1,3020 @@
+{
+  "imageId": 1000007,
+  "segmentation_results": [
+    {
+      "recognition_results": [
+        {
+          "id": 1299,
+          "prob": 0.6795932976912349,
+          "name": "cola drink",
+          "foodFamily": [
+            {
+              "id": 19,
+              "name": "soda"
+            }
+          ],
+          "foodType": {
+            "id": 5,
+            "name": "drinks"
+          },
+          "subclasses": [
+            {
+              "id": 2664,
+              "prob": 0.6795932976912349,
+              "name": "flavoured cola drink",
+              "foodFamily": [
+                {
+                  "id": 19,
+                  "name": "soda"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "B",
+                "nutri_score_standardized": 68
+              }
+            },
+            {
+              "id": 2662,
+              "prob": 0.6795932976912349,
+              "name": "diet cola drink",
+              "foodFamily": [
+                {
+                  "id": 19,
+                  "name": "soda"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "B",
+                "nutri_score_standardized": 68
+              }
+            },
+            {
+              "id": 2663,
+              "prob": 0.6795932976912349,
+              "name": "zero cola drink",
+              "foodFamily": [
+                {
+                  "id": 19,
+                  "name": "soda"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "B",
+                "nutri_score_standardized": 68
+              }
+            }
+          ],
+          "hasNutriScore": true,
+          "nutri_score": {
+            "nutri_score_category": "B",
+            "nutri_score_standardized": 68
+          }
+        },
+        {
+          "id": 1301,
+          "prob": 0.10555025542660595,
+          "name": "orange soda",
+          "foodFamily": [
+            {
+              "id": 19,
+              "name": "soda"
+            }
+          ],
+          "foodType": {
+            "id": 5,
+            "name": "drinks"
+          },
+          "subclasses": [
+            {
+              "id": 2665,
+              "prob": 0.10555025542660595,
+              "name": "unsweetened orange soda",
+              "foodFamily": [
+                {
+                  "id": 19,
+                  "name": "soda"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "D",
+                "nutri_score_standardized": 45
+              }
+            }
+          ],
+          "hasNutriScore": true,
+          "nutri_score": {
+            "nutri_score_category": "B",
+            "nutri_score_standardized": 68
+          }
+        },
+        {
+          "id": 1300,
+          "prob": 0.08751513203817404,
+          "name": "lemon soda",
+          "foodFamily": [
+            {
+              "id": 19,
+              "name": "soda"
+            }
+          ],
+          "foodType": {
+            "id": 5,
+            "name": "drinks"
+          },
+          "subclasses": [
+            {
+              "id": 1296,
+              "prob": 0.08751513203817404,
+              "name": "lemon slush",
+              "foodFamily": [
+                {
+                  "id": 6,
+                  "name": "fruit"
+                },
+                {
+                  "id": 18,
+                  "name": "beverage"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "B",
+                "nutri_score_standardized": 69
+              }
+            },
+            {
+              "id": 1922,
+              "prob": 0.08751513203817404,
+              "name": "glass of lemonade",
+              "foodFamily": [
+                {
+                  "id": 6,
+                  "name": "fruit"
+                },
+                {
+                  "id": 18,
+                  "name": "beverage"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "B",
+                "nutri_score_standardized": 68
+              }
+            },
+            {
+              "id": 2637,
+              "prob": 0.08751513203817404,
+              "name": "unsweetened lemonade",
+              "foodFamily": [
+                {
+                  "id": 6,
+                  "name": "fruit"
+                },
+                {
+                  "id": 18,
+                  "name": "beverage"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "B",
+                "nutri_score_standardized": 68
+              }
+            }
+          ],
+          "hasNutriScore": true,
+          "nutri_score": {
+            "nutri_score_category": "B",
+            "nutri_score_standardized": 68
+          }
+        },
+        {
+          "id": 1289,
+          "prob": 0.07137465407179872,
+          "name": "chocolate drink",
+          "foodFamily": [
+            {
+              "id": 3,
+              "name": "dairy products"
+            },
+            {
+              "id": 18,
+              "name": "beverage"
+            }
+          ],
+          "foodType": {
+            "id": 5,
+            "name": "drinks"
+          },
+          "subclasses": [
+            {
+              "id": 1288,
+              "prob": 0.07137465407179872,
+              "name": "chocolate milkshake",
+              "foodFamily": [
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                },
+                {
+                  "id": 18,
+                  "name": "beverage"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "B",
+                "nutri_score_standardized": 69
+              }
+            },
+            {
+              "id": 2642,
+              "prob": 0.07137465407179872,
+              "name": "hot chocolate",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                },
+                {
+                  "id": 18,
+                  "name": "beverage"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "B",
+                "nutri_score_standardized": 68
+              }
+            },
+            {
+              "id": 2643,
+              "prob": 0.07137465407179872,
+              "name": "chocolate milk",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                },
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                },
+                {
+                  "id": 18,
+                  "name": "beverage"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "B",
+                "nutri_score_standardized": 69
+              }
+            },
+            {
+              "id": 2644,
+              "prob": 0.07137465407179872,
+              "name": "pure cocoa chocolate milk",
+              "foodFamily": [
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                },
+                {
+                  "id": 18,
+                  "name": "beverage"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "B",
+                "nutri_score_standardized": 69
+              }
+            }
+          ],
+          "hasNutriScore": true,
+          "nutri_score": {
+            "nutri_score_category": "D",
+            "nutri_score_standardized": 45
+          }
+        },
+        {
+          "id": 1294,
+          "prob": 0.055966660772186184,
+          "name": "beer",
+          "foodFamily": [
+            {
+              "id": 17,
+              "name": "alcohol"
+            },
+            {
+              "id": 18,
+              "name": "beverage"
+            }
+          ],
+          "foodType": {
+            "id": 5,
+            "name": "drinks"
+          },
+          "subclasses": [
+            {
+              "id": 2657,
+              "prob": 0.055966660772186184,
+              "name": "non-alcoholic beer",
+              "foodFamily": [
+                {
+                  "id": 18,
+                  "name": "beverage"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "B",
+                "nutri_score_standardized": 68
+              }
+            },
+            {
+              "id": 2097,
+              "prob": 0.055966660772186184,
+              "name": "lemon beer / shandy",
+              "foodFamily": [
+                {
+                  "id": 17,
+                  "name": "alcohol"
+                },
+                {
+                  "id": 18,
+                  "name": "beverage"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "B",
+                "nutri_score_standardized": 68
+              }
+            },
+            {
+              "id": 2689,
+              "prob": 0.055966660772186184,
+              "name": "non-alcoholic shandy",
+              "foodFamily": [
+                {
+                  "id": 18,
+                  "name": "beverage"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "B",
+                "nutri_score_standardized": 68
+              }
+            },
+            {
+              "id": 2659,
+              "prob": 0.055966660772186184,
+              "name": "michelada",
+              "foodFamily": [
+                {
+                  "id": 17,
+                  "name": "alcohol"
+                },
+                {
+                  "id": 18,
+                  "name": "beverage"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "B",
+                "nutri_score_standardized": 68
+              }
+            }
+          ],
+          "hasNutriScore": true,
+          "nutri_score": {
+            "nutri_score_category": "B",
+            "nutri_score_standardized": 68
+          }
+        }
+      ],
+      "contained_bbox": {
+        "x": 179,
+        "y": 94,
+        "w": 244,
+        "h": 491
+      },
+      "polygon": [
+        275,
+        94,
+        274,
+        95,
+        269,
+        95,
+        269,
+        96,
+        268,
+        97,
+        264,
+        97,
+        263,
+        98,
+        260,
+        98,
+        258,
+        100,
+        258,
+        101,
+        256,
+        103,
+        255,
+        103,
+        253,
+        105,
+        252,
+        105,
+        252,
+        106,
+        251,
+        107,
+        247,
+        107,
+        246,
+        108,
+        239,
+        108,
+        238,
+        109,
+        225,
+        109,
+        224,
+        110,
+        215,
+        110,
+        215,
+        111,
+        214,
+        112,
+        212,
+        112,
+        211,
+        113,
+        209,
+        113,
+        208,
+        114,
+        208,
+        116,
+        207,
+        117,
+        207,
+        118,
+        206,
+        119,
+        205,
+        119,
+        205,
+        121,
+        201,
+        125,
+        200,
+        125,
+        200,
+        126,
+        197,
+        129,
+        197,
+        131,
+        196,
+        132,
+        195,
+        132,
+        195,
+        133,
+        194,
+        134,
+        194,
+        137,
+        193,
+        138,
+        193,
+        141,
+        192,
+        142,
+        192,
+        144,
+        191,
+        145,
+        190,
+        145,
+        190,
+        147,
+        189,
+        148,
+        189,
+        152,
+        188,
+        153,
+        188,
+        161,
+        187,
+        162,
+        187,
+        171,
+        186,
+        172,
+        185,
+        172,
+        185,
+        177,
+        184,
+        178,
+        184,
+        181,
+        183,
+        182,
+        183,
+        183,
+        182,
+        184,
+        182,
+        187,
+        181,
+        188,
+        180,
+        188,
+        180,
+        196,
+        179,
+        197,
+        179,
+        224,
+        180,
+        225,
+        180,
+        228,
+        181,
+        228,
+        182,
+        229,
+        182,
+        231,
+        183,
+        232,
+        183,
+        234,
+        184,
+        235,
+        184,
+        237,
+        185,
+        238,
+        185,
+        244,
+        186,
+        244,
+        187,
+        245,
+        187,
+        253,
+        188,
+        254,
+        188,
+        262,
+        189,
+        263,
+        189,
+        271,
+        190,
+        272,
+        190,
+        278,
+        191,
+        278,
+        192,
+        279,
+        192,
+        289,
+        193,
+        290,
+        193,
+        298,
+        194,
+        299,
+        194,
+        308,
+        195,
+        309,
+        195,
+        318,
+        196,
+        318,
+        197,
+        319,
+        197,
+        327,
+        198,
+        328,
+        198,
+        342,
+        199,
+        343,
+        199,
+        372,
+        200,
+        373,
+        200,
+        386,
+        201,
+        386,
+        202,
+        387,
+        202,
+        393,
+        203,
+        394,
+        203,
+        402,
+        204,
+        403,
+        204,
+        413,
+        205,
+        414,
+        205,
+        426,
+        206,
+        426,
+        207,
+        427,
+        207,
+        436,
+        208,
+        437,
+        208,
+        444,
+        209,
+        445,
+        209,
+        453,
+        210,
+        454,
+        210,
+        462,
+        211,
+        462,
+        212,
+        463,
+        212,
+        473,
+        213,
+        474,
+        213,
+        489,
+        214,
+        490,
+        214,
+        498,
+        215,
+        499,
+        215,
+        504,
+        216,
+        504,
+        217,
+        505,
+        217,
+        511,
+        218,
+        512,
+        218,
+        516,
+        219,
+        517,
+        219,
+        523,
+        220,
+        524,
+        220,
+        528,
+        221,
+        528,
+        222,
+        529,
+        222,
+        533,
+        223,
+        534,
+        223,
+        538,
+        224,
+        539,
+        224,
+        542,
+        225,
+        543,
+        225,
+        544,
+        226,
+        544,
+        227,
+        545,
+        227,
+        546,
+        228,
+        547,
+        228,
+        548,
+        230,
+        550,
+        230,
+        552,
+        231,
+        552,
+        232,
+        553,
+        232,
+        554,
+        233,
+        555,
+        233,
+        556,
+        234,
+        557,
+        234,
+        558,
+        235,
+        559,
+        235,
+        561,
+        236,
+        561,
+        238,
+        563,
+        238,
+        564,
+        239,
+        565,
+        239,
+        566,
+        240,
+        567,
+        242,
+        567,
+        244,
+        569,
+        246,
+        569,
+        247,
+        570,
+        247,
+        571,
+        250,
+        574,
+        251,
+        574,
+        252,
+        575,
+        252,
+        576,
+        255,
+        579,
+        256,
+        579,
+        257,
+        580,
+        257,
+        581,
+        258,
+        582,
+        259,
+        582,
+        260,
+        583,
+        266,
+        583,
+        267,
+        584,
+        334,
+        584,
+        335,
+        583,
+        341,
+        583,
+        343,
+        581,
+        344,
+        581,
+        344,
+        580,
+        345,
+        579,
+        346,
+        579,
+        347,
+        578,
+        347,
+        577,
+        348,
+        576,
+        348,
+        575,
+        350,
+        573,
+        351,
+        573,
+        351,
+        572,
+        352,
+        571,
+        352,
+        570,
+        354,
+        568,
+        356,
+        568,
+        358,
+        566,
+        358,
+        565,
+        359,
+        564,
+        359,
+        563,
+        360,
+        562,
+        361,
+        562,
+        361,
+        560,
+        362,
+        559,
+        362,
+        558,
+        363,
+        557,
+        363,
+        555,
+        364,
+        554,
+        364,
+        553,
+        365,
+        552,
+        366,
+        552,
+        366,
+        550,
+        367,
+        549,
+        367,
+        548,
+        368,
+        547,
+        368,
+        545,
+        369,
+        544,
+        369,
+        543,
+        370,
+        542,
+        371,
+        542,
+        371,
+        538,
+        372,
+        537,
+        372,
+        534,
+        373,
+        533,
+        373,
+        529,
+        374,
+        528,
+        374,
+        525,
+        375,
+        524,
+        376,
+        524,
+        376,
+        519,
+        377,
+        518,
+        377,
+        513,
+        378,
+        512,
+        378,
+        504,
+        379,
+        503,
+        379,
+        494,
+        380,
+        493,
+        381,
+        493,
+        381,
+        485,
+        382,
+        484,
+        382,
+        479,
+        383,
+        478,
+        383,
+        474,
+        384,
+        473,
+        384,
+        468,
+        385,
+        467,
+        386,
+        467,
+        386,
+        460,
+        387,
+        459,
+        387,
+        448,
+        388,
+        447,
+        388,
+        433,
+        389,
+        432,
+        389,
+        419,
+        390,
+        418,
+        391,
+        418,
+        391,
+        412,
+        392,
+        411,
+        392,
+        407,
+        393,
+        406,
+        393,
+        400,
+        394,
+        399,
+        394,
+        392,
+        395,
+        391,
+        396,
+        391,
+        396,
+        383,
+        397,
+        382,
+        397,
+        377,
+        398,
+        376,
+        398,
+        373,
+        399,
+        372,
+        399,
+        369,
+        400,
+        368,
+        401,
+        368,
+        401,
+        367,
+        402,
+        366,
+        402,
+        359,
+        403,
+        358,
+        403,
+        349,
+        404,
+        348,
+        404,
+        333,
+        405,
+        332,
+        406,
+        332,
+        406,
+        315,
+        407,
+        314,
+        407,
+        305,
+        408,
+        304,
+        408,
+        299,
+        409,
+        298,
+        409,
+        295,
+        410,
+        294,
+        411,
+        294,
+        411,
+        284,
+        412,
+        283,
+        412,
+        273,
+        413,
+        272,
+        413,
+        260,
+        414,
+        259,
+        414,
+        254,
+        415,
+        253,
+        416,
+        253,
+        416,
+        248,
+        417,
+        247,
+        417,
+        244,
+        418,
+        243,
+        418,
+        240,
+        419,
+        239,
+        419,
+        235,
+        420,
+        234,
+        421,
+        234,
+        421,
+        229,
+        422,
+        228,
+        422,
+        159,
+        421,
+        158,
+        421,
+        152,
+        420,
+        152,
+        419,
+        151,
+        419,
+        148,
+        417,
+        146,
+        417,
+        144,
+        416,
+        143,
+        416,
+        140,
+        415,
+        140,
+        414,
+        139,
+        414,
+        135,
+        413,
+        134,
+        413,
+        132,
+        412,
+        131,
+        412,
+        130,
+        411,
+        129,
+        411,
+        128,
+        409,
+        128,
+        408,
+        127,
+        407,
+        127,
+        406,
+        126,
+        406,
+        125,
+        404,
+        125,
+        403,
+        124,
+        402,
+        124,
+        401,
+        123,
+        400,
+        123,
+        399,
+        122,
+        399,
+        120,
+        398,
+        119,
+        398,
+        118,
+        397,
+        117,
+        397,
+        115,
+        396,
+        114,
+        395,
+        114,
+        392,
+        111,
+        392,
+        110,
+        378,
+        110,
+        377,
+        109,
+        360,
+        109,
+        359,
+        108,
+        354,
+        108,
+        353,
+        107,
+        350,
+        107,
+        349,
+        106,
+        349,
+        105,
+        347,
+        105,
+        346,
+        104,
+        345,
+        104,
+        344,
+        103,
+        343,
+        103,
+        341,
+        101,
+        341,
+        100,
+        340,
+        100,
+        338,
+        98,
+        337,
+        98,
+        336,
+        97,
+        334,
+        97,
+        333,
+        96,
+        333,
+        95,
+        332,
+        95,
+        331,
+        94
+      ],
+      "food_item_position": 1,
+      "center": {
+        "x": 301,
+        "y": 339
+      }
+    },
+    {
+      "recognition_results": [
+        {
+          "id": 306,
+          "prob": 0.6905585656265663,
+          "name": "french fries",
+          "foodFamily": [
+            {
+              "id": 11,
+              "name": "fried food"
+            },
+            {
+              "id": 20,
+              "name": "tubers and derivatives"
+            }
+          ],
+          "foodType": {
+            "id": 1,
+            "name": "food"
+          },
+          "subclasses": [
+            {
+              "id": 2488,
+              "prob": 0.6905585656265663,
+              "name": "potato french fries",
+              "foodFamily": [
+                {
+                  "id": 11,
+                  "name": "fried food"
+                },
+                {
+                  "id": 20,
+                  "name": "tubers and derivatives"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 77
+              }
+            },
+            {
+              "id": 2489,
+              "prob": 0.6905585656265663,
+              "name": "yuka fries",
+              "foodFamily": [
+                {
+                  "id": 11,
+                  "name": "fried food"
+                },
+                {
+                  "id": 20,
+                  "name": "tubers and derivatives"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 77
+              }
+            },
+            {
+              "id": 2266,
+              "prob": 0.6905585656265663,
+              "name": "sweet potato fries",
+              "foodFamily": [
+                {
+                  "id": 11,
+                  "name": "fried food"
+                },
+                {
+                  "id": 20,
+                  "name": "tubers and derivatives"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 73
+              }
+            }
+          ],
+          "hasNutriScore": true,
+          "nutri_score": {
+            "nutri_score_category": "A",
+            "nutri_score_standardized": 77
+          }
+        },
+        {
+          "id": 394,
+          "prob": 0.09141235293590234,
+          "name": "poutine",
+          "foodFamily": [
+            {
+              "id": 3,
+              "name": "dairy products"
+            },
+            {
+              "id": 11,
+              "name": "fried food"
+            },
+            {
+              "id": 20,
+              "name": "tubers and derivatives"
+            }
+          ],
+          "foodType": {
+            "id": 1,
+            "name": "food"
+          },
+          "subclasses": [],
+          "hasNutriScore": true,
+          "nutri_score": {
+            "nutri_score_category": "A",
+            "nutri_score_standardized": 84
+          }
+        },
+        {
+          "id": 892,
+          "prob": 0.08110211270201353,
+          "name": "chips potatoes",
+          "foodFamily": [
+            {
+              "id": 11,
+              "name": "fried food"
+            },
+            {
+              "id": 20,
+              "name": "tubers and derivatives"
+            }
+          ],
+          "foodType": {
+            "id": 1,
+            "name": "food"
+          },
+          "subclasses": [
+            {
+              "id": 3033,
+              "prob": 0.08110211270201353,
+              "name": "pringles",
+              "foodFamily": [
+                {
+                  "id": 11,
+                  "name": "fried food"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 73
+              }
+            }
+          ],
+          "hasNutriScore": true,
+          "nutri_score": {
+            "nutri_score_category": "A",
+            "nutri_score_standardized": 73
+          }
+        },
+        {
+          "id": 2739,
+          "prob": 0.06920886184498475,
+          "name": "carrot fries",
+          "foodFamily": [
+            {
+              "id": 8,
+              "name": "vegetables"
+            },
+            {
+              "id": 11,
+              "name": "fried food"
+            }
+          ],
+          "foodType": {
+            "id": 1,
+            "name": "food"
+          },
+          "subclasses": [
+            {
+              "id": 2738,
+              "prob": 0.06920886184498475,
+              "name": "roasted carrot",
+              "foodFamily": [
+                {
+                  "id": 8,
+                  "name": "vegetables"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 90
+              }
+            },
+            {
+              "id": 1236,
+              "prob": 0.06920886184498475,
+              "name": "carrot",
+              "foodFamily": [
+                {
+                  "id": 8,
+                  "name": "vegetables"
+                }
+              ],
+              "foodType": {
+                "id": 2,
+                "name": "ingredients"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 82
+              }
+            }
+          ],
+          "hasNutriScore": true,
+          "nutri_score": {
+            "nutri_score_category": "A",
+            "nutri_score_standardized": 90
+          }
+        },
+        {
+          "id": 2732,
+          "prob": 0.06771810689053318,
+          "name": "parsnip fries",
+          "foodFamily": [
+            {
+              "id": 8,
+              "name": "vegetables"
+            },
+            {
+              "id": 11,
+              "name": "fried food"
+            }
+          ],
+          "foodType": {
+            "id": 1,
+            "name": "food"
+          },
+          "subclasses": [
+            {
+              "id": 1221,
+              "prob": 0.06771810689053318,
+              "name": "parsnip",
+              "foodFamily": [
+                {
+                  "id": 8,
+                  "name": "vegetables"
+                }
+              ],
+              "foodType": {
+                "id": 2,
+                "name": "ingredients"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 86
+              }
+            },
+            {
+              "id": 2733,
+              "prob": 0.06771810689053318,
+              "name": "baked parsnip",
+              "foodFamily": [
+                {
+                  "id": 8,
+                  "name": "vegetables"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 90
+              }
+            }
+          ],
+          "hasNutriScore": true,
+          "nutri_score": {
+            "nutri_score_category": "A",
+            "nutri_score_standardized": 90
+          }
+        }
+      ],
+      "contained_bbox": {
+        "x": 483,
+        "y": 120,
+        "w": 117,
+        "h": 145
+      },
+      "polygon": [
+        552,
+        120,
+        552,
+        121,
+        551,
+        122,
+        544,
+        122,
+        543,
+        123,
+        538,
+        123,
+        537,
+        124,
+        532,
+        124,
+        531,
+        125,
+        522,
+        125,
+        522,
+        126,
+        521,
+        127,
+        515,
+        127,
+        514,
+        128,
+        512,
+        128,
+        511,
+        129,
+        508,
+        129,
+        507,
+        130,
+        505,
+        130,
+        505,
+        131,
+        501,
+        135,
+        499,
+        135,
+        499,
+        136,
+        496,
+        139,
+        494,
+        139,
+        493,
+        140,
+        492,
+        140,
+        492,
+        141,
+        491,
+        142,
+        490,
+        142,
+        487,
+        145,
+        487,
+        147,
+        486,
+        148,
+        485,
+        148,
+        485,
+        151,
+        484,
+        152,
+        484,
+        176,
+        483,
+        177,
+        483,
+        181,
+        484,
+        182,
+        484,
+        186,
+        485,
+        187,
+        485,
+        188,
+        486,
+        188,
+        488,
+        190,
+        488,
+        191,
+        490,
+        193,
+        490,
+        194,
+        491,
+        194,
+        492,
+        195,
+        492,
+        196,
+        495,
+        199,
+        495,
+        201,
+        496,
+        201,
+        500,
+        205,
+        500,
+        206,
+        501,
+        206,
+        505,
+        210,
+        505,
+        211,
+        506,
+        211,
+        510,
+        215,
+        510,
+        216,
+        511,
+        216,
+        513,
+        218,
+        514,
+        218,
+        515,
+        219,
+        516,
+        219,
+        517,
+        220,
+        517,
+        221,
+        518,
+        222,
+        518,
+        223,
+        519,
+        224,
+        519,
+        226,
+        520,
+        227,
+        520,
+        229,
+        521,
+        229,
+        522,
+        230,
+        522,
+        232,
+        523,
+        233,
+        523,
+        244,
+        522,
+        245,
+        522,
+        252,
+        521,
+        253,
+        520,
+        253,
+        520,
+        262,
+        521,
+        262,
+        522,
+        263,
+        527,
+        263,
+        528,
+        264,
+        529,
+        264,
+        530,
+        263,
+        538,
+        263,
+        539,
+        262,
+        542,
+        262,
+        543,
+        261,
+        548,
+        261,
+        548,
+        260,
+        549,
+        259,
+        558,
+        259,
+        559,
+        258,
+        569,
+        258,
+        570,
+        259,
+        596,
+        259,
+        598,
+        257,
+        598,
+        250,
+        599,
+        249,
+        599,
+        233,
+        598,
+        232,
+        598,
+        220,
+        599,
+        219,
+        599,
+        213,
+        598,
+        212,
+        598,
+        198,
+        599,
+        197,
+        599,
+        163,
+        598,
+        162,
+        598,
+        137,
+        599,
+        136,
+        599,
+        132,
+        598,
+        131,
+        598,
+        127,
+        597,
+        126,
+        597,
+        125,
+        596,
+        124,
+        592,
+        124,
+        591,
+        123,
+        585,
+        123,
+        584,
+        122,
+        582,
+        122,
+        581,
+        121,
+        581,
+        120
+      ],
+      "food_item_position": 2,
+      "center": {
+        "x": 541,
+        "y": 192
+      }
+    },
+    {
+      "recognition_results": [
+        {
+          "id": 1513,
+          "prob": 0.3158439141779177,
+          "name": "yogurt",
+          "foodFamily": [
+            {
+              "id": 3,
+              "name": "dairy products"
+            }
+          ],
+          "foodType": {
+            "id": 1,
+            "name": "food"
+          },
+          "subclasses": [
+            {
+              "id": 2691,
+              "prob": 0.3158439141779177,
+              "name": "sweetened liquid yogurt",
+              "foodFamily": [
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                },
+                {
+                  "id": 18,
+                  "name": "beverage"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 77
+              }
+            },
+            {
+              "id": 2692,
+              "prob": 0.3158439141779177,
+              "name": "flavored liquid yogurt",
+              "foodFamily": [
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                },
+                {
+                  "id": 18,
+                  "name": "beverage"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 73
+              }
+            },
+            {
+              "id": 2149,
+              "prob": 0.3158439141779177,
+              "name": "yakult probiotic drink",
+              "foodFamily": [
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                },
+                {
+                  "id": 18,
+                  "name": "beverage"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 73
+              }
+            },
+            {
+              "id": 2693,
+              "prob": 0.3158439141779177,
+              "name": "natural kefir",
+              "foodFamily": [
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 77
+              }
+            },
+            {
+              "id": 1866,
+              "prob": 0.3158439141779177,
+              "name": "probiotic yogurt drink",
+              "foodFamily": [
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                },
+                {
+                  "id": 18,
+                  "name": "beverage"
+                }
+              ],
+              "foodType": {
+                "id": 5,
+                "name": "drinks"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 73
+              }
+            },
+            {
+              "id": 2574,
+              "prob": 0.3158439141779177,
+              "name": "skimmed yogurt",
+              "foodFamily": [
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 77
+              }
+            },
+            {
+              "id": 2575,
+              "prob": 0.3158439141779177,
+              "name": "flavoured yogurt",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                },
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 77
+              }
+            },
+            {
+              "id": 2576,
+              "prob": 0.3158439141779177,
+              "name": "natural yogurt",
+              "foodFamily": [
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 77
+              }
+            },
+            {
+              "id": 2577,
+              "prob": 0.3158439141779177,
+              "name": "greek yogurt",
+              "foodFamily": [
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 81
+              }
+            },
+            {
+              "id": 363,
+              "prob": 0.15935815067243084,
+              "name": "frozen yogurt",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                },
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 77
+              }
+            }
+          ],
+          "hasNutriScore": true,
+          "nutri_score": {
+            "nutri_score_category": "A",
+            "nutri_score_standardized": 77
+          }
+        },
+        {
+          "id": 881,
+          "prob": 0.18693094270866206,
+          "name": "sweetened curd",
+          "foodFamily": [
+            {
+              "id": 2,
+              "name": "dessert/sweets"
+            },
+            {
+              "id": 3,
+              "name": "dairy products"
+            }
+          ],
+          "foodType": {
+            "id": 1,
+            "name": "food"
+          },
+          "subclasses": [
+            {
+              "id": 2542,
+              "prob": 0.18693094270866206,
+              "name": "unsweetened plain curd",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                },
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 73
+              }
+            }
+          ],
+          "hasNutriScore": true,
+          "nutri_score": {
+            "nutri_score_category": "B",
+            "nutri_score_standardized": 72
+          }
+        },
+        {
+          "id": 1527,
+          "prob": 0.1734367026942982,
+          "name": "dark chocolate",
+          "foodFamily": [
+            {
+              "id": 2,
+              "name": "dessert/sweets"
+            }
+          ],
+          "foodType": {
+            "id": 1,
+            "name": "food"
+          },
+          "subclasses": [
+            {
+              "id": 112,
+              "prob": 0.1734367026942982,
+              "name": "chocolates",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 73
+              }
+            },
+            {
+              "id": 801,
+              "prob": 0.1734367026942982,
+              "name": "white chocolate",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 73
+              }
+            },
+            {
+              "id": 800,
+              "prob": 0.1734367026942982,
+              "name": "milk chocolate",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 73
+              }
+            },
+            {
+              "id": 1837,
+              "prob": 0.1734367026942982,
+              "name": "chocolate",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 73
+              }
+            }
+          ],
+          "hasNutriScore": true,
+          "nutri_score": {
+            "nutri_score_category": "A",
+            "nutri_score_standardized": 73
+          }
+        },
+        {
+          "id": 2082,
+          "prob": 0.1644302897466912,
+          "name": "cream dessert",
+          "foodFamily": [
+            {
+              "id": 2,
+              "name": "dessert/sweets"
+            },
+            {
+              "id": 3,
+              "name": "dairy products"
+            }
+          ],
+          "foodType": {
+            "id": 1,
+            "name": "food"
+          },
+          "subclasses": [
+            {
+              "id": 837,
+              "prob": 0.1644302897466912,
+              "name": "cream brioche",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                },
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "C",
+                "nutri_score_standardized": 66
+              }
+            },
+            {
+              "id": 2186,
+              "prob": 0.1644302897466912,
+              "name": "tin loaf",
+              "foodFamily": [
+                {
+                  "id": 10,
+                  "name": "bread"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "B",
+                "nutri_score_standardized": 70
+              }
+            },
+            {
+              "id": 1035,
+              "prob": 0.1644302897466912,
+              "name": "waffles with cream",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                },
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "C",
+                "nutri_score_standardized": 66
+              }
+            },
+            {
+              "id": 2059,
+              "prob": 0.1644302897466912,
+              "name": "point cream cake",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                },
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "D",
+                "nutri_score_standardized": 52
+              }
+            },
+            {
+              "id": 82,
+              "prob": 0.1644302897466912,
+              "name": "strawberries and cream",
+              "foodFamily": [
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                },
+                {
+                  "id": 6,
+                  "name": "fruit"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 84
+              }
+            },
+            {
+              "id": 3032,
+              "prob": 0.1644302897466912,
+              "name": "brioche",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 73
+              }
+            },
+            {
+              "id": 2010,
+              "prob": 0.1644302897466912,
+              "name": "cream puff with whipped cream",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                },
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "C",
+                "nutri_score_standardized": 63
+              }
+            },
+            {
+              "id": 540,
+              "prob": 0.1644302897466912,
+              "name": "strawberry shortcake",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                },
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                },
+                {
+                  "id": 6,
+                  "name": "fruit"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "C",
+                "nutri_score_standardized": 57
+              }
+            }
+          ],
+          "hasNutriScore": true,
+          "nutri_score": {
+            "nutri_score_category": "A",
+            "nutri_score_standardized": 73
+          }
+        },
+        {
+          "id": 363,
+          "prob": 0.15935815067243084,
+          "name": "frozen yogurt",
+          "foodFamily": [
+            {
+              "id": 2,
+              "name": "dessert/sweets"
+            },
+            {
+              "id": 3,
+              "name": "dairy products"
+            }
+          ],
+          "foodType": {
+            "id": 1,
+            "name": "food"
+          },
+          "subclasses": [
+            {
+              "id": 1991,
+              "prob": 0.15935815067243084,
+              "name": "chocolate covered ice cream",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 73
+              }
+            },
+            {
+              "id": 3026,
+              "prob": 0.15935815067243084,
+              "name": "light ice cream",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                },
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 77
+              }
+            },
+            {
+              "id": 3027,
+              "prob": 0.15935815067243084,
+              "name": "strawberry ice cream",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                },
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 77
+              }
+            },
+            {
+              "id": 3028,
+              "prob": 0.15935815067243084,
+              "name": "chocolate ice cream",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                },
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "C",
+                "nutri_score_standardized": 63
+              }
+            },
+            {
+              "id": 3029,
+              "prob": 0.15935815067243084,
+              "name": "vanilla ice cream",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                },
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "C",
+                "nutri_score_standardized": 63
+              }
+            },
+            {
+              "id": 243,
+              "prob": 0.15935815067243084,
+              "name": "ice cream",
+              "foodFamily": [
+                {
+                  "id": 2,
+                  "name": "dessert/sweets"
+                },
+                {
+                  "id": 3,
+                  "name": "dairy products"
+                }
+              ],
+              "foodType": {
+                "id": 1,
+                "name": "food"
+              },
+              "hasNutriScore": true,
+              "nutri_score": {
+                "nutri_score_category": "A",
+                "nutri_score_standardized": 73
+              }
+            }
+          ],
+          "hasNutriScore": true,
+          "nutri_score": {
+            "nutri_score_category": "A",
+            "nutri_score_standardized": 77
+          }
+        }
+      ],
+      "contained_bbox": {
+        "x": 420,
+        "y": 408,
+        "w": 110,
+        "h": 146
+      },
+      "polygon": [
+        465,
+        408,
+        463,
+        410,
+        463,
+        412,
+        461,
+        414,
+        460,
+        414,
+        459,
+        415,
+        455,
+        415,
+        455,
+        417,
+        454,
+        418,
+        453,
+        418,
+        452,
+        419,
+        450,
+        419,
+        450,
+        421,
+        448,
+        423,
+        447,
+        423,
+        446,
+        424,
+        445,
+        424,
+        444,
+        425,
+        444,
+        426,
+        441,
+        429,
+        440,
+        429,
+        439,
+        430,
+        439,
+        432,
+        438,
+        433,
+        438,
+        434,
+        437,
+        435,
+        437,
+        437,
+        436,
+        438,
+        435,
+        438,
+        434,
+        439,
+        434,
+        441,
+        433,
+        442,
+        433,
+        443,
+        432,
+        444,
+        432,
+        446,
+        431,
+        447,
+        430,
+        447,
+        430,
+        449,
+        429,
+        450,
+        429,
+        452,
+        428,
+        453,
+        428,
+        456,
+        427,
+        457,
+        427,
+        458,
+        426,
+        459,
+        425,
+        459,
+        425,
+        462,
+        424,
+        463,
+        424,
+        466,
+        423,
+        467,
+        423,
+        473,
+        422,
+        474,
+        422,
+        488,
+        421,
+        489,
+        420,
+        489,
+        420,
+        516,
+        421,
+        516,
+        422,
+        517,
+        422,
+        541,
+        423,
+        542,
+        423,
+        543,
+        424,
+        544,
+        424,
+        546,
+        425,
+        547,
+        427,
+        547,
+        428,
+        546,
+        429,
+        546,
+        429,
+        545,
+        430,
+        544,
+        434,
+        544,
+        435,
+        543,
+        442,
+        543,
+        443,
+        544,
+        449,
+        544,
+        450,
+        545,
+        450,
+        546,
+        454,
+        546,
+        455,
+        547,
+        458,
+        547,
+        459,
+        548,
+        468,
+        548,
+        469,
+        549,
+        476,
+        549,
+        477,
+        550,
+        477,
+        551,
+        478,
+        551,
+        479,
+        552,
+        487,
+        552,
+        488,
+        553,
+        489,
+        553,
+        490,
+        552,
+        497,
+        552,
+        498,
+        551,
+        498,
+        550,
+        500,
+        548,
+        502,
+        548,
+        504,
+        546,
+        504,
+        545,
+        505,
+        544,
+        506,
+        544,
+        507,
+        543,
+        507,
+        542,
+        508,
+        541,
+        508,
+        540,
+        510,
+        538,
+        512,
+        538,
+        514,
+        536,
+        514,
+        534,
+        515,
+        533,
+        516,
+        533,
+        518,
+        531,
+        518,
+        530,
+        520,
+        528,
+        521,
+        528,
+        522,
+        527,
+        522,
+        525,
+        523,
+        524,
+        523,
+        523,
+        525,
+        521,
+        526,
+        521,
+        526,
+        519,
+        527,
+        518,
+        527,
+        515,
+        528,
+        514,
+        528,
+        510,
+        529,
+        509,
+        529,
+        478,
+        528,
+        477,
+        528,
+        439,
+        527,
+        438,
+        527,
+        434,
+        526,
+        433,
+        525,
+        433,
+        524,
+        432,
+        524,
+        430,
+        523,
+        429,
+        522,
+        429,
+        521,
+        428,
+        519,
+        428,
+        517,
+        426,
+        517,
+        425,
+        515,
+        425,
+        514,
+        424,
+        513,
+        424,
+        512,
+        423,
+        509,
+        423,
+        508,
+        422,
+        507,
+        422,
+        506,
+        421,
+        506,
+        420,
+        505,
+        420,
+        504,
+        419,
+        503,
+        419,
+        502,
+        418,
+        499,
+        418,
+        498,
+        417,
+        497,
+        417,
+        496,
+        416,
+        496,
+        415,
+        495,
+        415,
+        494,
+        414,
+        493,
+        414,
+        492,
+        413,
+        488,
+        413,
+        487,
+        412,
+        483,
+        412,
+        482,
+        411,
+        482,
+        410,
+        479,
+        410,
+        478,
+        409,
+        475,
+        409,
+        474,
+        408
+      ],
+      "food_item_position": 3,
+      "center": {
+        "x": 475,
+        "y": 481
+      }
+    }
+  ],
+  "model_versions": {
+    "drinks": "v1.0",
+    "foodgroups": "v1.0",
+    "foodType": "v1.0",
+    "foodrec": "v1.0",
+    "ingredients": "v1.0",
+    "segmentation": "v1.0",
+    "ontology": "v1.0"
+  },
+  "foodType": {
+    "id": 5,
+    "name": "drinks"
+  },
+  "foodFamily": [
+    {
+      "id": 1,
+      "name": "meat",
+      "prob": 0.72119140625
+    }
+  ],
+  "processed_image_size": {
+    "height": 800,
+    "width": 600
+  },
+  "occasion": "lunch",
+  "occasion_info": {
+    "id": null,
+    "translation": "lunch"
+  }
+}

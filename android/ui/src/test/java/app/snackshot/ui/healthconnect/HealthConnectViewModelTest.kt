@@ -129,18 +129,19 @@ class HealthConnectViewModelTest {
     }
 
     @Test
-    fun `disconnect gives up access and starts the next connect from scratch`() = runTest(dispatcher) {
-        store.value.value = HealthConnectState(choice = HealthConnectChoice.CONNECTED, changesToken = "t")
-        gateway.permissions = HealthPermission.entries.toSet()
-        val vm = viewModel()
-        assertEquals(HealthConnectView.CONNECTED, vm.state.value.view)
+    fun `disconnect stops syncing, leaves the permissions to Health Connect, and starts the next connect from scratch`() =
+        runTest(dispatcher) {
+            store.value.value = HealthConnectState(choice = HealthConnectChoice.CONNECTED, changesToken = "t")
+            gateway.permissions = HealthPermission.entries.toSet()
+            val vm = viewModel()
+            assertEquals(HealthConnectView.CONNECTED, vm.state.value.view)
 
-        vm.disconnect()
-        advanceUntilIdle()
+            vm.disconnect()
+            advanceUntilIdle()
 
-        assertTrue(gateway.permissions.isEmpty())
-        assertEquals(HealthConnectChoice.LOCAL_ONLY, store.value.value.choice)
-        assertNull(store.value.value.changesToken)
-        assertEquals(HealthConnectView.NOT_CONNECTED, vm.state.value.view)
-    }
+            assertEquals("Health Connect's one-time revoke is never triggered", HealthPermission.entries.toSet(), gateway.permissions)
+            assertEquals(HealthConnectChoice.LOCAL_ONLY, store.value.value.choice)
+            assertNull(store.value.value.changesToken)
+            assertEquals(HealthConnectView.NOT_CONNECTED, vm.state.value.view)
+        }
 }

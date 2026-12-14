@@ -78,8 +78,10 @@ interface HealthConnectGateway {
 
     suspend fun changes(token: String): RemoteChanges
 
-    /** Disconnect: Snackshot gives up its Health Connect permissions. Data already there stays. */
-    suspend fun revokeAll()
+    // No "revoke all permissions": Health Connect's revokeAllPermissions() only marks them one-time
+    // and revokes them a minute after the app leaves the screen, also after a reconnect in between,
+    // and on Android 17 it can leave the health app-op blocked after a later grant. Access is
+    // removed in Health Connect itself.
 }
 
 /** What the user chose for Health Connect (S-10, Settings). */

@@ -21,6 +21,8 @@ import app.snackshot.domain.nutrition.CalorieRange
 import app.snackshot.domain.nutrition.NutritionGoals
 import app.snackshot.domain.sync.HealthConnectSync
 import app.snackshot.ui.FakeAccess
+import app.snackshot.ui.FakeCustomFoods
+import app.snackshot.ui.FakeEntryMethods
 import app.snackshot.ui.FakeGoals
 import app.snackshot.ui.FakeHealthConnectGateway
 import app.snackshot.ui.FakeHealthConnectStore
@@ -41,6 +43,7 @@ import app.snackshot.ui.assertActionsAccessible
 import app.snackshot.ui.capture.CameraViewModel
 import app.snackshot.ui.capture.RecognitionViewModel
 import app.snackshot.ui.dashboard.DashboardViewModel
+import app.snackshot.ui.food.MyFoodsViewModel
 import app.snackshot.ui.goals.GoalDetailViewModel
 import app.snackshot.ui.goals.NutritionPreferencesViewModel
 import app.snackshot.ui.healthconnect.HealthConnectSyncCoordinator
@@ -105,7 +108,7 @@ class NavigationTest {
                     tmpDir(),
                 ),
                 MealDeleter(meals), hcStore, FakeSyncProgress(), FakeTrialNotices(),
-                PictureReporter(FakeAccess(), FakePendingReports()),
+                PictureReporter(FakeAccess(), FakePendingReports()), FakeEntryMethods(),
             ) {
                 TEST_ZONE
             }
@@ -113,7 +116,7 @@ class NavigationTest {
 
         @Composable
         override fun quickAdd(): QuickAddViewModel = viewModel {
-            QuickAddViewModel(createSavedStateHandle(), MealSaver(meals, clock), clock, FakePendingMeals()) { TEST_ZONE }
+            QuickAddViewModel(createSavedStateHandle(), MealSaver(meals, clock), clock, FakePendingMeals(), FakeCustomFoods()) { TEST_ZONE }
         }
 
         @Composable
@@ -171,9 +174,11 @@ class NavigationTest {
                 { app.snackshot.domain.meal.RetentionReport(0, 0, 0, 0) },
                 FakePhotoStorage(),
                 {},
-                FakeHealthConnectGateway(),
             )
         }
+
+        @Composable
+        override fun myFoods(): MyFoodsViewModel = viewModel { MyFoodsViewModel(FakeCustomFoods()) }
 
         @Composable
         override fun history(): HistoryViewModel = viewModel {
@@ -228,7 +233,7 @@ class NavigationTest {
     fun `Settings opens Privacy details without the bottom bar`() {
         launch(welcomeCompleted = true)
         tab("Settings").performClick()
-        compose.onNodeWithText("Privacy details").performClick()
+        compose.onNodeWithText("Privacy details").performScrollTo().performClick()
         compose.onNodeWithText("Your data stays on your phone").assertIsDisplayed()
         compose.onNodeWithText("Dashboard").assertDoesNotExist()
         compose.onNodeWithText("Got it").performScrollTo().performClick()
@@ -243,7 +248,9 @@ class NavigationTest {
             substring = true,
         ).performCustomAccessibilityActionWithLabel("Switch to Manual add")
         compose.onNodeWithContentDescription("Manual add", substring = true).performClick()
-        compose.onNodeWithText("Log calories and macros you already know. No photo or search needed.").assertIsDisplayed()
+        compose.onNodeWithText(
+            "Log calories and macros you already know, or a food you saved to My foods. No photo needed.",
+        ).assertIsDisplayed()
         compose.onNodeWithText("Dashboard").assertDoesNotExist()
 
         compose.onNodeWithText("Name").performTextInput("Protein bar")

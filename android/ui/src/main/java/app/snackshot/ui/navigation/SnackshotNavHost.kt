@@ -45,6 +45,7 @@ import app.snackshot.ui.access.AiAccessSheet
 import app.snackshot.ui.capture.CameraRoute as CameraScreenRoute
 import app.snackshot.ui.capture.RecognitionRoute as RecognitionScreenRoute
 import app.snackshot.ui.dashboard.DashboardRoute as DashboardScreenRoute
+import app.snackshot.ui.food.MyFoodsScreenRoute
 import app.snackshot.ui.goals.GoalDetailRoute as GoalDetailScreenRoute
 import app.snackshot.ui.goals.NutritionPreferencesRoute as NutritionPreferencesScreenRoute
 import app.snackshot.ui.healthconnect.HealthConnectRoute as HealthConnectScreenRoute
@@ -53,6 +54,7 @@ import app.snackshot.ui.home.HomeRoute
 import app.snackshot.ui.privacy.PrivacyDetailsScreen
 import app.snackshot.ui.quickadd.QuickAddRoute as QuickAddScreenRoute
 import app.snackshot.ui.review.MealReviewRoute as MealReviewScreenRoute
+import app.snackshot.ui.settings.AppLanguageScreenRoute
 import app.snackshot.ui.settings.DeleteAllDialog
 import app.snackshot.ui.settings.DeleteState
 import app.snackshot.ui.settings.RecognitionLocaleScreenRoute
@@ -170,8 +172,8 @@ fun SnackshotNavHost(
                 }
                 CameraScreenRoute(
                     viewModel = viewModels.camera(),
-                    onCaptured = { file ->
-                        navController.navigate(RecognitionRoute(MealSource.PHOTO.name, capturePath = file.path)) {
+                    onCaptured = { file, crop ->
+                        navController.navigate(RecognitionRoute(MealSource.PHOTO.name, capturePath = file.path, crop = crop?.encode())) {
                             popUpTo<CameraRoute> { inclusive = true }
                         }
                     },
@@ -247,6 +249,8 @@ fun SnackshotNavHost(
                 )
             }
             composable<ThemeRoute> { ThemeScreenRoute(viewModels.preferences(), onBack = { navController.popBackStack() }) }
+            composable<LanguageRoute> { AppLanguageScreenRoute(onBack = { navController.popBackStack() }) }
+            composable<MyFoodsRoute> { MyFoodsScreenRoute(viewModels.myFoods(), onBack = { navController.popBackStack() }) }
             composable<RetentionRoute> { RetentionScreenRoute(viewModels.preferences(), onBack = { navController.popBackStack() }) }
             composable<RecognitionLocaleRoute> {
                 RecognitionLocaleScreenRoute(viewModels.preferences(), onBack = { navController.popBackStack() })
@@ -299,6 +303,8 @@ fun SnackshotNavHost(
                     preferences = preferences,
                     recognitionLocale = recognitionLocale,
                     onRetention = { navController.navigate(RetentionRoute) },
+                    onMyFoods = { navController.navigate(MyFoodsRoute) },
+                    onLanguage = { navController.navigate(LanguageRoute) },
                     onTheme = { navController.navigate(ThemeRoute) },
                     onRecognitionLocale = { navController.navigate(RecognitionLocaleRoute) },
                     onDeleteAll = { confirmDelete = true },

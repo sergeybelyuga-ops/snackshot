@@ -68,6 +68,8 @@ data class MealDraft(
     val originalName: String = name,
     /** The saved meal this draft edits, or null for a new meal. */
     val editing: MealEntry? = null,
+    /** A mixed plate's foods (two or more); [basis] is the total of the included ones. Empty otherwise. */
+    val items: List<PlateItem> = emptyList(),
 ) {
     init {
         require(basis != null || source == MealSource.QUICK_ADD) { "An AI draft needs the estimate as its basis" }
@@ -107,8 +109,29 @@ data class MealDraft(
     /** Sets the values the user typed. Null fields fall back to the scaled basis. */
     fun withOverrides(overrides: NutritionValues) = copy(overrides = overrides)
 
-    /** S-07 Reset: back to the recognized name, grams, and values. */
-    fun reset() = copy(name = originalName, grams = basis?.grams, overrides = NutritionValues.EMPTY)
+    /**
+     * Ticks or unticks a food of a mixed plate. The meal becomes the total of the included foods,
+     * keeping the user's scale of the portion; the name follows the foods unless the user changed
+     * it. The last included food can't be unticked.
+     */
+    fun withItem(index: Int, included: Boolean): MealDraft {
+        if (index !in items.indices || items[index].included == included) return this
+        val next = items.mapIndexed { i, item -> if (i == index) item.copy(included = included) else item }
+        val kept = next.filter { it.included }
+        if (kept.isEmpty()) return this
+        val newBasis = Portion(kept.sumOf { it.grams }, PlateItem.totalOf(kept))
+        val scale = basis?.let { b -> grams?.takeIf { it.isFinite() && it > 0.0 }?.let { it / b.grams } } ?: 1.0
+        val autoName = name.trim() == PlateItem.nameOf(items.filter { it.included })
+        return copy(items = next, basis = newBasis, grams = newBasis.grams * scale, name = if (autoName) PlateItem.nameOf(kept) else name)
+    }
+
+    /** S-07 Reset: back to the recognized name, grams, and values, with every food of the plate. */
+    fun reset(): MealDraft {
+        if (items.isEmpty()) return copy(name = originalName, grams = basis?.grams, overrides = NutritionValues.EMPTY)
+        val all = items.map { it.copy(included = true) }
+        val full = Portion(all.sumOf { it.grams }, PlateItem.totalOf(all))
+        return copy(name = originalName, grams = full.grams, basis = full, overrides = NutritionValues.EMPTY, items = all)
+    }
 
     fun problems(): List<DraftProblem> = buildList {
         val trimmed = name.trim()
@@ -171,6 +194,7 @@ data class MealDraft(
             zoneOffset: ZoneOffset,
             mealType: MealType,
             imageRef: String?,
+            items: List<PlateItem> = emptyList(),
         ): MealDraft {
             require(source.isAiRecognition) { "Estimates come from photo or gallery recognition" }
             return MealDraft(
@@ -183,6 +207,7 @@ data class MealDraft(
                 basis = Portion(estimate.grams, estimate.values),
                 imageRef = imageRef,
                 confidence = estimate.confidence,
+                items = items,
             )
         }
 

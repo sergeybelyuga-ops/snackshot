@@ -201,4 +201,69 @@ class MealDraftTest {
     fun `quick add cannot be built as an AI result`() {
         assertThrows<IllegalArgumentException> { MealDraft.fromEstimate(MealSource.QUICK_ADD, salad, eatenAt, zone, MealType.LUNCH, null) }
     }
+
+    private val egg = PlateItem("fried egg", 126.4, NutritionValues(298.8, 13.8, 0.8, 26.4))
+    private val bacon = PlateItem("bacon meat", 30.0, NutritionValues(140.4, 10.2, 0.5, 10.5))
+    private val lettuce = PlateItem("lettuce", 150.0, NutritionValues(25.5, 1.8, 4.9, 0.4))
+
+    private fun plate(): MealDraft {
+        val items = listOf(egg, bacon, lettuce)
+        return MealDraft.fromEstimate(
+            MealSource.PHOTO,
+            NutritionEstimate(PlateItem.nameOf(items), items.sumOf { it.grams }, PlateItem.totalOf(items), 0.76),
+            eatenAt,
+            zone,
+            MealType.BREAKFAST,
+            imageRef = "meal-images/p.jpg",
+            items = items,
+        )
+    }
+
+    @Test
+    fun `a mixed plate is named after its foods and totals them`() {
+        val d = plate()
+        assertEquals("Fried egg, bacon meat, lettuce", d.name)
+        assertEquals(306.4, d.grams!!, 0.001)
+        assertEquals(464.7, d.values.energyKcal!!, 0.001)
+    }
+
+    @Test
+    fun `unticking a food takes it out, keeps the user's scale, and reset brings it back`() {
+        val doubled = plate().withGrams(612.8)
+
+        val noLettuce = doubled.withItem(2, included = false)
+
+        assertEquals("Fried egg, bacon meat", noLettuce.name)
+        assertEquals(2 * 156.4, noLettuce.grams!!, 0.001)
+        assertEquals(2 * 439.2, noLettuce.values.energyKcal!!, 0.001)
+        assertEquals(MealEdit.NAME_CHANGED, noLettuce.edit)
+
+        val reset = noLettuce.reset()
+        assertEquals(plate(), reset)
+    }
+
+    @Test
+    fun `a name the user typed stays, and the last food can't be unticked`() {
+        val named = plate().withName("Breakfast plate").withItem(1, included = false)
+        assertEquals("Breakfast plate", named.name)
+
+        val one = plate().withItem(1, false).withItem(2, false)
+        assertEquals(one, one.withItem(0, false))
+        assertEquals("Fried egg", one.name)
+    }
+
+    @Test
+    fun `a value one food lacks is unknown for the plate`() {
+        val total = PlateItem.totalOf(listOf(egg, bacon.copy(values = NutritionValues(energyKcal = 140.4))))
+        assertEquals(439.2, total.energyKcal!!, 0.001)
+        assertNull(total.proteinGrams)
+    }
+
+    @Test
+    fun `a long plate name keeps the foods that fit`() {
+        val items = (1..12).map { PlateItem("food number $it", 10.0, NutritionValues(energyKcal = 1.0)) }
+        val name = PlateItem.nameOf(items)
+        assertTrue(name.length <= MealDraft.MAX_NAME_LENGTH)
+        assertTrue(name.startsWith("Food number 1, food number 2"))
+    }
 }
