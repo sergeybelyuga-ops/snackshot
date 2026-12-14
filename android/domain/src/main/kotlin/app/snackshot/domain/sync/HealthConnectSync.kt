@@ -72,6 +72,10 @@ class HealthConnectSync(
             SyncOutcome.Done(uploaded, deleted, imported, removed, readAllowed)
         } catch (e: CancellationException) {
             throw e
+        } catch (_: SecurityException) {
+            // Access was taken away between the permission check and the write (or Android blocks
+            // it although the permission shows as granted): the user has to allow it again.
+            SyncOutcome.PermissionRevoked
         } catch (e: Exception) {
             SyncOutcome.Failed(e)
         }

@@ -623,7 +623,8 @@
     <string name="hc_manage">Управлять в Health Connect</string>
     <string name="hc_disconnect_action">Отключить Health Connect</string>
     <string name="hc_disconnect_title">Отключить Health Connect?</string>
-    <string name="hc_disconnect_text">Приёмы пищи останутся на устройстве. Snackshot прекратит синхронизацию с Health Connect и откажется от доступа. Приёмы пищи, уже сохранённые в Health Connect, не удаляются.</string>
+    <string name="hc_disconnect_text">Приёмы пищи останутся на устройстве. Snackshot прекратит синхронизацию с Health Connect. Приёмы пищи, уже сохранённые в Health Connect, не удаляются. Чтобы убрать и доступ Snackshot, используйте «Убрать доступ в Health Connect».</string>
+    <string name="hc_remove_access">Убрать доступ в Health Connect</string>
     <string name="hc_disconnect">Отключить</string>
 
     <!-- S-16 Theme, Image retention, language, S-17 Delete all data -->
@@ -676,7 +677,7 @@
     <string name="settings_delete_title_short">Удалить все данные</string>
     <string name="settings_delete_support">Приёмы пищи, фото, цели и настройки на этом телефоне и ваша запись доступа к ИИ</string>
     <string name="settings_delete_title">Удалить все данные?</string>
-    <string name="settings_delete_text">Ваши приёмы пищи, фото, цели и настройки будут удалены с этого телефона, а запись доступа к ИИ — из сервиса Snackshot. Использованные бесплатные снимки не обнуляются. Приёмы пищи, уже переданные в Google Health Connect, останутся там; Snackshot перестанет их передавать. Это действие нельзя отменить.</string>
+    <string name="settings_delete_text">Ваши приёмы пищи, фото, цели и настройки будут удалены с этого телефона, а запись доступа к ИИ — из сервиса Snackshot. Использованные бесплатные снимки не обнуляются. Приёмы пищи, уже переданные в Google Health Connect, останутся там; Snackshot перестанет их передавать. При желании уберите его доступ в Health Connect. Это действие нельзя отменить.</string>
     <string name="settings_delete_action">Удалить</string>
     <string name="settings_delete_working">Удаление…</string>
     <string name="settings_delete_failed">Не удалось связаться с сервисом Snackshot. Ничего не удалено. Проверьте подключение и попробуйте ещё раз.</string>

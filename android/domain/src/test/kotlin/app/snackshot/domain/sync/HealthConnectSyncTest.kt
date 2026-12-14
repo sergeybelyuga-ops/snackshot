@@ -78,6 +78,16 @@ class HealthConnectSyncTest {
     }
 
     @Test
+    fun `a write Android refuses although the permission shows as granted is reported as access turned off`() {
+        connect()
+        runBlocking { local.save(meal("a")) }
+        gateway.denyWrites = true
+
+        assertEquals(SyncOutcome.PermissionRevoked, outcome())
+        assertEquals(SyncStatus.PENDING_UPSERT, runBlocking { local.get(MealId("a")) }!!.status)
+    }
+
+    @Test
     fun `saved meals are upserted with their client record id and version, and edits raise the version`() {
         connect()
         runBlocking { local.save(meal("a")) }
@@ -215,6 +225,7 @@ class HealthConnectSyncTest {
         var upserts = 0
         var deletes = 0
         var failUpsert = false
+        var denyWrites = false
         var expireToken = false
 
         override fun availability() = available
@@ -223,6 +234,7 @@ class HealthConnectSyncTest {
 
         override suspend fun upsert(records: List<NutritionUpload>): List<String> {
             if (failUpsert) error("Health Connect is busy")
+            if (denyWrites) throw SecurityException("Caller requires android.permission.health.WRITE_NUTRITION")
             upserts += records.size
             records.forEach { r ->
                 val existing = this.records[r.clientRecordId]
@@ -265,10 +277,6 @@ class HealthConnectSyncTest {
             val deleted = pendingDeletions.toList()
             pendingDeletions.clear()
             return RemoteChanges(emptyList(), deleted, "$token+", hasMore = false, tokenExpired = false)
-        }
-
-        override suspend fun revokeAll() {
-            permissions = emptySet()
         }
     }
 

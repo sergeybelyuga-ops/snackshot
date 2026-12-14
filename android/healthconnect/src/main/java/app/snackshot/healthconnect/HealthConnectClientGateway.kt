@@ -80,8 +80,6 @@ class HealthConnectClientGateway(private val context: Context) : HealthConnectGa
         )
     }
 
-    override suspend fun revokeAll() = client.permissionController.revokeAllPermissions()
-
     private fun NutritionUpload.toRecord() = NutritionRecord(
         startTime = eatenAt,
         startZoneOffset = zoneOffset,

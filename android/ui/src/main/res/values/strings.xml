@@ -609,7 +609,8 @@
     <string name="hc_manage">Manage in Health Connect</string>
     <string name="hc_disconnect_action">Disconnect Health Connect</string>
     <string name="hc_disconnect_title">Disconnect Health Connect?</string>
-    <string name="hc_disconnect_text">Meals stay on this device. Snackshot stops syncing with Health Connect and gives up its access. Meals already in Health Connect are not deleted.</string>
+    <string name="hc_disconnect_text">Meals stay on this device. Snackshot stops syncing with Health Connect. Meals already in Health Connect are not deleted. To remove Snackshot’s access too, use Remove access in Health Connect.</string>
+    <string name="hc_remove_access">Remove access in Health Connect</string>
     <string name="hc_disconnect">Disconnect</string>
 
     <!-- S-16 Theme, Image retention, Recognition language, S-17 Delete all data (WBS 11.1) -->
@@ -663,7 +664,7 @@
     <string name="settings_delete_title_short">Delete all data</string>
     <string name="settings_delete_support">Meals, photos, goals and settings on this phone, and your AI access record</string>
     <string name="settings_delete_title">Delete all data?</string>
-    <string name="settings_delete_text">Your meals, photos, goals and settings are deleted from this phone, and your AI access record from the Snackshot service. The free pictures you used are not reset. Meals already shared with Google Health Connect stay there; Snackshot stops sharing. This can\'t be undone.</string>
+    <string name="settings_delete_text">Your meals, photos, goals and settings are deleted from this phone, and your AI access record from the Snackshot service. The free pictures you used are not reset. Meals already shared with Google Health Connect stay there; Snackshot stops sharing. Remove its access in Health Connect if you want. This can\'t be undone.</string>
     <string name="settings_delete_action">Delete</string>
     <string name="settings_delete_working">Deleting…</string>
     <string name="settings_delete_failed">Couldn\'t reach the Snackshot service. Nothing was deleted. Check your connection and try again.</string>
