@@ -19,6 +19,8 @@ import app.snackshot.domain.meal.PendingMealStore
 import app.snackshot.domain.nutrition.GoalsRepository
 import app.snackshot.domain.nutrition.NutritionGoals
 import app.snackshot.domain.nutrition.NutritionValues
+import app.snackshot.domain.settings.EntryMethod
+import app.snackshot.domain.settings.EntryMethodStore
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -435,5 +437,14 @@ class FakeCustomFoods(initial: List<app.snackshot.domain.food.CustomFood> = empt
 
     override suspend fun restore(food: app.snackshot.domain.food.CustomFood) {
         foods.value = foods.value + food
+    }
+}
+
+class FakeEntryMethods : EntryMethodStore {
+    val chosen = MutableStateFlow(EntryMethod.TAKE_PHOTO)
+    override val default: Flow<EntryMethod> = chosen
+
+    override suspend fun remember(method: EntryMethod) {
+        chosen.value = method
     }
 }

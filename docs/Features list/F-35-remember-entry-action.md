@@ -14,3 +14,9 @@ As a user who mostly logs meals one way, I want the entry button to remember my 
 
 ## MVP status
 Necessary for MVP: No. Planned for a next phase (pilot feedback, 14 December 2026).
+
+## Implementation (14 December 2026)
+- Lifting the finger on an action of the fanned-out arc chooses it: it moves to the front, is saved, and opens at once. Lifting the finger back in the dead zone, where the hold started, cancels.
+- The choice is kept in the settings DataStore (`entry_action`), so "Delete all data" resets it to Take a photo. A tap opens the front action as before.
+- If AI access is missing, choosing Take a photo or Gallery shows the same paywall, waitlist or Quick add offer as before; the choice is still remembered.
+- TalkBack "Switch to …" actions move to and remember an action; a double tap then opens it.

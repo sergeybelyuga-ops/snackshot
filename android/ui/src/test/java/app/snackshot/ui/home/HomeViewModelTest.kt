@@ -9,10 +9,12 @@ import app.snackshot.domain.meal.MealSource
 import app.snackshot.domain.nutrition.CalorieRange
 import app.snackshot.domain.nutrition.NutritionGoals
 import app.snackshot.domain.nutrition.NutritionTotals
+import app.snackshot.domain.settings.EntryMethod
 import app.snackshot.domain.sync.HealthConnectChoice
 import app.snackshot.domain.sync.HealthConnectState
 import app.snackshot.domain.sync.SyncOutcome
 import app.snackshot.ui.FakeAccess
+import app.snackshot.ui.FakeEntryMethods
 import app.snackshot.ui.FakeGoals
 import app.snackshot.ui.FakeHealthConnectStore
 import app.snackshot.ui.FakeImages
@@ -62,6 +64,7 @@ class HomeViewModelTest {
     private val access = FakeAccess()
     private val healthConnect = FakeHealthConnectStore()
     private val notices = FakeTrialNotices()
+    private val entryMethods = FakeEntryMethods()
     private val pendingReports = FakePendingReports()
 
     private fun TestScope.reporter() = PictureReporter(access, pendingReports, backgroundScope)
@@ -77,7 +80,7 @@ class HomeViewModelTest {
                 FakeImages(
                     tmpDir(),
                 ),
-                MealDeleter(meals), healthConnect, FakeSyncProgress(), notices, reporter(),
+                MealDeleter(meals), healthConnect, FakeSyncProgress(), notices, reporter(), entryMethods,
             ) {
                 TEST_ZONE
             }
@@ -90,6 +93,20 @@ class HomeViewModelTest {
     private fun HomeViewModel.content() = (state.value as UiState.Success).data
 
     private fun at(local: String): Instant = LocalDateTime.parse(local).atZone(TEST_ZONE).toInstant()
+
+    @Test
+    fun `the carousel default is the remembered entry action, and a choice is remembered`() = runTest(dispatcher) {
+        entryMethods.chosen.value = EntryMethod.GALLERY
+        val vm = viewModel()
+        backgroundScope.launch { vm.entryDefault.collect() }
+        runCurrent()
+        assertEquals(EntryMethod.GALLERY, vm.entryDefault.value)
+
+        vm.chooseEntry(EntryMethod.MANUAL_ADD)
+        runCurrent()
+        assertEquals(EntryMethod.MANUAL_ADD, entryMethods.chosen.value)
+        assertEquals(EntryMethod.MANUAL_ADD, vm.entryDefault.value)
+    }
 
     @Test
     fun `today's totals count only today's meals in the local time zone`() = runTest(dispatcher) {
@@ -162,7 +179,7 @@ class HomeViewModelTest {
                 FakeImages(
                     tmpDir(),
                 ),
-                MealDeleter(meals), healthConnect, progress, notices, reporter(),
+                MealDeleter(meals), healthConnect, progress, notices, reporter(), entryMethods,
             ) {
                 TEST_ZONE
             }
@@ -200,7 +217,7 @@ class HomeViewModelTest {
                 FakeImages(
                     tmpDir(),
                 ),
-                MealDeleter(meals), healthConnect, progress, notices, reporter(),
+                MealDeleter(meals), healthConnect, progress, notices, reporter(), entryMethods,
             ) {
                 TEST_ZONE
             }

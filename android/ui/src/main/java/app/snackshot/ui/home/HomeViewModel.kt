@@ -18,6 +18,8 @@ import app.snackshot.domain.nutrition.GoalsRepository
 import app.snackshot.domain.nutrition.NutritionGoals
 import app.snackshot.domain.nutrition.NutritionTotals
 import app.snackshot.domain.nutrition.total
+import app.snackshot.domain.settings.EntryMethod
+import app.snackshot.domain.settings.EntryMethodStore
 import app.snackshot.domain.sync.HealthConnectChoice
 import app.snackshot.domain.sync.HealthConnectStateStore
 import app.snackshot.domain.sync.SyncOutcome
@@ -114,6 +116,7 @@ class HomeViewModel @Inject constructor(
     private val syncProgress: SyncProgressSource,
     private val notices: TrialNotices,
     private val reporter: PictureReporter,
+    private val entryMethods: EntryMethodStore,
     private val zone: Provider<ZoneId>,
 ) : ViewModel() {
     private val attempts = MutableStateFlow(0)
@@ -165,6 +168,15 @@ class HomeViewModel @Inject constructor(
     val trial: StateFlow<PictureAllowance?> = access.access
         .map { it?.takeIf { a -> a.status == AiAccessStatus.TRIAL && a.aiEnabled }?.pictures }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** The entry action the carousel starts on (F-35); null until it is read. */
+    val entryDefault: StateFlow<EntryMethod?> = entryMethods.default
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** The user chose [method] in the carousel: it is the default from now on. */
+    fun chooseEntry(method: EntryMethod) {
+        viewModelScope.launch { entryMethods.remember(method) }
+    }
 
     private val _aiSheet = MutableStateFlow<AiSheet?>(null)
 

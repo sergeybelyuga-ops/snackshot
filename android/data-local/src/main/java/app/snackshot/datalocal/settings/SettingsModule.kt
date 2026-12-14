@@ -14,6 +14,7 @@ import app.snackshot.domain.access.PendingPictureReports
 import app.snackshot.domain.access.TrialNotices
 import app.snackshot.domain.metrics.MetricsSecret
 import app.snackshot.domain.onboarding.OnboardingRepository
+import app.snackshot.domain.settings.EntryMethodStore
 import app.snackshot.domain.settings.SettingsRepository
 import app.snackshot.domain.sync.HealthConnectStateStore
 import dagger.Binds
@@ -56,6 +57,9 @@ abstract class SettingsModule {
 
     @Binds
     abstract fun metricsSecret(impl: DataStoreMetricsSecret): MetricsSecret
+
+    @Binds
+    abstract fun entryMethodStore(impl: DataStoreEntryMethodStore): EntryMethodStore
 
     @Binds
     abstract fun trialNotices(impl: DataStoreTrialNotices): TrialNotices

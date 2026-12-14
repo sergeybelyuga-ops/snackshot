@@ -22,6 +22,7 @@ import app.snackshot.domain.nutrition.NutritionGoals
 import app.snackshot.domain.sync.HealthConnectSync
 import app.snackshot.ui.FakeAccess
 import app.snackshot.ui.FakeCustomFoods
+import app.snackshot.ui.FakeEntryMethods
 import app.snackshot.ui.FakeGoals
 import app.snackshot.ui.FakeHealthConnectGateway
 import app.snackshot.ui.FakeHealthConnectStore
@@ -107,7 +108,7 @@ class NavigationTest {
                     tmpDir(),
                 ),
                 MealDeleter(meals), hcStore, FakeSyncProgress(), FakeTrialNotices(),
-                PictureReporter(FakeAccess(), FakePendingReports()),
+                PictureReporter(FakeAccess(), FakePendingReports()), FakeEntryMethods(),
             ) {
                 TEST_ZONE
             }
