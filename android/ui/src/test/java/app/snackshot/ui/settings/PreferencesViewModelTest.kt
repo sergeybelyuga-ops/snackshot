@@ -1,12 +1,14 @@
 package app.snackshot.ui.settings
 
 import app.snackshot.domain.access.LogMealLocale
+import app.snackshot.domain.meal.PhotoUsage
 import app.snackshot.domain.meal.RetentionReport
 import app.snackshot.domain.settings.ImageRetentionChoice
 import app.snackshot.domain.settings.ThemePreference
 import app.snackshot.domain.sync.HealthPermission
 import app.snackshot.ui.FakeAccess
 import app.snackshot.ui.FakeHealthConnectGateway
+import app.snackshot.ui.FakePhotoStorage
 import app.snackshot.ui.FakeSettings
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +21,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -31,6 +34,7 @@ class PreferencesViewModelTest {
     private val gateway = FakeHealthConnectGateway()
     private var retentionRuns = 0
     private var erased = 0
+    private val photos = FakePhotoStorage(photos = 3, bytes = 600_000)
 
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
 
@@ -52,6 +56,7 @@ class PreferencesViewModelTest {
             retentionRuns++
             RetentionReport(0, 0, 0, 0)
         },
+        photos = photos,
         eraser = { erased++ },
         healthConnect = gateway,
     )
@@ -110,5 +115,20 @@ class PreferencesViewModelTest {
         assertTrue(gateway.permissions.isEmpty())
         assertEquals(2, access.deleteCalls)
         vm.state.first()
+    }
+
+    @Test
+    fun `photo usage is measured, and Delete photos now deletes them whatever the policy`() = runTest(dispatcher) {
+        val vm = viewModel()
+        assertNull(vm.photoUsage.value)
+        vm.refreshPhotoUsage()
+        advanceUntilIdle()
+        assertEquals(PhotoUsage(3, 600_000), vm.photoUsage.value)
+
+        vm.deletePhotosNow()
+        advanceUntilIdle()
+        assertEquals(1, photos.deleted)
+        assertEquals(PhotoUsage(0, 0), vm.photoUsage.value)
+        assertEquals(0, retentionRuns)
     }
 }

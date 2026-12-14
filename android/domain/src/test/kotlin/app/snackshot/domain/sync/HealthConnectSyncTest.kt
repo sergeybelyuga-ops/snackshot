@@ -289,6 +289,8 @@ class HealthConnectSyncTest {
 
         override suspend fun oldestEatenAt(): Instant? = meals.values.minOfOrNull { it.eatenAt }
 
+        override fun observeEatenTimes(): Flow<List<Instant>> = MutableStateFlow(meals.values.map { it.eatenAt }.sorted())
+
         override suspend fun save(entry: MealEntry) {
             meals[entry.id] = entry
             states[entry.id] = states[entry.id]?.edited() ?: SyncState.newMeal(entry.id)

@@ -161,11 +161,6 @@ class HomeViewModel @Inject constructor(
     /** AI access is available: open the camera (S-03) or the photo picker (S-04), then [captureOpened]. */
     val capture: StateFlow<MealSource?> = _capture.asStateFlow()
 
-    private val _highlighted = MutableStateFlow<MealId?>(null)
-
-    /** The meal just saved, highlighted in Recent meals. */
-    val highlighted: StateFlow<MealId?> = _highlighted.asStateFlow()
-
     /** "N of 90 free pictures left" while the trial runs, once AI access exists; null otherwise. */
     val trial: StateFlow<PictureAllowance?> = access.access
         .map { it?.takeIf { a -> a.status == AiAccessStatus.TRIAL && a.aiEnabled }?.pictures }
@@ -264,7 +259,6 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onMealSaved(id: MealId) {
-        _highlighted.value = id
         viewModelScope.launch {
             // The first save offers Health Connect (S-10); its sheet confirms the save itself.
             if (healthConnect.state.first().choice == HealthConnectChoice.UNDECIDED) {
@@ -360,7 +354,6 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onMealEdited(id: MealId) {
-        _highlighted.value = id
         post(HomeMessage.MealEdited(id))
     }
 

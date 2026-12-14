@@ -2,6 +2,7 @@ package app.snackshot.ui.healthconnect
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -29,7 +30,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -81,8 +84,35 @@ fun HealthConnectRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val permissions = rememberLauncherForActivityResult(HealthConnectClientGateway.permissionContract(), viewModel::onPermissionResult)
-    val request = { permissions.launch(HealthConnectClientGateway.PERMISSIONS) }
+    val open = { intent: Intent ->
+        try {
+            context.startActivity(intent)
+            true
+        } catch (_: ActivityNotFoundException) {
+            // Nothing to open on this device; the screen already says what Health Connect needs.
+            false
+        } catch (_: SecurityException) {
+            false
+        }
+    }
+    // Health Connect's home, which offers Connect for Snackshot; else its data and access screen.
+    val manage = {
+        viewModel.openedHealthConnect()
+        val own = HealthConnectClientGateway.appPermissionsIntent(context)
+        if (own == null || !open(own)) open(HealthConnectClientGateway.manageIntent(context))
+    }
+    var launchedAt by remember { mutableLongStateOf(0L) }
+    val permissions = rememberLauncherForActivityResult(HealthConnectClientGateway.permissionContract()) { granted ->
+        viewModel.onPermissionResult(granted)
+        // After two declines Android answers at once without showing the dialog, so Connect and
+        // Try again would do nothing: open Health Connect's permission screen instead.
+        val noDialog = SystemClock.elapsedRealtime() - launchedAt < NO_DIALOG_MS
+        if (noDialog && HealthPermission.WRITE_NUTRITION !in HealthConnectClientGateway.fromStrings(granted)) manage()
+    }
+    val request = {
+        launchedAt = SystemClock.elapsedRealtime()
+        permissions.launch(HealthConnectClientGateway.PERMISSIONS)
+    }
     var requested by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.view) {
         if (requestOnOpen && !requested && state.view == HealthConnectView.NOT_CONNECTED) {
@@ -92,19 +122,12 @@ fun HealthConnectRoute(
     }
     // Back from Health Connect's own settings: permissions may have changed there.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
-    val open = { intent: Intent ->
-        try {
-            context.startActivity(intent)
-        } catch (_: ActivityNotFoundException) {
-            // Nothing to open on this device; the screen already says what Health Connect needs.
-        }
-    }
     HealthConnectScreen(
         state = state,
         actions = HealthConnectActions(
             onConnect = request,
             onSyncNow = viewModel::syncNow,
-            onManage = { open(HealthConnectClientGateway.manageIntent(context)) },
+            onManage = { manage() },
             onInstall = { open(HealthConnectClientGateway.installIntent()) },
             onDisconnect = viewModel::disconnect,
             onBack = onBack,
@@ -416,3 +439,6 @@ internal fun syncTime(at: Instant): String {
         else -> "${local.toLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))}, $time"
     }
 }
+
+/** A permission result faster than this came without the dialog: a person can't read and decline it so quickly. */
+private const val NO_DIALOG_MS = 800L

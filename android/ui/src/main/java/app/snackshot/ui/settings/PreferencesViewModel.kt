@@ -7,6 +7,8 @@ import app.snackshot.domain.access.AiAccessRepository
 import app.snackshot.domain.access.RecognitionLocale
 import app.snackshot.domain.access.RecognitionLocaleSource
 import app.snackshot.domain.meal.ImageRetentionJob
+import app.snackshot.domain.meal.PhotoStorage
+import app.snackshot.domain.meal.PhotoUsage
 import app.snackshot.domain.settings.AppSettings
 import app.snackshot.domain.settings.ImageRetentionChoice
 import app.snackshot.domain.settings.LocalDataEraser
@@ -15,6 +17,7 @@ import app.snackshot.domain.settings.ThemePreference
 import app.snackshot.domain.sync.HealthConnectGateway
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -39,6 +42,7 @@ class PreferencesViewModel @Inject constructor(
     private val locale: RecognitionLocaleSource,
     private val access: AiAccessRepository,
     private val retention: ImageRetentionJob,
+    private val photos: PhotoStorage,
     private val eraser: LocalDataEraser,
     private val healthConnect: HealthConnectGateway,
 ) : ViewModel() {
@@ -60,12 +64,36 @@ class PreferencesViewModel @Inject constructor(
         viewModelScope.launch { settings.setTheme(theme) }
     }
 
+    private val _photoUsage = MutableStateFlow<PhotoUsage?>(null)
+
+    /** What meal photos take on this phone; null until [refreshPhotoUsage] has measured it. */
+    val photoUsage: StateFlow<PhotoUsage?> = _photoUsage.asStateFlow()
+
+    fun refreshPhotoUsage() {
+        viewModelScope.launch { measure() }
+    }
+
     /** A shorter policy applies at once: older photos are deleted now. */
     fun setRetention(choice: ImageRetentionChoice) {
         viewModelScope.launch {
             settings.setImageRetention(choice)
             runCatching { retention.run() }
+            measure()
         }
+    }
+
+    /** "Delete photos now": every meal photo, whatever the policy; the meals keep their values. */
+    fun deletePhotosNow() {
+        viewModelScope.launch {
+            runCatching { photos.deleteAllNow() }.onFailure { if (it is CancellationException) throw it }
+            measure()
+        }
+    }
+
+    private suspend fun measure() {
+        runCatching { photos.usage() }
+            .onFailure { if (it is CancellationException) throw it }
+            .onSuccess { _photoUsage.value = it }
     }
 
     /**

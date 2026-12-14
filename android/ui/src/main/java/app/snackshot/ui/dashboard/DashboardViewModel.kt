@@ -11,6 +11,7 @@ import app.snackshot.domain.dashboard.IntakeAverage
 import app.snackshot.domain.dashboard.IntakeSpan
 import app.snackshot.domain.dashboard.intakeByDay
 import app.snackshot.domain.dashboard.monthsOf
+import app.snackshot.domain.dashboard.periodsWithData
 import app.snackshot.domain.dashboard.weeksOf
 import app.snackshot.domain.meal.MealImageStore
 import app.snackshot.domain.meal.MealRepository
@@ -56,6 +57,8 @@ data class DashboardContent(
     val rows: List<IntakeSpan> = emptyList(),
     /** An earlier period still has meals; Previous is offered. */
     val hasEarlier: Boolean = false,
+    /** `M`, `3M` and `Y`: the periods of this range with meals, newest first, for the period picker. */
+    val choices: List<DashboardPeriod> = emptyList(),
 ) {
     val range: DashboardRange get() = period.range
     val isCurrent: Boolean get() = period.isCurrent(today)
@@ -97,7 +100,9 @@ class DashboardViewModel @Inject constructor(
             val z = zone.get()
             val from = p.start.atStartOfDay(z).toInstant()
             val until = p.end.plusDays(1).atStartOfDay(z).toInstant()
-            combine(meals.observeMeals(from, until), goals.goals) { entries, g -> entries to g }.map { (entries, g) ->
+            combine(meals.observeMeals(from, until), goals.goals, meals.observeEatenTimes()) { entries, g, times ->
+                Triple(entries, g, times)
+            }.map { (entries, g, times) ->
                 val oldest = meals.oldestEatenAt() ?: return@map UiState.Empty
                 val today = today()
                 val byDay = intakeByDay(entries, z)
@@ -109,6 +114,11 @@ class DashboardViewModel @Inject constructor(
                     days = byDay,
                     average = IntakeAverage.of(byDay.values),
                     hasEarlier = oldest.atZone(z).toLocalDate().isBefore(p.start),
+                    choices = if (p.range == DashboardRange.DAY || p.range == DashboardRange.WEEK) {
+                        emptyList()
+                    } else {
+                        periodsWithData(p.range, times.map { it.atZone(z).toLocalDate() }.toSet())
+                    },
                 )
                 UiState.Success(
                     when (p.range) {
@@ -153,7 +163,7 @@ class DashboardViewModel @Inject constructor(
     /** Back to the period that contains today. */
     fun current() = select(range.value, today())
 
-    /** The date picker (`D`, `W`): the period containing [date], never after today. */
+    /** The period picker: the period containing [date] (a day of `D` or `W`, a listed period's start), never after today. */
     fun pick(date: LocalDate) = select(range.value, minOf(date, today()))
 
     /** A day row or bar opens `D` for that day. */
@@ -169,8 +179,7 @@ class DashboardViewModel @Inject constructor(
         val today = today()
         val next = DashboardPeriod.of(range.value, anchor.value).shifted(steps)
         if (next.start.isAfter(today)) return
-        // A rolling three-month window never ends after today.
-        select(range.value, if (next.range == DashboardRange.THREE_MONTHS) minOf(next.end, today) else next.start)
+        select(range.value, next.start)
     }
 
     private fun select(r: DashboardRange, date: LocalDate) {

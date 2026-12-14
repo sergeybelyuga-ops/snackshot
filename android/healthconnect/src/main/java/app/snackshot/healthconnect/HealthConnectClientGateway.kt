@@ -155,6 +155,21 @@ class HealthConnectClientGateway(private val context: Context) : HealthConnectGa
         /** Health Connect's data and access screen, where the user manages Snackshot's permissions. */
         fun manageIntent(context: Context): Intent = HealthConnectClient.getHealthConnectManageDataIntent(context)
 
+        /**
+         * Android 14 and later: Health Connect's home, which lists "Your health apps" with
+         * Snackshot and a Connect button. It is the way back after the permission dialog was
+         * declined twice: the system then stops showing the dialog, and the screen for one app's
+         * permissions is reserved for the system. Null on earlier versions; use [manageIntent].
+         */
+        fun appPermissionsIntent(context: Context): Intent? =
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                Intent(HEALTH_HOME_SETTINGS)
+            } else {
+                null
+            }
+
+        private const val HEALTH_HOME_SETTINGS = "android.health.connect.action.HEALTH_HOME_SETTINGS"
+
         /** Google Play page of the Health Connect app, for Android 13 and earlier when it needs an update. */
         fun installIntent(): Intent = Intent(Intent.ACTION_VIEW).apply {
             data = android.net.Uri.parse(

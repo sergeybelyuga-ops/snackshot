@@ -26,6 +26,9 @@ interface MealDao {
     @Query("SELECT MIN(eaten_at) FROM meals")
     suspend fun oldestEatenAt(): Long?
 
+    @Query("SELECT eaten_at FROM meals ORDER BY eaten_at")
+    fun observeEatenAt(): Flow<List<Long>>
+
     @Upsert
     suspend fun upsert(meal: MealEntity)
 

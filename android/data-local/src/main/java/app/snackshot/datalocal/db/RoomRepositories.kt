@@ -34,6 +34,8 @@ class RoomMealRepository @Inject constructor(private val db: SnackshotDatabase, 
 
     override suspend fun oldestEatenAt(): Instant? = meals.oldestEatenAt()?.let(Instant::ofEpochMilli)
 
+    override fun observeEatenTimes(): Flow<List<Instant>> = meals.observeEatenAt().map { list -> list.map(Instant::ofEpochMilli) }
+
     override suspend fun lastGramsFor(name: String): Double? = name.trim().takeIf { it.isNotEmpty() }?.let { meals.lastGrams(it) }
 
     override suspend fun save(entry: MealEntry) = db.withTransaction {

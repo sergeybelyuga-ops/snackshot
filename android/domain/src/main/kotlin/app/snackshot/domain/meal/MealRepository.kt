@@ -21,6 +21,9 @@ interface MealRepository {
     /** When the oldest saved meal was eaten, or null with no meals: S-14 stops loading older days there. */
     suspend fun oldestEatenAt(): Instant?
 
+    /** When every saved meal was eaten, oldest first: the S-12 period picker lists periods with data. */
+    fun observeEatenTimes(): Flow<List<Instant>>
+
     /**
      * Creates or replaces the meal and marks it for Health Connect upload in the same
      * transaction. Saving a deleted meal again (undo) brings it back with a newer version.

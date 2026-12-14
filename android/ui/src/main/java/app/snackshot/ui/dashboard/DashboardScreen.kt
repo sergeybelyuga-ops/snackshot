@@ -21,12 +21,18 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
+import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
@@ -43,7 +49,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -213,15 +221,15 @@ fun DashboardScreen(state: UiState<DashboardContent>, actions: DashboardActions,
         }
     }
     if (picking && content != null) {
-        DayPicker(
-            initial = content.period.start,
-            today = content.today,
-            onPick = {
-                picking = false
-                actions.onPick(it)
-            },
-            onDismiss = { picking = false },
-        )
+        val pick = { date: LocalDate ->
+            picking = false
+            actions.onPick(date)
+        }
+        when (content.range) {
+            DashboardRange.DAY -> DayPicker(content.period.start, content.today, onPick = pick, onDismiss = { picking = false })
+            DashboardRange.WEEK -> WeekPicker(content.period, content.today, onPick = pick, onDismiss = { picking = false })
+            else -> PeriodListPicker(content, onPick = pick, onDismiss = { picking = false })
+        }
     }
 }
 
@@ -256,7 +264,7 @@ private fun RangeSegments(selected: DashboardRange, enabled: Boolean, onRange: (
 @Composable
 private fun PeriodNav(content: DashboardContent, actions: DashboardActions, onPickDate: () -> Unit) {
     val p = content.period
-    val pickable = p.range == DashboardRange.DAY || p.range == DashboardRange.WEEK
+    val pickable = p.range == DashboardRange.DAY || p.range == DashboardRange.WEEK || content.choices.isNotEmpty()
     val title = periodTitle(p, content.today)
     val sub = periodSub(p, content.today)
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -272,7 +280,13 @@ private fun PeriodNav(content: DashboardContent, actions: DashboardActions, onPi
                 if (pickable) {
                     Icon(
                         painterResource(R.drawable.ic_arrow_drop_down),
-                        contentDescription = stringResource(R.string.dashboard_choose_date),
+                        contentDescription = stringResource(
+                            if (p.range == DashboardRange.DAY || p.range == DashboardRange.WEEK) {
+                                R.string.dashboard_choose_date
+                            } else {
+                                R.string.dashboard_choose_period
+                            },
+                        ),
                     )
                 }
             }
@@ -1054,8 +1068,27 @@ private fun periodTitle(p: DashboardPeriod, today: LocalDate): String {
         DashboardRange.WEEK -> spanLabel(p.start, p.end)
         DashboardRange.MONTH -> p.start.month.getDisplayName(JavaTextStyle.FULL_STANDALONE, locale) +
             if (p.start.year != today.year) " ${p.start.year}" else ""
-        DashboardRange.THREE_MONTHS -> if (current) stringResource(R.string.dashboard_last_three_months) else spanLabel(p.start, p.end)
+        DashboardRange.THREE_MONTHS -> quarterLabel(p) + if (p.start.year != today.year) " ${p.start.year}" else ""
         DashboardRange.YEAR -> if (current) stringResource(R.string.dashboard_this_year) else p.start.year.toString()
+    }
+}
+
+/** "Jul – Sep": the three months of a 3M period. */
+@Composable
+private fun quarterLabel(p: DashboardPeriod): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return "${p.start.month.getDisplayName(JavaTextStyle.SHORT_STANDALONE, locale)} – " +
+        p.end.month.getDisplayName(JavaTextStyle.SHORT_STANDALONE, locale)
+}
+
+/** A period in the `M`, `3M` and `Y` picker: "September 2026", "Jul – Sep 2026", "2026". */
+@Composable
+private fun choiceLabel(p: DashboardPeriod): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return when (p.range) {
+        DashboardRange.MONTH -> "${p.start.month.getDisplayName(JavaTextStyle.FULL_STANDALONE, locale)} ${p.start.year}"
+        DashboardRange.THREE_MONTHS -> "${quarterLabel(p)} ${p.start.year}"
+        else -> p.start.year.toString()
     }
 }
 
@@ -1075,6 +1108,90 @@ private fun periodSub(p: DashboardPeriod, today: LocalDate): String? {
 private fun periodSpoken(p: DashboardPeriod, today: LocalDate): String = when (p.range) {
     DashboardRange.DAY, DashboardRange.WEEK -> periodTitle(p, today)
     else -> "${periodTitle(p, today)}, ${periodSub(p, today)}"
+}
+
+/**
+ * `W`: a calendar where the selected Monday – Sunday week is one rounded band. Tapping any day
+ * selects its whole week.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun WeekPicker(week: DashboardPeriod, today: LocalDate, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {
+    fun millis(date: LocalDate) = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    fun date(millis: Long) = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+    val lastSelectable = millis(DashboardPeriod.of(DashboardRange.WEEK, today).end)
+    val picker = rememberDateRangePickerState(
+        initialSelectedStartDateMillis = millis(week.start),
+        initialSelectedEndDateMillis = millis(week.end),
+        initialDisplayMode = DisplayMode.Picker,
+        selectableDates = object : SelectableDates {
+            // The current week can be picked as a whole, so its days after today are selectable too.
+            override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= lastSelectable
+
+            override fun isSelectableYear(year: Int) = year <= today.year
+        },
+    )
+    // A tap starts a new range at that day; widen it to the day's Monday – Sunday week at once.
+    val start = picker.selectedStartDateMillis
+    val end = picker.selectedEndDateMillis
+    LaunchedEffect(start, end) {
+        if (start == null) return@LaunchedEffect
+        val w = DashboardPeriod.of(DashboardRange.WEEK, date(start))
+        if (start != millis(w.start) || end != millis(w.end)) picker.setSelection(millis(w.start), millis(w.end))
+    }
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = { start?.let { onPick(date(it)) } ?: onDismiss() }) { Text(stringResource(R.string.action_ok)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    ) {
+        DateRangePicker(
+            state = picker,
+            showModeToggle = false,
+            title = {
+                Text(
+                    stringResource(R.string.dashboard_choose_week),
+                    modifier = Modifier.padding(start = 24.dp, end = 12.dp, top = 16.dp),
+                )
+            },
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+/** `M`, `3M` and `Y`: the months, quarters or years that have meals, newest first. */
+@Composable
+private fun PeriodListPicker(content: DashboardContent, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.dashboard_choose_period)) },
+        text = {
+            LazyColumn {
+                items(content.choices, key = { it.start.toString() }) { p ->
+                    val selected = p == content.period
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = Size.minTouchTarget)
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                            .selectable(selected = selected, role = Role.RadioButton, onClick = { onPick(p.start) })
+                            .padding(horizontal = Spacing.content),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            choiceLabel(p),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
