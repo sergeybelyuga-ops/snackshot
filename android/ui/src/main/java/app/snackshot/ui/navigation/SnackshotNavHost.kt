@@ -45,6 +45,7 @@ import app.snackshot.ui.access.AiAccessSheet
 import app.snackshot.ui.capture.CameraRoute as CameraScreenRoute
 import app.snackshot.ui.capture.RecognitionRoute as RecognitionScreenRoute
 import app.snackshot.ui.dashboard.DashboardRoute as DashboardScreenRoute
+import app.snackshot.ui.food.MyFoodsScreenRoute
 import app.snackshot.ui.goals.GoalDetailRoute as GoalDetailScreenRoute
 import app.snackshot.ui.goals.NutritionPreferencesRoute as NutritionPreferencesScreenRoute
 import app.snackshot.ui.healthconnect.HealthConnectRoute as HealthConnectScreenRoute
@@ -247,6 +248,7 @@ fun SnackshotNavHost(
                 )
             }
             composable<ThemeRoute> { ThemeScreenRoute(viewModels.preferences(), onBack = { navController.popBackStack() }) }
+            composable<MyFoodsRoute> { MyFoodsScreenRoute(viewModels.myFoods(), onBack = { navController.popBackStack() }) }
             composable<RetentionRoute> { RetentionScreenRoute(viewModels.preferences(), onBack = { navController.popBackStack() }) }
             composable<RecognitionLocaleRoute> {
                 RecognitionLocaleScreenRoute(viewModels.preferences(), onBack = { navController.popBackStack() })
@@ -299,6 +301,7 @@ fun SnackshotNavHost(
                     preferences = preferences,
                     recognitionLocale = recognitionLocale,
                     onRetention = { navController.navigate(RetentionRoute) },
+                    onMyFoods = { navController.navigate(MyFoodsRoute) },
                     onTheme = { navController.navigate(ThemeRoute) },
                     onRecognitionLocale = { navController.navigate(RecognitionLocaleRoute) },
                     onDeleteAll = { confirmDelete = true },

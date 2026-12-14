@@ -6,6 +6,7 @@ import app.snackshot.ui.access.AiStatusViewModel
 import app.snackshot.ui.capture.CameraViewModel
 import app.snackshot.ui.capture.RecognitionViewModel
 import app.snackshot.ui.dashboard.DashboardViewModel
+import app.snackshot.ui.food.MyFoodsViewModel
 import app.snackshot.ui.goals.GoalDetailViewModel
 import app.snackshot.ui.goals.NutritionPreferencesViewModel
 import app.snackshot.ui.healthconnect.HealthConnectViewModel
@@ -59,6 +60,9 @@ interface ScreenViewModels {
 
     @Composable
     fun preferences(): PreferencesViewModel
+
+    @Composable
+    fun myFoods(): MyFoodsViewModel
 }
 
 object HiltScreenViewModels : ScreenViewModels {
@@ -100,4 +104,7 @@ object HiltScreenViewModels : ScreenViewModels {
 
     @Composable
     override fun preferences(): PreferencesViewModel = hiltViewModel()
+
+    @Composable
+    override fun myFoods(): MyFoodsViewModel = hiltViewModel()
 }

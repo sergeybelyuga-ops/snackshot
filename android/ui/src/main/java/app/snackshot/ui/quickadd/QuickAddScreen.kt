@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -31,6 +32,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -43,10 +45,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -58,6 +62,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.snackshot.domain.meal.MealId
 import app.snackshot.domain.meal.MealType
 import app.snackshot.ui.R
+import app.snackshot.ui.food.FoodPickerDialog
 import app.snackshot.ui.home.formatInt
 import app.snackshot.ui.home.mealTypeLabel
 import app.snackshot.ui.theme.Size
@@ -73,9 +78,26 @@ import java.time.format.FormatStyle
 fun QuickAddRoute(viewModel: QuickAddViewModel, onSaved: (MealId) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val saved by viewModel.saved.collectAsStateWithLifecycle()
+    val hasFoods by viewModel.hasFoods.collectAsStateWithLifecycle()
+    var choosing by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(saved) { saved?.let(onSaved) }
+    if (choosing) {
+        val query by viewModel.foodQuery.collectAsStateWithLifecycle()
+        val foods by viewModel.foodResults.collectAsStateWithLifecycle()
+        FoodPickerDialog(
+            query = query,
+            foods = foods,
+            onQuery = viewModel::onFoodQuery,
+            onPick = {
+                viewModel.chooseFood(it)
+                choosing = false
+            },
+            onDismiss = { choosing = false },
+        )
+    }
     QuickAddScreen(
         state = state,
+        hasFoods = hasFoods,
         actions = QuickAddActions(
             onName = viewModel::onName,
             onEnergy = viewModel::onEnergy,
@@ -87,6 +109,8 @@ fun QuickAddRoute(viewModel: QuickAddViewModel, onSaved: (MealId) -> Unit, onBac
             onDate = viewModel::onDate,
             onTime = viewModel::onTime,
             onCalculateEnergy = viewModel::calculateEnergy,
+            onSaveFood = viewModel::onSaveFood,
+            onChooseFood = { choosing = true },
             onSave = viewModel::save,
             onBack = onBack,
         ),
@@ -105,6 +129,8 @@ class QuickAddActions(
     val onDate: (LocalDate) -> Unit = {},
     val onTime: (LocalTime) -> Unit = {},
     val onCalculateEnergy: () -> Unit = {},
+    val onSaveFood: (Boolean) -> Unit = {},
+    val onChooseFood: () -> Unit = {},
     val onSave: () -> Unit = {},
     val onBack: () -> Unit = {},
 )
@@ -112,7 +138,7 @@ class QuickAddActions(
 /** S-09 Quick add (prototype `s09_quick_add.html`, doc 10 §4.8). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun QuickAddScreen(state: QuickAddState, actions: QuickAddActions, modifier: Modifier = Modifier) {
+fun QuickAddScreen(state: QuickAddState, actions: QuickAddActions, modifier: Modifier = Modifier, hasFoods: Boolean = false) {
     var picker by rememberSaveable { mutableStateOf(Picker.NONE) }
     val form = state.form
 
@@ -164,6 +190,15 @@ fun QuickAddScreen(state: QuickAddState, actions: QuickAddActions, modifier: Mod
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (hasFoods) {
+                OutlinedButton(
+                    onClick = actions.onChooseFood,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = Size.minTouchTarget),
+                ) {
+                    Icon(painterResource(R.drawable.ic_search), contentDescription = null, modifier = Modifier.padding(end = Spacing.small))
+                    Text(stringResource(R.string.foods_choose))
+                }
+            }
 
             // 1. Nutrition facts
             SectionTitle(R.string.quick_add_section_nutrition)
@@ -219,10 +254,27 @@ fun QuickAddScreen(state: QuickAddState, actions: QuickAddActions, modifier: Mod
                 actions.onGrams,
                 R.string.quick_add_serving,
                 R.string.unit_g,
-                hint = stringResource(R.string.quick_add_optional),
+                hint = stringResource(if (state.scalesWithServing) R.string.foods_scales else R.string.quick_add_optional),
                 last = true,
                 onDone = actions.onSave,
             )
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = Size.minTouchTarget)
+                    .toggleable(value = form.saveFood, role = Role.Switch, onValueChange = actions.onSaveFood),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.foods_save), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        stringResource(R.string.foods_save_support),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = form.saveFood, onCheckedChange = null)
+            }
 
             // 3. Meal type: the type, then the date and time
             HorizontalDivider(Modifier.padding(vertical = Spacing.small))
@@ -313,6 +365,7 @@ private fun errorText(field: QuickAddField, error: FieldError?): String? = when 
     )
     FieldError.TOO_LONG -> stringResource(R.string.quick_add_error_name_long)
     FieldError.PORTION_RANGE -> stringResource(R.string.quick_add_error_portion)
+    FieldError.NAME_REQUIRED -> stringResource(R.string.foods_error_name)
 }
 
 @Composable

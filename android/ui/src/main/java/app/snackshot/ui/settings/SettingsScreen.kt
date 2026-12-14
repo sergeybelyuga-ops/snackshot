@@ -42,6 +42,7 @@ fun SettingsScreen(
     preferences: AppSettings? = null,
     recognitionLocale: RecognitionLocale? = null,
     onRetention: () -> Unit = {},
+    onMyFoods: () -> Unit = {},
     onTheme: () -> Unit = {},
     onRecognitionLocale: () -> Unit = {},
     onDeleteAll: () -> Unit = {},
@@ -83,6 +84,16 @@ fun SettingsScreen(
                     shape = shape,
                     onClick = onRetention,
                     leading = { RowIcon(R.drawable.ic_photo_library) },
+                    trailing = { Chevron() },
+                )
+            }
+            add { shape ->
+                ListRow(
+                    title = stringResource(R.string.foods_title),
+                    support = stringResource(R.string.foods_settings_support),
+                    shape = shape,
+                    onClick = onMyFoods,
+                    leading = { RowIcon(R.drawable.ic_bookmark) },
                     trailing = { Chevron() },
                 )
             }

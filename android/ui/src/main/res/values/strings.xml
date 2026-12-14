@@ -162,7 +162,7 @@
     <!-- S-09 Quick add -->
     <string name="quick_add_title">Quick add</string>
     <string name="quick_add_default_name">Quick add</string>
-    <string name="quick_add_intro">Log calories and macros you already know. No photo or search needed.</string>
+    <string name="quick_add_intro">Log calories and macros you already know, or a food you saved to My foods. No photo needed.</string>
     <string name="quick_add_name">Name</string>
     <string name="quick_add_name_hint">Optional. Shown as \"Quick add\" if left blank.</string>
     <string name="quick_add_meal_type">Meal type</string>
@@ -660,4 +660,24 @@
     <string name="settings_delete_action">Delete</string>
     <string name="settings_delete_working">Deleting…</string>
     <string name="settings_delete_failed">Couldn\'t reach the Snackshot service. Nothing was deleted. Check your connection and try again.</string>
+
+    <!-- My foods (F-13) -->
+    <string name="foods_title">My foods</string>
+    <string name="foods_settings_support">Foods saved to reuse in Quick add</string>
+    <string name="foods_intro">Foods you saved from Quick add. Choose one there to fill in its values.</string>
+    <string name="foods_choose">Choose from My foods</string>
+    <string name="foods_search">Search my foods</string>
+    <string name="foods_clear_search">Clear search</string>
+    <string name="foods_empty">No saved foods yet. Turn on “Save to My foods” in Quick add to keep one.</string>
+    <string name="foods_no_match">No saved food matches.</string>
+    <string name="foods_one_serving">one serving</string>
+    <string name="foods_save">Save to My foods</string>
+    <string name="foods_save_support">Keeps the name, serving size and values to reuse</string>
+    <string name="foods_scales">Values follow the serving size</string>
+    <string name="foods_error_name">Name the food to save it</string>
+    <string name="foods_delete">Delete %1$s</string>
+    <string name="foods_delete_title">Delete this food?</string>
+    <string name="foods_delete_text">“%1$s” is removed from My foods. Meals already logged with it stay.</string>
+    <string name="foods_delete_action">Delete</string>
+    <string name="foods_deleted">%1$s deleted</string>
 </resources>
