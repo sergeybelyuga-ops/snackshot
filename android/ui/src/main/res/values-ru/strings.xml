@@ -163,7 +163,7 @@
     <string name="quick_add_default_name">Ручной ввод</string>
     <string name="quick_add_intro">Укажите известные вам калории и БЖУ или выберите продукт из «Моих продуктов». Фото не нужно.</string>
     <string name="quick_add_name">Название</string>
-    <string name="quick_add_name_hint">Необязательно. Если пусто, будет «Ручной ввод».</string>
+    <string name="quick_add_name_hint">Необязательно. Запись с названием также сохраняется в Мои продукты.</string>
     <string name="quick_add_meal_type">Приём пищи</string>
     <string name="quick_add_today">Сегодня, %1$s</string>
     <string name="quick_add_yesterday">Вчера, %1$s</string>
@@ -687,15 +687,14 @@
     <!-- My foods (F-13) -->
     <string name="foods_title">Мои продукты</string>
     <string name="foods_settings_support">Продукты, сохранённые для ручного ввода</string>
-    <string name="foods_intro">Продукты, сохранённые при ручном вводе. Выберите продукт там, чтобы подставить его значения.</string>
+    <string name="foods_intro">Записи ручного ввода с названием и продукты, сохранённые из приёма пищи. Нажмите на продукт, чтобы изменить его или добавить фото.</string>
     <string name="foods_choose">Выбрать из «Моих продуктов»</string>
     <string name="foods_search">Поиск по моим продуктам</string>
     <string name="foods_clear_search">Очистить поиск</string>
-    <string name="foods_empty">Сохранённых продуктов пока нет. Включите «Сохранить в Мои продукты» при ручном вводе.</string>
+    <string name="foods_empty">Сохранённых продуктов пока нет. Дайте название записи при ручном вводе или нажмите на закладку в приёме пищи.</string>
     <string name="foods_no_match">Ничего не найдено.</string>
     <string name="foods_one_serving">одна порция</string>
     <string name="foods_save">Сохранить в Мои продукты</string>
-    <string name="foods_save_support">Сохраняет название, порцию и значения для повторного использования</string>
     <string name="foods_scales">Значения пересчитываются по порции</string>
     <string name="foods_error_name">Укажите название, чтобы сохранить продукт</string>
     <string name="foods_delete">Удалить «%1$s»</string>
@@ -713,7 +712,7 @@
     <string name="search_recent">Недавние</string>
     <string name="search_recent_meta">Ваша последняя порция</string>
     <string name="search_saved_meta">На порцию</string>
-    <string name="search_saved_empty">Здесь появятся продукты, которые вы сохраните. Включите «Сохранить в Мои продукты», когда записываете еду.</string>
+    <string name="search_saved_empty">Здесь появятся сохранённые продукты: дайте название записи при ручном вводе или нажмите на закладку в приёме пищи.</string>
     <string name="search_recent_empty">Здесь появятся записанные приёмы пищи, чтобы повторить их в два касания.</string>
     <string name="search_cant_find">Не нашли свою еду?</string>
     <string name="search_quick_add_calories">Быстро добавить калории</string>
@@ -757,4 +756,17 @@
         <item quantity="many">%1$d результатов по запросу «%2$s»</item>
         <item quantity="other">%1$d результата по запросу «%2$s»</item>
     </plurals>
+
+    <!-- My foods: edit, photo; S-15 save to My foods -->
+    <string name="review_food_saved">«%1$s» сохранено в Мои продукты</string>
+    <string name="review_food_save_failed">Не удалось сохранить «%1$s» в Мои продукты</string>
+    <string name="foods_edit_title">Изменить продукт</string>
+    <string name="foods_edit_save">Сохранить</string>
+    <string name="foods_photo">Фото продукта</string>
+    <string name="foods_photo_take">Сфотографировать</string>
+    <string name="foods_photo_choose">Выбрать из галереи</string>
+    <string name="foods_photo_remove">Удалить фото</string>
+    <string name="foods_photo_failed">Не удалось использовать это фото. Попробуйте другое.</string>
+    <string name="foods_error_name_taken">Продукт с таким названием уже есть</string>
+    <string name="foods_edit_per_serving">Калории и БЖУ указаны на одну порцию. Оставьте размер порции пустым, если у продукта нет веса.</string>
 </resources>

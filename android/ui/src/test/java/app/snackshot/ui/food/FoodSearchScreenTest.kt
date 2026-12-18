@@ -12,7 +12,9 @@ import androidx.compose.ui.test.performTextReplacement
 import app.snackshot.domain.meal.MealId
 import app.snackshot.domain.nutrition.NutritionValues
 import app.snackshot.ui.FakeCustomFoods
+import app.snackshot.ui.FakeFoodPhotos
 import app.snackshot.ui.FakeGoals
+import app.snackshot.ui.FakeImages
 import app.snackshot.ui.FakeMealRepository
 import app.snackshot.ui.MutableClock
 import app.snackshot.ui.TEST_NOW
@@ -20,6 +22,7 @@ import app.snackshot.ui.TEST_ZONE
 import app.snackshot.ui.meal.MealSaver
 import app.snackshot.ui.quickAddMeal
 import app.snackshot.ui.theme.SnackshotTheme
+import app.snackshot.ui.tmpDir
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -40,7 +43,10 @@ class FoodSearchScreenTest {
     private var opened = ""
 
     private fun show() {
-        val vm = FoodSearchViewModel(meals, foods, FakeGoals(), MealSaver(meals, clock), clock) { TEST_ZONE }
+        val vm =
+            FoodSearchViewModel(meals, foods, FakeGoals(), MealSaver(meals, clock), clock, FakeFoodPhotos(), FakeImages(tmpDir())) {
+                TEST_ZONE
+            }
         compose.setContent {
             SnackshotTheme {
                 FoodSearchScreenRoute(vm, onSaved = { saved = it }, onQuickAdd = { opened = "quick add" }, onBack = { opened = "back" })

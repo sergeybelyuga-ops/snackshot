@@ -13,6 +13,7 @@ import app.snackshot.domain.meal.PendingMeal
 import app.snackshot.domain.meal.PendingMealStore
 import app.snackshot.domain.nutrition.NutrientField
 import app.snackshot.domain.nutrition.NutritionValues
+import app.snackshot.ui.food.FoodSaver
 import app.snackshot.ui.meal.MealDeleter
 import app.snackshot.ui.meal.MealSaver
 import app.snackshot.ui.quickadd.parseAmount
@@ -23,6 +24,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Provider
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -50,7 +52,16 @@ data class ReviewState(
     val unavailable: Boolean = false,
     /** Saved mode: the meal was deleted; S-15 closes and the previous screen offers Undo. */
     val deleted: Boolean = false,
+    /** "Save to My foods" is running. */
+    val savingFood: Boolean = false,
+    /** The answer to "Save to My foods", shown once in a snackbar. */
+    val foodSaved: FoodSaved? = null,
+    /** Saved to My foods while this screen is open: the icon shows it. */
+    val savedAsFood: Boolean = false,
 ) {
+    /** The meal has a name to save it to My foods under. */
+    val canSaveFood: Boolean get() = draft?.name?.isNotBlank() == true && !savingFood
+
     /** Editing a saved meal from History or Home, not a new recognition. */
     val savedMode: Boolean get() = initial != null || unavailable
 
@@ -76,6 +87,8 @@ data class ReviewState(
             else -> draft.grams != draft.basis?.grams || !draft.overrides.isEmpty || draft.name != draft.originalName
         }
 }
+
+enum class FoodSaved { SAVED, FAILED }
 
 /** What the S-07 edit sheet applies; every number is as typed. */
 data class NutritionEdit(
@@ -108,6 +121,7 @@ class MealReviewViewModel @Inject constructor(
     private val images: MealImageStore,
     private val saver: MealSaver,
     private val clock: Clock,
+    private val foodSaver: FoodSaver,
     private val zone: Provider<ZoneId>,
 ) : ViewModel() {
     private val _state = MutableStateFlow(ReviewState())
@@ -251,6 +265,30 @@ class MealReviewViewModel @Inject constructor(
             }
         }
     }
+
+    /**
+     * The meal's food is saved to My foods (F-13) as shown: name, grams, values and a copy of the
+     * photo. Saving the same name again updates that food.
+     */
+    fun saveToMyFoods() {
+        val draft = _state.value.draft ?: return
+        if (draft.name.isBlank() || _state.value.savingFood) return
+        _state.update { it.copy(savingFood = true) }
+        viewModelScope.launch {
+            try {
+                foodSaver.saveMeal(draft.name, draft.grams, draft.values, draft.imageRef)
+                _state.update { it.copy(foodSaved = FoodSaved.SAVED, savedAsFood = true) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _state.update { it.copy(foodSaved = FoodSaved.FAILED) }
+            } finally {
+                _state.update { it.copy(savingFood = false) }
+            }
+        }
+    }
+
+    fun foodSavedShown() = _state.update { it.copy(foodSaved = null) }
 
     /** Discard (after the dialog) and Retake: the draft and its photo are deleted. */
     fun discard() {

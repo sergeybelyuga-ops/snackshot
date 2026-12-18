@@ -402,7 +402,7 @@ Every screen exposes explicit `Loading`, `Empty`, `Error`, and `Success/Default`
 
 **Purpose and role:** Acquire a usable image with minimal friction.
 
-**Component hierarchy:** Camera `Scaffold` -> `TopAppBar` close -> `PreviewView`/CameraX surface -> flash `IconButton` -> shutter `FloatingActionButton` -> gallery `IconButton`; Gallery uses the Android photo picker and a cancel action.
+**Component hierarchy:** Camera `Scaffold` -> `TopAppBar` close -> `PreviewView`/CameraX surface -> framing guide (Google Lens style since December 2026: four thin, light corner arcs with a large radius; the photo is cropped to it with a 15 % margin) -> flash `IconButton` -> shutter `FloatingActionButton` -> gallery `IconButton`; Gallery uses the Android photo picker and a cancel action.
 
 **States:** Loading initializes CameraX or photo picker. Empty camera state explains permission or unavailable hardware and offers Gallery. Error shows permission denial, unavailable camera, or invalid image with Settings/Gallery fallback. Success starts background validation and immediately opens the recognition progress state.
 
@@ -424,7 +424,7 @@ Every screen exposes explicit `Loading`, `Empty`, `Error`, and `Success/Default`
 
 **Purpose and role:** Make the AI result useful without requiring a full manual re-entry.
 
-**Component hierarchy:** S-15 Review `Scaffold` -> `TopAppBar` -> processed image -> food name `ListItem` -> confidence `AssistChip` -> grams `OutlinedTextField`/stepper -> nutrition values `Card` -> `FilledButton` Save -> `TextButton` Quick add. S-07 Edit uses `ModalBottomSheet` with food name field, grams field, optional macro fields, Reset, and Apply.
+**Component hierarchy:** S-15 Review `Scaffold` -> `TopAppBar` (Save to My foods bookmark icon, Edit, and Delete in saved mode) -> processed image -> food name `ListItem` -> confidence `AssistChip` -> grams `OutlinedTextField`/stepper -> nutrition values `Card` -> `FilledButton` Save -> `TextButton` Quick add. S-07 Edit uses `ModalBottomSheet` with food name field, grams field, optional macro fields, Reset, and Apply.
 
 **States:** Loading displays the image and skeleton values. Empty means no usable recognition and presents fallback actions. Error identifies missing or invalid fields and blocks save until corrected. Success enables Save, updates totals immediately after edits, and provides haptic confirmation and snackbar.
 

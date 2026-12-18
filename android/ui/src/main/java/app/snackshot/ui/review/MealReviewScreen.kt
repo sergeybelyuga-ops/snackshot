@@ -38,6 +38,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,6 +47,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -80,6 +82,7 @@ import app.snackshot.ui.home.formatInt
 import app.snackshot.ui.home.mealTypeLabel
 import app.snackshot.ui.meal.DeleteMealDialog
 import app.snackshot.ui.meal.MealPhoto
+import app.snackshot.ui.state.SnackshotSnackbarHost
 import app.snackshot.ui.theme.GoogleSansFontFamily
 import app.snackshot.ui.theme.Size
 import app.snackshot.ui.theme.SnackshotTheme
@@ -125,6 +128,8 @@ fun MealReviewRoute(
             onQuickAdd = onQuickAdd,
             onBack = onClosed,
             onDelete = viewModel::delete,
+            onSaveToFoods = viewModel::saveToMyFoods,
+            onFoodSavedShown = viewModel::foodSavedShown,
         ),
         modifier = modifier,
     )
@@ -144,6 +149,8 @@ class ReviewActions(
     val onQuickAdd: () -> Unit = {},
     val onBack: () -> Unit = {},
     val onDelete: () -> Unit = {},
+    val onSaveToFoods: () -> Unit = {},
+    val onFoodSavedShown: () -> Unit = {},
 )
 
 /**
@@ -157,10 +164,21 @@ fun MealReviewScreen(state: ReviewState, zone: ZoneId, actions: ReviewActions, m
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val draft = state.draft
+    val snackbar = remember { SnackbarHostState() }
+    val foodSavedText = state.foodSaved?.let {
+        stringResource(if (it == FoodSaved.SAVED) R.string.review_food_saved else R.string.review_food_save_failed, draft?.name.orEmpty())
+    }
+    LaunchedEffect(state.foodSaved) {
+        if (foodSavedText != null) {
+            actions.onFoodSavedShown()
+            snackbar.showSnackbar(foodSavedText)
+        }
+    }
 
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets.safeDrawing,
+        snackbarHost = { SnackshotSnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = {},
@@ -171,6 +189,13 @@ fun MealReviewScreen(state: ReviewState, zone: ZoneId, actions: ReviewActions, m
                 },
                 actions = {
                     if (!state.unavailable) {
+                        // Save to My foods (F-13): icon only, before Edit.
+                        IconButton(onClick = actions.onSaveToFoods, enabled = state.canSaveFood) {
+                            Icon(
+                                painterResource(if (state.savedAsFood) R.drawable.ic_bookmark_added else R.drawable.ic_bookmark),
+                                contentDescription = stringResource(R.string.foods_save),
+                            )
+                        }
                         IconButton(onClick = { editing = true }, enabled = draft != null) {
                             Icon(painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.review_edit_values))
                         }

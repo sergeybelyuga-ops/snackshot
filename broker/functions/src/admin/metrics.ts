@@ -23,6 +23,9 @@ export type Sums = {
   photoRecognitions: number;
   recognitionFailures: number;
   highConfidence: number;
+  /** LogMeal's confidence in whole percent, summed over `confidenceResults` recognitions. */
+  confidencePctSum: number;
+  confidenceResults: number;
   savedZeroEdit: number;
   /** Every saved AI result: zero-edit + grams + name + values edited. */
   savedAi: number;
@@ -44,6 +47,8 @@ export type MetricsRow = {
   mealsLogged: number;
   recognitionSuccessRate: number | null;
   highConfidenceRate: number | null;
+  /** North star: the average LogMeal confidence of the recognized pictures, 0..1. */
+  recognitionQuality: number | null;
   zeroEditRate: number | null;
   latencyMs: { p50: number; p95: number } | null;
   habitShare: number | null;
@@ -60,6 +65,8 @@ const EMPTY: Sums = {
   photoRecognitions: 0,
   recognitionFailures: 0,
   highConfidence: 0,
+  confidencePctSum: 0,
+  confidenceResults: 0,
   savedZeroEdit: 0,
   savedAi: 0,
   quickAdds: 0,
@@ -79,6 +86,8 @@ export function sumsOf(m: DailyMetrics): Sums {
     photoRecognitions: m.photoRecognitions,
     recognitionFailures: m.recognitionFailures,
     highConfidence: m.highConfidence,
+    confidencePctSum: m.confidencePctSum ?? 0,
+    confidenceResults: m.confidenceResults ?? 0,
     savedZeroEdit: m.savedZeroEdit,
     savedAi: m.savedZeroEdit + m.savedGramsEdited + m.savedNameChanged + (m.savedValuesChanged ?? 0),
     quickAdds: m.quickAdds,
@@ -97,6 +106,9 @@ export function merge(a: Sums, b: Sums): Sums {
     photoRecognitions: a.photoRecognitions + b.photoRecognitions,
     recognitionFailures: a.recognitionFailures + b.recognitionFailures,
     highConfidence: a.highConfidence + b.highConfidence,
+    // Aggregates stored before the field existed have no sums.
+    confidencePctSum: (a.confidencePctSum ?? 0) + (b.confidencePctSum ?? 0),
+    confidenceResults: (a.confidenceResults ?? 0) + (b.confidenceResults ?? 0),
     savedZeroEdit: a.savedZeroEdit + b.savedZeroEdit,
     savedAi: a.savedAi + b.savedAi,
     quickAdds: a.quickAdds + b.quickAdds,
@@ -119,6 +131,7 @@ export function rowOf(period: string, s: Sums): MetricsRow {
     mealsLogged: s.mealsLogged,
     recognitionSuccessRate: ratio(s.photoRecognitions - s.recognitionFailures, s.photoRecognitions),
     highConfidenceRate: ratio(s.highConfidence, s.photoRecognitions),
+    recognitionQuality: s.confidenceResults > 0 ? (s.confidencePctSum ?? 0) / 100 / s.confidenceResults : null,
     zeroEditRate: ratio(s.savedZeroEdit, s.savedAi),
     latencyMs: mean(s.latency),
     habitShare: ratio(s.habitReports, s.reports),

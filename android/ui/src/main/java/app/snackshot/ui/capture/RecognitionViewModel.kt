@@ -225,6 +225,7 @@ class RecognitionViewModel @Inject constructor(
                     latencyMs = elapsedMs,
                     highConfidence =
                     r.confidence >= NutritionEstimate.HIGH_CONFIDENCE,
+                    confidence = r.confidence,
                 )
                 _state.update { it.copy(recognition = StepState.DONE, retrying = false, slow = false, recognized = true) }
             }

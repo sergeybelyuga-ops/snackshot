@@ -23,6 +23,7 @@ import app.snackshot.domain.sync.HealthConnectSync
 import app.snackshot.ui.FakeAccess
 import app.snackshot.ui.FakeCustomFoods
 import app.snackshot.ui.FakeEntryMethods
+import app.snackshot.ui.FakeFoodPhotos
 import app.snackshot.ui.FakeGoals
 import app.snackshot.ui.FakeHealthConnectGateway
 import app.snackshot.ui.FakeHealthConnectStore
@@ -31,6 +32,7 @@ import app.snackshot.ui.FakeMealRepository
 import app.snackshot.ui.FakeMetricsStore
 import app.snackshot.ui.FakePendingMeals
 import app.snackshot.ui.FakePendingReports
+import app.snackshot.ui.FakePhotoPreprocessor
 import app.snackshot.ui.FakePhotoStorage
 import app.snackshot.ui.FakeSettings
 import app.snackshot.ui.FakeSyncProgress
@@ -43,6 +45,7 @@ import app.snackshot.ui.assertActionsAccessible
 import app.snackshot.ui.capture.CameraViewModel
 import app.snackshot.ui.capture.RecognitionViewModel
 import app.snackshot.ui.dashboard.DashboardViewModel
+import app.snackshot.ui.food.FoodSaver
 import app.snackshot.ui.food.FoodSearchViewModel
 import app.snackshot.ui.food.MyFoodsViewModel
 import app.snackshot.ui.goals.GoalDetailViewModel
@@ -143,6 +146,7 @@ class NavigationTest {
                 FakeImages(tmpDir()),
                 MealSaver(meals, clock),
                 clock,
+                FoodSaver(FakeCustomFoods(), FakeFoodPhotos(), FakeImages(tmpDir())),
             ) {
                 TEST_ZONE
             }
@@ -179,11 +183,15 @@ class NavigationTest {
         }
 
         @Composable
-        override fun myFoods(): MyFoodsViewModel = viewModel { MyFoodsViewModel(FakeCustomFoods()) }
+        override fun myFoods(): MyFoodsViewModel = viewModel {
+            MyFoodsViewModel(FakeCustomFoods(), FakeFoodPhotos(), FakeImages(tmpDir()), FakePhotoPreprocessor())
+        }
 
         @Composable
         override fun foodSearch(): FoodSearchViewModel = viewModel {
-            FoodSearchViewModel(meals, FakeCustomFoods(), goals, MealSaver(meals, clock), clock) { TEST_ZONE }
+            FoodSearchViewModel(meals, FakeCustomFoods(), goals, MealSaver(meals, clock), clock, FakeFoodPhotos(), FakeImages(tmpDir())) {
+                TEST_ZONE
+            }
         }
 
         @Composable

@@ -84,4 +84,6 @@ data class CustomFoodEntity(
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "last_used_at") val lastUsedAt: Long,
     @ColumnInfo(name = "times_used") val timesUsed: Int,
+    /** A photo in `files/food-images/` (schema 3). */
+    @ColumnInfo(name = "photo_ref") val photoRef: String? = null,
 )

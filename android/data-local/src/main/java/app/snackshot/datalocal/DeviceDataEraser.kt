@@ -15,7 +15,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * "Delete all data" on the device (S-17): every Room table (meals, goals, sync state, product
- * metrics), the photos and captures, the meal draft, the settings and the secrets (the LogMeal
+ * metrics, My foods), the meal and food photos and captures, the meal draft, the settings and the secrets (the LogMeal
  * token). Afterwards the app starts as on a new install, at Welcome.
  */
 class DeviceDataEraser @Inject constructor(
@@ -28,7 +28,7 @@ class DeviceDataEraser @Inject constructor(
     override suspend fun eraseAll(): Unit = withContext(Dispatchers.IO) {
         db.clearAllTables()
         pending.discard()
-        listOf(dirs.processed, dirs.captures).forEach { dir -> dir.listFiles().orEmpty().forEach { it.deleteRecursively() } }
+        listOf(dirs.processed, dirs.captures, dirs.foods).forEach { dir -> dir.listFiles().orEmpty().forEach { it.deleteRecursively() } }
         settings.edit { it.clear() }
         secrets.edit { it.clear() }
         Unit

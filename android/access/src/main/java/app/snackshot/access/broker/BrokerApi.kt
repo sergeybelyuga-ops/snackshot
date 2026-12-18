@@ -72,6 +72,8 @@ data class MetricsReportDto(
     val savedGramsEdited: Long,
     val savedNameChanged: Long,
     val savedValuesChanged: Long,
+    val confidencePctSum: Long = 0,
+    val confidenceResults: Long = 0,
     val recognitionLatencyMs: PercentilesDto? = null,
     val timeToLogSec: PercentilesDto? = null,
     val mealsLogged: Long,

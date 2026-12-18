@@ -250,6 +250,12 @@ describe("admin functions", () => {
     ]);
     assert.deepEqual(row.latencyMs, { p50: 1750, p95: 3500 });
     assert.equal(row.zeroEditRate, null);
+    assert.equal(row.recognitionQuality, null, "older reports carry no confidence");
+    const quality = aggregate("q", [
+      { ...base, photoRecognitions: 2, confidencePctSum: 170, confidenceResults: 2 },
+      { ...base, photoRecognitions: 1, confidencePctSum: 50, confidenceResults: 1 },
+    ]);
+    assert.ok(Math.abs((quality.recognitionQuality ?? 0) - 0.7333) < 0.001, "averaged over all pictures, not per report");
     assert.equal(weekOf("2026-11-29"), "2026-11-23");
     assert.equal(weekOf("2026-11-23"), "2026-11-23");
   });

@@ -45,6 +45,8 @@ export type MetricsRow = {
   mealsLogged: number;
   recognitionSuccessRate: number | null;
   highConfidenceRate: number | null;
+  /** North star: average LogMeal confidence of the recognized pictures, 0..1; null before any report carries it. */
+  recognitionQuality: number | null;
   zeroEditRate: number | null;
   latencyMs: Percentiles | null;
   habitShare: number | null;

@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -38,8 +40,10 @@ import androidx.compose.ui.window.DialogProperties
 import app.snackshot.domain.food.CustomFood
 import app.snackshot.ui.R
 import app.snackshot.ui.home.formatInt
+import app.snackshot.ui.meal.MealPhoto
 import app.snackshot.ui.theme.Size
 import app.snackshot.ui.theme.Spacing
+import java.io.File
 import kotlin.math.roundToInt
 
 /** "97 kcal · 100 g", or "97 kcal · one serving" without a weight. */
@@ -68,12 +72,13 @@ internal fun formatAmount(value: Double): String {
     return if (tenths % 10 == 0) (tenths / 10).toString() else (tenths / 10.0).toString()
 }
 
-/** One saved food: its name, calories and serving, macros; [trailing] for row actions. */
+/** One saved food: its photo when it has one, name, calories and serving, macros; [trailing] for row actions. */
 @Composable
 internal fun FoodRow(
     food: CustomFood,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    photo: File? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
@@ -83,7 +88,11 @@ internal fun FoodRow(
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = Spacing.content, vertical = Spacing.small),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
     ) {
+        if (food.photoRef != null) {
+            MealPhoto(photo, null, RoundedCornerShape(10.dp), Modifier.size(48.dp))
+        }
         Column(Modifier.weight(1f)) {
             Text(food.name, style = MaterialTheme.typography.bodyLarge)
             Text(foodSummary(food), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -123,6 +132,7 @@ internal fun FoodList(
     query: String,
     onPick: ((CustomFood) -> Unit)?,
     modifier: Modifier = Modifier,
+    photoOf: (CustomFood) -> File? = { null },
     trailing: @Composable RowScope.(CustomFood) -> Unit = {},
 ) {
     if (foods.isEmpty()) {
@@ -136,7 +146,7 @@ internal fun FoodList(
     }
     LazyColumn(modifier) {
         items(foods, key = { it.id.value }) { food ->
-            FoodRow(food, onClick = onPick?.let { { it(food) } }, trailing = { trailing(food) })
+            FoodRow(food, onClick = onPick?.let { { it(food) } }, photo = photoOf(food), trailing = { trailing(food) })
             HorizontalDivider(Modifier.padding(horizontal = Spacing.content))
         }
     }

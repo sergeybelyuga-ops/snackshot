@@ -168,7 +168,7 @@ flowchart TB
 
 | North-star metric ([charter §6](01_project_charter.md)) | Local measurement |
 | --- | --- |
-| Quality of food recognition | Recognitions with confidence ≥ 80 %; results where the user changed the name; results where the user changed only grams; failed recognitions that ended in Quick add |
+| Quality of food recognition | **Average LogMeal confidence of the recognized pictures** (north-star value since December 2026: the sum of confidences in whole percent and the number of results, averaged over the pilot); recognitions with confidence ≥ 80 %; results where the user changed the name; results where the user changed only grams; failed recognitions that ended in Quick add |
 | Speed of food recognition | Time from photo sent to result shown |
 | Zero-Edit rate | Results saved without any edit / all saved AI results |
 | Core habit formation | Days with at least 2 logged meals in the last 7 days |
@@ -192,6 +192,8 @@ flowchart TB
   "savedGramsEdited": 1,
   "savedNameChanged": 0,
   "savedValuesChanged": 0,
+  "confidencePctSum": 241,
+  "confidenceResults": 3,
   "recognitionLatencyMs": { "p50": 1800, "p95": 2900 },
   "timeToLogSec": { "p50": 14, "p95": 41 },
   "mealsLogged": 5,
@@ -202,12 +204,13 @@ flowchart TB
 The broker stores it in `metrics_daily/{reportId}` exactly as validated.
 - The `reportId` makes a retried report idempotent. It links nothing: it is derived from a random secret that never leaves the device, and differs every day.
 - `savedValuesChanged` counts AI results saved with typed-in nutrition values. It completes the Zero-Edit denominator.
+- `confidencePctSum` and `confidenceResults` (added in December 2026; optional, so older apps still report) are LogMeal's confidence in whole percent summed over the successful recognitions, and how many there were. The broker refuses a sum over 100 × the count, or a count over `photoRecognitions`. Sums, not a daily average, so the pilot average weighs every picture the same.
 
 Latency values are rounded to 100 ms and time-to-log to whole seconds. `test` is `true` on devices whose client is marked `isTest` (the owner's devices) and in every dev or local build, so the console can exclude them from pilot totals ([12](Architecture/12_dev-and-test-environment.md) §3.4).
 
 ### 6.4 Reporting
 
-A scheduled function aggregates `metrics_daily` into pilot-level values: recognition success rate, p50/p95 recognition latency, Zero-Edit rate, share of reports with 4 or more habit days, p50/p95 time-to-log, and the share of meals logged with Quick add. The admin console Metrics page shows them per day and per week. With a 5-user pilot, values are shown only as pilot totals, never per record.
+A scheduled function aggregates `metrics_daily` into pilot-level values: recognition quality (the average LogMeal confidence of the recognized pictures), recognition success rate, p50/p95 recognition latency, Zero-Edit rate, share of reports with 4 or more habit days, p50/p95 time-to-log, and the share of meals logged with Quick add. The admin console Metrics page shows them per day and per week. With a 5-user pilot, values are shown only as pilot totals, never per record.
 
 ## 7. Implementation plan (feature by feature)
 

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -32,7 +31,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -45,12 +43,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -109,7 +105,6 @@ fun QuickAddRoute(viewModel: QuickAddViewModel, onSaved: (MealId) -> Unit, onBac
             onDate = viewModel::onDate,
             onTime = viewModel::onTime,
             onCalculateEnergy = viewModel::calculateEnergy,
-            onSaveFood = viewModel::onSaveFood,
             onChooseFood = { choosing = true },
             onSave = viewModel::save,
             onBack = onBack,
@@ -129,7 +124,6 @@ class QuickAddActions(
     val onDate: (LocalDate) -> Unit = {},
     val onTime: (LocalTime) -> Unit = {},
     val onCalculateEnergy: () -> Unit = {},
-    val onSaveFood: (Boolean) -> Unit = {},
     val onChooseFood: () -> Unit = {},
     val onSave: () -> Unit = {},
     val onBack: () -> Unit = {},
@@ -258,23 +252,6 @@ fun QuickAddScreen(state: QuickAddState, actions: QuickAddActions, modifier: Mod
                 last = true,
                 onDone = actions.onSave,
             )
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = Size.minTouchTarget)
-                    .toggleable(value = form.saveFood, role = Role.Switch, onValueChange = actions.onSaveFood),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.foods_save), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(R.string.foods_save_support),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(checked = form.saveFood, onCheckedChange = null)
-            }
 
             // 3. Meal type: the type, then the date and time
             HorizontalDivider(Modifier.padding(vertical = Spacing.small))
@@ -365,7 +342,6 @@ private fun errorText(field: QuickAddField, error: FieldError?): String? = when 
     )
     FieldError.TOO_LONG -> stringResource(R.string.quick_add_error_name_long)
     FieldError.PORTION_RANGE -> stringResource(R.string.quick_add_error_portion)
-    FieldError.NAME_REQUIRED -> stringResource(R.string.foods_error_name)
 }
 
 @Composable

@@ -372,7 +372,7 @@ class FakeProductMetrics : app.snackshot.domain.metrics.ProductMetrics {
 
     override fun appOpened() = Unit
 
-    override suspend fun recognitionFinished(succeeded: Boolean, latencyMs: Long, highConfidence: Boolean) {
+    override suspend fun recognitionFinished(succeeded: Boolean, latencyMs: Long, highConfidence: Boolean, confidence: Double?) {
         recognitions += succeeded
     }
 
@@ -411,6 +411,7 @@ class FakeCustomFoods(initial: List<app.snackshot.domain.food.CustomFood> = empt
         name: String,
         servingGrams: Double?,
         values: app.snackshot.domain.nutrition.NutritionValues,
+        photoRef: String?,
     ): app.snackshot.domain.food.CustomFood {
         val key = app.snackshot.domain.food.CustomFood.keyOf(name)
         val existing = foods.value.firstOrNull { app.snackshot.domain.food.CustomFood.keyOf(it.name) == key }
@@ -422,10 +423,35 @@ class FakeCustomFoods(initial: List<app.snackshot.domain.food.CustomFood> = empt
             createdAt = existing?.createdAt ?: Instant.EPOCH,
             lastUsedAt = Instant.EPOCH,
             timesUsed = existing?.timesUsed ?: 0,
+            photoRef = photoRef ?: existing?.photoRef,
         )
         foods.value = foods.value.filterNot { it.id == food.id } + food
         return food
     }
+
+    override suspend fun update(
+        id: app.snackshot.domain.food.FoodId,
+        name: String,
+        servingGrams: Double?,
+        values: app.snackshot.domain.nutrition.NutritionValues,
+        photoRef: String?,
+    ): app.snackshot.domain.food.CustomFood {
+        val key = app.snackshot.domain.food.CustomFood.keyOf(name)
+        val current = foods.value.first { it.id == id }
+        if (foods.value.any { it.id != id && app.snackshot.domain.food.CustomFood.keyOf(it.name) == key }) {
+            throw app.snackshot.domain.food.FoodNameTaken(name)
+        }
+        val food = current.copy(
+            name = app.snackshot.domain.food.CustomFood.displayName(name),
+            servingGrams = servingGrams,
+            values = values,
+            photoRef = photoRef,
+        )
+        foods.value = foods.value.map { if (it.id == id) food else it }
+        return food
+    }
+
+    override suspend fun photoRefs(): Set<String> = foods.value.mapNotNull { it.photoRef }.toSet()
 
     override suspend fun markUsed(id: app.snackshot.domain.food.FoodId) {
         foods.value = foods.value.map { if (it.id == id) it.copy(timesUsed = it.timesUsed + 1) else it }
@@ -446,5 +472,32 @@ class FakeEntryMethods : EntryMethodStore {
 
     override suspend fun remember(method: EntryMethod) {
         chosen.value = method
+    }
+}
+
+/** Food photos in memory: a reference per stored JPEG. */
+class FakeFoodPhotos : app.snackshot.domain.food.FoodPhotoStore {
+    val photos = mutableMapOf<String, ByteArray>()
+    private var next = 0
+
+    override suspend fun save(jpeg: ByteArray): String = "food-images/photo-${next++}.jpg".also { photos[it] = jpeg }
+
+    override fun fileFor(ref: String): java.io.File? = null
+
+    override suspend fun delete(ref: String) {
+        photos.remove(ref)
+    }
+}
+
+/** Processes every photo into a 4-byte JPEG stored as a meal image, like the real preprocessor. */
+class FakePhotoPreprocessor(private val images: FakeImages = FakeImages(tmpDir())) : app.snackshot.domain.meal.PhotoPreprocessor {
+    var invalid: app.snackshot.domain.meal.InvalidPhoto? = null
+    val sources = mutableListOf<app.snackshot.domain.meal.PhotoSource>()
+
+    override suspend fun process(source: app.snackshot.domain.meal.PhotoSource): app.snackshot.domain.meal.PreprocessResult {
+        sources += source
+        invalid?.let { return app.snackshot.domain.meal.PreprocessResult.Invalid(it) }
+        val jpeg = byteArrayOf(-1, -40, 7, 7)
+        return app.snackshot.domain.meal.PreprocessResult.Processed(images.saveProcessed(jpeg), jpeg, 1000, 750, 90)
     }
 }

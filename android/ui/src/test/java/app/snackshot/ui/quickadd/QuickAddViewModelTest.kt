@@ -189,16 +189,17 @@ class QuickAddViewModelTest {
     }
 
     @Test
-    fun `Save to My foods keeps the food, and needs a name`() = runTest(dispatcher) {
+    fun `a named entry is saved to My foods, a nameless one is not`() = runTest(dispatcher) {
+        val nameless = viewModel(SavedStateHandle())
+        nameless.onEnergy("120")
+        nameless.save()
+        advanceUntilIdle()
+        assertNotNull(nameless.saved.value)
+        assertTrue(foods.foods.value.isEmpty())
+
         val vm = viewModel()
-        vm.onSaveFood(true)
         vm.onEnergy("97")
         vm.onProtein("9")
-        vm.save()
-        advanceUntilIdle()
-        assertEquals(FieldError.NAME_REQUIRED, vm.state.value.errors[QuickAddField.NAME])
-        assertNull(vm.saved.value)
-
         vm.onName("Greek yogurt")
         vm.onGrams("100")
         vm.save()

@@ -137,6 +137,12 @@ interface CustomFoodDao {
     @Query("SELECT * FROM custom_foods WHERE name_key = :key")
     suspend fun byKey(key: String): CustomFoodEntity?
 
+    @Query("SELECT * FROM custom_foods WHERE id = :id")
+    suspend fun byId(id: String): CustomFoodEntity?
+
+    @Query("SELECT photo_ref FROM custom_foods WHERE photo_ref IS NOT NULL")
+    suspend fun photoRefs(): List<String>
+
     @Upsert
     suspend fun upsert(food: CustomFoodEntity)
 

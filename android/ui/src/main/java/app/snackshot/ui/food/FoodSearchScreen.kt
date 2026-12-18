@@ -39,7 +39,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -80,9 +79,11 @@ import app.snackshot.ui.R
 import app.snackshot.ui.home.formatInt
 import app.snackshot.ui.home.mealTypeLabel
 import app.snackshot.ui.meal.MacroDots
+import app.snackshot.ui.meal.MealPhoto
 import app.snackshot.ui.theme.GoogleSansFontFamily
 import app.snackshot.ui.theme.SnackshotTheme
 import app.snackshot.ui.theme.Spacing
+import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -103,6 +104,7 @@ fun FoodSearchScreenRoute(viewModel: FoodSearchViewModel, onSaved: (MealId) -> U
         onChoose = viewModel::choose,
         onQuickAdd = onQuickAdd,
         onBack = onBack,
+        photoOf = viewModel::photoFile,
     )
     portion?.let { p ->
         PortionSheet(
@@ -110,7 +112,6 @@ fun FoodSearchScreenRoute(viewModel: FoodSearchViewModel, onSaved: (MealId) -> U
             day = day,
             onAmount = viewModel::onAmount,
             onStep = viewModel::step,
-            onSaveFood = viewModel::onSaveFood,
             onSave = viewModel::save,
             onClose = viewModel::closePortion,
         )
@@ -125,6 +126,7 @@ fun FoodSearchScreen(
     onQuickAdd: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    photoOf: (FoodChoice) -> File? = { null },
 ) {
     Scaffold(modifier = modifier, contentWindowInsets = WindowInsets.safeDrawing) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
@@ -136,10 +138,13 @@ fun FoodSearchScreen(
                     item { QuickAddCard(onQuickAdd) }
                     section(R.string.search_recent, R.string.search_recent_meta)
                     if (content.recent.isEmpty()) hint(R.string.search_recent_empty)
-                    items(content.recent, key = { "r-" + it.meal.id.value }) { ChoiceRow(it, null, onChoose) }
+                    items(content.recent, key = { "r-" + it.meal.id.value }) { ChoiceRow(it, null, onChoose, photoOf(it)) }
                     section(R.string.foods_title, R.string.search_saved_meta)
                     if (content.saved.isEmpty()) hint(R.string.search_saved_empty)
-                    items(content.saved, key = { "s-" + it.id.value }) { ChoiceRow(FoodChoice.Saved(it), null, onChoose) }
+                    items(content.saved, key = { "s-" + it.id.value }) {
+                        val choice = FoodChoice.Saved(it)
+                        ChoiceRow(choice, null, onChoose, photoOf(choice))
+                    }
                 }
                 content.matches.isEmpty() -> NoResults(content.query, onQuickAdd, onClear = { onQuery("") })
                 else -> LazyColumn(contentPadding = list, verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
@@ -152,7 +157,7 @@ fun FoodSearchScreen(
                             modifier = Modifier.padding(vertical = Spacing.small),
                         )
                     }
-                    items(content.matches, key = { keyOf(it.choice) }) { ChoiceRow(it.choice, it, onChoose) }
+                    items(content.matches, key = { keyOf(it.choice) }) { ChoiceRow(it.choice, it, onChoose, photoOf(it.choice)) }
                     item { CantFind(onQuickAdd) }
                 }
             }
@@ -262,7 +267,7 @@ private fun LazyListScope.hint(text: Int) = item(key = "e-$text") {
 
 /** A food or meal: icon, name (the match in bold), what the values are for, macro dots, kcal. */
 @Composable
-private fun ChoiceRow(choice: FoodChoice, match: FoodMatch?, onChoose: (FoodChoice) -> Unit) {
+private fun ChoiceRow(choice: FoodChoice, match: FoodMatch?, onChoose: (FoodChoice) -> Unit, photo: File? = null) {
     val kcal = choice.values.energyKcal?.roundToInt()
     val meta = choiceMeta(choice)
     val description = stringResource(
@@ -284,11 +289,16 @@ private fun ChoiceRow(choice: FoodChoice, match: FoodMatch?, onChoose: (FoodChoi
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
     ) {
-        Box(
-            Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(iconOf(choice)), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (photo != null) {
+            // A saved food's own photo, or the photo of the meal logged before.
+            MealPhoto(photo, null, RoundedCornerShape(10.dp), Modifier.size(48.dp))
+        } else {
+            Box(
+                Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(iconOf(choice)), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
@@ -429,7 +439,6 @@ private fun PortionSheet(
     day: DayContext?,
     onAmount: (String) -> Unit,
     onStep: (Boolean) -> Unit,
-    onSaveFood: (Boolean) -> Unit,
     onSave: () -> Unit,
     onClose: () -> Unit,
 ) {
@@ -504,23 +513,6 @@ private fun PortionSheet(
             }
 
             Totals(portion, day)
-
-            if (portion.canSaveFood) {
-                Row(
-                    Modifier.fillMaxWidth().clickable { onSaveFood(!portion.saveFood) },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.foods_save), style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            stringResource(R.string.foods_save_support),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Switch(checked = portion.saveFood, onCheckedChange = onSaveFood)
-                }
-            }
 
             Row(
                 Modifier.fillMaxWidth().padding(bottom = Spacing.content),

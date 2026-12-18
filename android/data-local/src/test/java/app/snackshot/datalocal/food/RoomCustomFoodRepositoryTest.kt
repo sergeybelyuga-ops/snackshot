@@ -3,6 +3,7 @@ package app.snackshot.datalocal.food
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.snackshot.datalocal.db.SnackshotDatabase
+import app.snackshot.domain.food.FoodNameTaken
 import app.snackshot.domain.nutrition.NutritionValues
 import java.time.Clock
 import java.time.Instant
@@ -36,6 +37,28 @@ class RoomCustomFoodRepositoryTest {
         assertEquals(1, all.size)
         assertEquals(150.0, all.single().servingGrams!!, 0.0)
         assertEquals("greek YOGURT", all.single().name)
+    }
+
+    @Test
+    fun `a photo is kept when the food is saved again without one, and an edit can rename and drop it`() = runTest {
+        val kefir = foods.save("Kefir", 250.0, yogurt, photoRef = "food-images/a.jpg")
+        assertEquals("food-images/a.jpg", foods.save("kefir", 200.0, yogurt).photoRef)
+        assertEquals(setOf("food-images/a.jpg"), foods.photoRefs())
+
+        val edited = foods.update(kefir.id, "Kefir 1%", 250.0, NutritionValues(energyKcal = 100.0), photoRef = null)
+        assertEquals("Kefir 1%", edited.name)
+        assertEquals(null, edited.photoRef)
+        assertTrue(foods.photoRefs().isEmpty())
+        assertEquals(listOf("Kefir 1%"), foods.search("1%").first().map { it.name })
+    }
+
+    @Test
+    fun `an edit can't take another food's name`() = runTest {
+        foods.save("Apple", 180.0, NutritionValues(energyKcal = 94.0))
+        val pear = foods.save("Pear", 170.0, NutritionValues(energyKcal = 96.0))
+        val error = runCatching { foods.update(pear.id, " APPLE ", 170.0, pear.values, null) }.exceptionOrNull()
+        assertTrue(error is FoodNameTaken)
+        assertEquals(setOf("Apple", "Pear"), foods.search("").first().map { it.name }.toSet())
     }
 
     @Test

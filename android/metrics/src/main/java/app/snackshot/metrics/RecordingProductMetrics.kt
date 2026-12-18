@@ -16,6 +16,7 @@ import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
+import kotlin.math.roundToLong
 import kotlinx.coroutines.flow.first
 
 /**
@@ -36,16 +37,21 @@ class RecordingProductMetrics @Inject constructor(
         openedAt = clock.instant()
     }
 
-    override suspend fun recognitionFinished(succeeded: Boolean, latencyMs: Long, highConfidence: Boolean) = record { day ->
-        // Every attempt counts as a recognition; the success rate is (attempts − failures) / attempts.
-        store.increment(day, MetricCounter.PHOTO_RECOGNITIONS)
-        if (succeeded) {
-            store.addSample(day, MetricSample.RECOGNITION_LATENCY_MS, latencyMs.coerceAtLeast(0))
-            if (highConfidence) store.increment(day, MetricCounter.HIGH_CONFIDENCE)
-        } else {
-            store.increment(day, MetricCounter.RECOGNITION_FAILURES)
+    override suspend fun recognitionFinished(succeeded: Boolean, latencyMs: Long, highConfidence: Boolean, confidence: Double?) =
+        record { day ->
+            // Every attempt counts as a recognition; the success rate is (attempts − failures) / attempts.
+            store.increment(day, MetricCounter.PHOTO_RECOGNITIONS)
+            if (succeeded) {
+                store.addSample(day, MetricSample.RECOGNITION_LATENCY_MS, latencyMs.coerceAtLeast(0))
+                if (highConfidence) store.increment(day, MetricCounter.HIGH_CONFIDENCE)
+                if (confidence != null && confidence.isFinite()) {
+                    store.increment(day, MetricCounter.CONFIDENCE_PCT_SUM, (confidence.coerceIn(0.0, 1.0) * 100).roundToLong())
+                    store.increment(day, MetricCounter.CONFIDENCE_RESULTS)
+                }
+            } else {
+                store.increment(day, MetricCounter.RECOGNITION_FAILURES)
+            }
         }
-    }
 
     override suspend fun mealSaved(entry: MealEntry) = record { day ->
         store.increment(day, MetricCounter.MEALS_LOGGED)

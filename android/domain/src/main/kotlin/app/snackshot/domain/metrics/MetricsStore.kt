@@ -15,6 +15,13 @@ enum class MetricCounter(val key: String) {
     /** Nutrition values typed in, the name kept (MealEdit.VALUES_CHANGED); completes the Zero-Edit denominator. */
     SAVED_VALUES_CHANGED("savedValuesChanged"),
     MEALS_LOGGED("mealsLogged"),
+
+    /**
+     * Recognition quality (north-star metric, December 2026): the sum of LogMeal's confidence in
+     * whole percent over the successful recognitions, and how many there were. Average = sum / count.
+     */
+    CONFIDENCE_PCT_SUM("confidencePctSum"),
+    CONFIDENCE_RESULTS("confidenceResults"),
 }
 
 /** Measurements reported as p50 / p95 in the daily payload. */

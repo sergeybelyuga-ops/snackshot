@@ -50,9 +50,6 @@ enum class FieldError {
 
     /** Serving size outside 1–5,000 g. */
     PORTION_RANGE,
-
-    /** "Save to My foods" is on, but the food has no name. */
-    NAME_REQUIRED,
 }
 
 /**
@@ -70,8 +67,6 @@ data class QuickAddForm(
     /** The user picked the meal type; otherwise it follows the time. */
     val mealTypeChosen: Boolean = false,
     val eatenAt: Instant,
-    /** "Save to My foods": the name, serving and values are saved to reuse (F-13). */
-    val saveFood: Boolean = false,
     /** The My foods entry the form was filled from, if any. */
     val foodId: String? = null,
 )
@@ -184,8 +179,6 @@ class QuickAddViewModel @Inject constructor(
         if (food?.servingGrams != null && grams != null) f.copy(grams = value).withValues(food.valuesFor(grams)) else f.copy(grams = value)
     }
 
-    fun onSaveFood(save: Boolean) = edit { it.copy(saveFood = save) }
-
     fun onFoodQuery(value: String) {
         _foodQuery.value = value
     }
@@ -195,7 +188,7 @@ class QuickAddViewModel @Inject constructor(
         chosen = food
         _foodQuery.value = ""
         edit { f ->
-            f.copy(name = food.name, grams = food.servingGrams?.let(::formatAmount).orEmpty(), saveFood = false, foodId = food.id.value)
+            f.copy(name = food.name, grams = food.servingGrams?.let(::formatAmount).orEmpty(), foodId = food.id.value)
                 .withValues(food.values)
         }
     }
@@ -244,7 +237,7 @@ class QuickAddViewModel @Inject constructor(
         attempted.value = true
         handle[KEY_ATTEMPTED] = true
         val current = form.value
-        val draft = draftOf(current)?.takeIf { !(current.saveFood && current.name.isBlank()) }
+        val draft = draftOf(current)
         _state.value = stateOf(current, saving = draft != null)
         if (draft == null) return
         viewModelScope.launch {
@@ -260,10 +253,13 @@ class QuickAddViewModel @Inject constructor(
         }
     }
 
-    /** "Save to My foods" saves the food as logged; a food chosen from the list moves up. */
+    /**
+     * A named entry is saved to My foods as logged (F-13): a new food, or the food of that name
+     * updated, and it moves up in the list. A nameless entry is only a meal.
+     */
     private suspend fun rememberFood(f: QuickAddForm) {
         try {
-            if (f.saveFood && f.name.isNotBlank()) {
+            if (f.name.isNotBlank()) {
                 val macros = NutritionValues(
                     proteinGrams = parseAmount(f.protein).value,
                     carbsGrams = parseAmount(f.carbs).value,
@@ -332,7 +328,6 @@ class QuickAddViewModel @Inject constructor(
                 }
             }
         }
-        if (attempted.value && f.saveFood && f.name.isBlank()) errors[QuickAddField.NAME] = FieldError.NAME_REQUIRED
         return QuickAddState(
             f,
             zone.get(),
@@ -368,7 +363,6 @@ class QuickAddViewModel @Inject constructor(
                 ?: MealType.suggestFor(at.atZone(zone.get()).toLocalTime()),
             mealTypeChosen = handle[KEY_TYPE_CHOSEN] ?: false,
             eatenAt = at,
-            saveFood = handle[KEY_SAVE_FOOD] ?: false,
             foodId = handle[KEY_FOOD_ID],
         )
     }
@@ -383,7 +377,6 @@ class QuickAddViewModel @Inject constructor(
         handle[KEY_TYPE] = f.mealType.name
         handle[KEY_TYPE_CHOSEN] = f.mealTypeChosen
         handle[KEY_AT] = f.eatenAt.toEpochMilli()
-        handle[KEY_SAVE_FOOD] = f.saveFood
         handle[KEY_FOOD_ID] = f.foodId
     }
 
@@ -397,7 +390,6 @@ class QuickAddViewModel @Inject constructor(
         const val KEY_TYPE = "meal_type"
         const val KEY_TYPE_CHOSEN = "meal_type_chosen"
         const val KEY_AT = "eaten_at"
-        const val KEY_SAVE_FOOD = "save_food"
         const val KEY_FOOD_ID = "food_id"
         const val STOP_TIMEOUT_MS = 5_000L
         const val KEY_ATTEMPTED = "save_attempted"

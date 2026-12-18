@@ -19,6 +19,8 @@ const REPORT = {
   savedGramsEdited: 1,
   savedNameChanged: 0,
   savedValuesChanged: 0,
+  confidencePctSum: 241,
+  confidenceResults: 3,
   recognitionLatencyMs: { p50: 1830, p95: 2870 },
   timeToLogSec: { p50: 14, p95: 41 },
   mealsLogged: 5,
@@ -57,6 +59,8 @@ describe("product metrics", () => {
     for (const forbidden of ["deviceId", "uid", "foodName", "reportId"]) assert.equal(data[forbidden], undefined, forbidden);
     assert.deepEqual(data.recognitionLatencyMs, { p50: 1800, p95: 2900 }, "rounded to 100 ms on the server too");
     assert.equal(data.test, false);
+    assert.equal(data.confidencePctSum, 241);
+    assert.equal(data.confidenceResults, 3);
     assert.ok(data.expireAt, "deleted by TTL after a year");
 
     assert.equal((await send(REPORT)).status, 204, "a retry is accepted");
@@ -76,9 +80,22 @@ describe("product metrics", () => {
       { ...REPORT, locale: "English" },
       { ...REPORT, recognitionLatencyMs: { p50: 3000, p95: 1000 } },
       { ...REPORT, test: "no" },
+      { ...REPORT, confidencePctSum: 301 }, // over 100 % on average
+      { ...REPORT, confidenceResults: 5, confidencePctSum: 100 }, // more than the photos
+      { ...REPORT, confidencePctSum: 12.5 },
     ];
     for (const body of bad) assert.equal((await send(body)).status, 400, JSON.stringify(body).slice(0, 80));
     assert.equal((await stored()).length, 0);
+  });
+
+  it("accepts reports from older apps without the confidence fields", async () => {
+    const old: Record<string, unknown> = { ...REPORT };
+    delete old.confidencePctSum;
+    delete old.confidenceResults;
+    assert.equal((await send(old)).status, 204);
+    const data = (await stored())[0]!.data();
+    assert.equal(data.confidencePctSum, undefined);
+    assert.equal(data.confidenceResults, undefined);
   });
 
   it("a dev or local broker marks every report as test", async () => {
