@@ -76,6 +76,20 @@ class MetricsTest {
     }
 
     @Test
+    fun `recognition quality sums LogMeal's confidence in percent over successful recognitions`() = runTest {
+        metrics.recognitionFinished(succeeded = true, latencyMs = 1_000, highConfidence = true, confidence = 0.876)
+        metrics.recognitionFinished(succeeded = true, latencyMs = 1_000, highConfidence = false, confidence = 0.41)
+        metrics.recognitionFinished(succeeded = false, latencyMs = 900, highConfidence = false)
+        val day = store.dailyMetrics(TODAY)
+        assertEquals(129L, day.counters[MetricCounter.CONFIDENCE_PCT_SUM])
+        assertEquals(2L, day.counters[MetricCounter.CONFIDENCE_RESULTS])
+
+        val report = builder(emptyList()).build(TODAY)
+        assertEquals(129L, report.confidencePctSum)
+        assertEquals(2L, report.confidenceResults)
+    }
+
+    @Test
     fun `nothing is recorded while metrics are off`() = runTest {
         settings.value.value = AppSettings(productMetricsEnabled = false)
         metrics.recognitionFinished(succeeded = true, latencyMs = 1_000, highConfidence = true)

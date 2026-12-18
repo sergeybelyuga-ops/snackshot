@@ -25,6 +25,12 @@ export type StoredReport = {
   savedGramsEdited: number;
   savedNameChanged: number;
   savedValuesChanged: number;
+  /**
+   * Recognition quality (north-star, December 2026): LogMeal's confidence in whole percent summed
+   * over `confidenceResults` successful recognitions. Absent in reports from older apps.
+   */
+  confidencePctSum?: number;
+  confidenceResults?: number;
   recognitionLatencyMs?: { p50: number; p95: number };
   timeToLogSec?: { p50: number; p95: number };
   mealsLogged: number;
@@ -101,6 +107,16 @@ export function validateReport(raw: unknown, now: Date, forceTest: boolean): { i
     daysWith2PlusMealsLast7: habit,
     expireAt: Timestamp.fromMillis(now.getTime() + TTL_DAYS * 86_400_000),
   };
+  if (body.confidenceResults !== undefined || body.confidencePctSum !== undefined) {
+    const results = count(body, "confidenceResults", true);
+    const sum = body.confidencePctSum ?? 0;
+    if (typeof sum !== "number" || !Number.isInteger(sum) || sum < 0 || sum > results * 100) {
+      throw badRequest("confidencePctSum must be an integer from 0 to 100 × confidenceResults");
+    }
+    if (results > counts.photoRecognitions) throw badRequest("confidenceResults can't exceed photoRecognitions");
+    report.confidencePctSum = sum;
+    report.confidenceResults = results;
+  }
   const latency = percentiles(body, "recognitionLatencyMs", MAX_LATENCY_MS, 100);
   const timeToLog = percentiles(body, "timeToLogSec", MAX_TIME_TO_LOG_SEC, 1);
   if (latency) report.recognitionLatencyMs = latency;

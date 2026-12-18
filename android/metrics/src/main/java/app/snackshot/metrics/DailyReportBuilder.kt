@@ -51,6 +51,8 @@ class DailyReportBuilder @Inject constructor(
             savedGramsEdited = count(MetricCounter.SAVED_GRAMS_EDITED),
             savedNameChanged = count(MetricCounter.SAVED_NAME_CHANGED),
             savedValuesChanged = count(MetricCounter.SAVED_VALUES_CHANGED),
+            confidencePctSum = count(MetricCounter.CONFIDENCE_PCT_SUM),
+            confidenceResults = count(MetricCounter.CONFIDENCE_RESULTS),
             recognitionLatencyMs = m.samples[MetricSample.RECOGNITION_LATENCY_MS]?.let { percentiles(it, LATENCY_STEP_MS) },
             timeToLogSec = m.samples[MetricSample.TIME_TO_LOG_SEC]?.let { percentiles(it, 1) },
             mealsLogged = count(MetricCounter.MEALS_LOGGED),

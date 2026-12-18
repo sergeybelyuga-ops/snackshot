@@ -57,6 +57,7 @@ export function MetricsPage({ api }: { api: AdminApi }) {
       {data && (
         <>
           <div className="tiles">
+            <Tile label="Recognition quality (avg confidence)" value={pct(data.total.recognitionQuality)} />
             <Tile label="Recognition success" value={pct(data.total.recognitionSuccessRate)} />
             <Tile label="Latency p50 / p95" value={ms(data.total.latencyMs)} />
             <Tile label="Zero-Edit rate" value={pct(data.total.zeroEditRate)} />
@@ -97,6 +98,7 @@ function MetricsTable({ rows, weeks }: { rows: MetricsRow[]; weeks: boolean }) {
             <th>{weeks ? "Week of" : "Day"}</th>
             <th className="num">Reports</th>
             <th className="num">Photos</th>
+            <th className="num">Quality</th>
             <th className="num">Success</th>
             <th className="num">Latency p50 / p95</th>
             <th className="num">Zero-Edit</th>
@@ -111,6 +113,7 @@ function MetricsTable({ rows, weeks }: { rows: MetricsRow[]; weeks: boolean }) {
               <td>{r.period}</td>
               <td className="num">{r.reports}</td>
               <td className="num">{r.photoRecognitions}</td>
+              <td className="num">{pct(r.recognitionQuality)}</td>
               <td className="num">{pct(r.recognitionSuccessRate)}</td>
               <td className="num">{ms(r.latencyMs)}</td>
               <td className="num">{pct(r.zeroEditRate)}</td>

@@ -52,6 +52,8 @@ class BrokerMetricsSender @Inject constructor(private val api: BrokerApi, privat
         savedGramsEdited = savedGramsEdited,
         savedNameChanged = savedNameChanged,
         savedValuesChanged = savedValuesChanged,
+        confidencePctSum = confidencePctSum,
+        confidenceResults = confidenceResults,
         recognitionLatencyMs = recognitionLatencyMs?.toDto(),
         timeToLogSec = timeToLogSec?.toDto(),
         mealsLogged = mealsLogged,

@@ -13,9 +13,10 @@ interface ProductMetrics {
 
     /**
      * A photo recognition ended. [latencyMs] runs from the photo being sent to the result being
-     * shown; [highConfidence] is LogMeal's confidence of at least 80 %.
+     * shown; [highConfidence] is LogMeal's confidence of at least 80 %, and [confidence] that
+     * confidence (0..1) for the average recognition quality.
      */
-    suspend fun recognitionFinished(succeeded: Boolean, latencyMs: Long, highConfidence: Boolean)
+    suspend fun recognitionFinished(succeeded: Boolean, latencyMs: Long, highConfidence: Boolean, confidence: Double? = null)
 
     /** A new meal was saved (not an edit of a saved one). */
     suspend fun mealSaved(entry: MealEntry)
@@ -25,7 +26,8 @@ interface ProductMetrics {
         val NONE: ProductMetrics = object : ProductMetrics {
             override fun appOpened() = Unit
 
-            override suspend fun recognitionFinished(succeeded: Boolean, latencyMs: Long, highConfidence: Boolean) = Unit
+            override suspend fun recognitionFinished(succeeded: Boolean, latencyMs: Long, highConfidence: Boolean, confidence: Double?) =
+                Unit
 
             override suspend fun mealSaved(entry: MealEntry) = Unit
         }
@@ -54,6 +56,9 @@ data class MetricsReport(
     val savedGramsEdited: Long,
     val savedNameChanged: Long,
     val savedValuesChanged: Long,
+    /** Recognition quality: LogMeal's confidence in whole percent, summed over [confidenceResults]. */
+    val confidencePctSum: Long,
+    val confidenceResults: Long,
     val recognitionLatencyMs: Percentiles?,
     val timeToLogSec: Percentiles?,
     val mealsLogged: Long,

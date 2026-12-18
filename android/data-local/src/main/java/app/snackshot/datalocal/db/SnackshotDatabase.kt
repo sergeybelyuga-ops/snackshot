@@ -20,8 +20,8 @@ import androidx.room.migration.Migration
     ],
     version = SnackshotDatabase.VERSION,
     exportSchema = true,
-    // 2: My foods (F-13), a new table only.
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    // 2: My foods (F-13), a new table only. 3: a photo for each food (nullable column).
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class SnackshotDatabase : RoomDatabase() {
     abstract fun meals(): MealDao
@@ -35,7 +35,7 @@ abstract class SnackshotDatabase : RoomDatabase() {
     abstract fun customFoods(): CustomFoodDao
 
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
         const val FILE_NAME = "snackshot.db"
 
         /** Every hand-written migration, in order. Room's AutoMigrations are declared on @Database. */

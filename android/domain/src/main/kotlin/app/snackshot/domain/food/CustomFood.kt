@@ -21,6 +21,8 @@ data class CustomFood(
     val createdAt: Instant,
     val lastUsedAt: Instant,
     val timesUsed: Int,
+    /** The food's photo in [FoodPhotoStore], when it has one. */
+    val photoRef: String? = null,
 ) {
     /** The values for [grams] of this food, scaled from its serving; the serving values without a weight. */
     fun valuesFor(grams: Double?): NutritionValues {
@@ -47,9 +49,18 @@ interface CustomFoodRepository {
 
     /**
      * Saves a food under [name]; a food with the same name (any case) is updated, so saving again
-     * after a change keeps one entry.
+     * after a change keeps one entry. [photoRef] replaces the food's photo when given; null keeps it.
      */
-    suspend fun save(name: String, servingGrams: Double?, values: NutritionValues): CustomFood
+    suspend fun save(name: String, servingGrams: Double?, values: NutritionValues, photoRef: String? = null): CustomFood
+
+    /**
+     * Changes a saved food (Settings → My foods): its name, serving, values and photo ([photoRef]
+     * null removes it). Fails with [FoodNameTaken] when another food already has the new name.
+     */
+    suspend fun update(id: FoodId, name: String, servingGrams: Double?, values: NutritionValues, photoRef: String?): CustomFood
+
+    /** Every photo a saved food refers to, so unused photo files can be deleted. */
+    suspend fun photoRefs(): Set<String>
 
     /** A meal was logged from [id]: it moves up in the list. */
     suspend fun markUsed(id: FoodId)
@@ -58,4 +69,21 @@ interface CustomFoodRepository {
 
     /** Undo of [delete]: the food comes back as it was. */
     suspend fun restore(food: CustomFood)
+}
+
+/** Another saved food already has this name (any case and spacing). */
+class FoodNameTaken(name: String) : IllegalArgumentException("A food named \"$name\" already exists")
+
+/**
+ * The photos of saved foods (F-13), kept apart from meal photos: the meal photo retention policy
+ * never deletes them. A food's photo is a copy, so deleting a meal or its photo leaves it.
+ */
+interface FoodPhotoStore {
+    /** Stores a processed JPEG and returns its reference for [CustomFood.photoRef]. */
+    suspend fun save(jpeg: ByteArray): String
+
+    /** The file behind [ref] for display, or null when it is gone or [ref] is invalid. */
+    fun fileFor(ref: String): java.io.File?
+
+    suspend fun delete(ref: String)
 }

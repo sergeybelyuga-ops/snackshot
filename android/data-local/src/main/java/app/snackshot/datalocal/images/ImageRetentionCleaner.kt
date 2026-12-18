@@ -1,6 +1,7 @@
 package app.snackshot.datalocal.images
 
 import app.snackshot.datalocal.db.SnackshotDatabase
+import app.snackshot.datalocal.food.FileFoodPhotoStore
 import app.snackshot.domain.meal.ImageRetention
 import app.snackshot.domain.meal.ImageRetentionJob
 import app.snackshot.domain.meal.PendingMealStore
@@ -76,6 +77,18 @@ class ImageRetentionCleaner @Inject constructor(
         }
         // Meals whose photo is gone (expired now, or deleted earlier) show the placeholder.
         (mealRefs - present).forEach { ref -> cleared += meals.clearImageRef(ref) }
+
+        // Food photos follow their food, not the retention policy: only those no food refers to go.
+        val foodRefs = db.customFoods().photoRefs().toSet()
+        dirs.foods.listFiles().orEmpty().filter { it.isFile }.forEach { file ->
+            val referenced = !file.name.endsWith(".tmp") && FileFoodPhotoStore.refFor(file.name) in foodRefs
+            if (!referenced &&
+                ImageRetention.isExpired(Instant.ofEpochMilli(file.lastModified()), now, ImageRetention.ORPHAN) &&
+                file.delete()
+            ) {
+                orphans++
+            }
+        }
 
         val captures = dirs.captures.listFiles().orEmpty().count { file ->
             file.isFile && ImageRetention.isExpired(Instant.ofEpochMilli(file.lastModified()), now, ImageRetention.CAPTURE) && file.delete()

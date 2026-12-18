@@ -7,13 +7,16 @@ import app.snackshot.domain.nutrition.CalorieRange
 import app.snackshot.domain.nutrition.NutritionGoals
 import app.snackshot.domain.nutrition.NutritionValues
 import app.snackshot.ui.FakeCustomFoods
+import app.snackshot.ui.FakeFoodPhotos
 import app.snackshot.ui.FakeGoals
+import app.snackshot.ui.FakeImages
 import app.snackshot.ui.FakeMealRepository
 import app.snackshot.ui.MutableClock
 import app.snackshot.ui.TEST_NOW
 import app.snackshot.ui.TEST_ZONE
 import app.snackshot.ui.meal.MealSaver
 import app.snackshot.ui.quickAddMeal
+import app.snackshot.ui.tmpDir
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
@@ -45,7 +48,8 @@ class FoodSearchViewModelTest {
     @After fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.viewModel(): FoodSearchViewModel {
-        val vm = FoodSearchViewModel(meals, foods, goals, MealSaver(meals, clock), clock) { TEST_ZONE }
+        val vm =
+            FoodSearchViewModel(meals, foods, goals, MealSaver(meals, clock), clock, FakeFoodPhotos(), FakeImages(tmpDir())) { TEST_ZONE }
         backgroundScope.launch { vm.content.collect() }
         backgroundScope.launch { vm.day.collect() }
         advanceUntilIdle()
@@ -98,23 +102,19 @@ class FoodSearchViewModelTest {
     }
 
     @Test
-    fun `a recent meal starts at its last portion and can be saved to My foods`() = runTest(dispatcher) {
+    fun `a recent meal starts at its last portion and is not saved to My foods`() = runTest(dispatcher) {
         val soup = quickAddMeal("1", TEST_NOW.minusSeconds(3600), 120.0, name = "Chicken soup", carbs = 9.0).copy(grams = 400.0)
         meals.meals.value = listOf(soup)
         val vm = viewModel()
         vm.choose(FoodChoice.Recent(soup))
         assertEquals("400", vm.portion.value!!.amount)
-        assertTrue(vm.portion.value!!.canSaveFood)
         vm.onAmount("200")
-        vm.onSaveFood(true)
         vm.save()
         advanceUntilIdle()
 
         assertEquals(2, meals.meals.value.size)
-        val food = foods.foods.value.single()
-        assertEquals("Chicken soup", food.name)
-        assertEquals(200.0, food.servingGrams!!, 1e-9)
-        assertEquals(60.0, food.values.energyKcal!!, 1e-9)
+        assertEquals(60.0, meals.meals.value.first { it.id != soup.id }.energyKcal, 1e-9)
+        assertTrue(foods.foods.value.isEmpty())
     }
 
     @Test

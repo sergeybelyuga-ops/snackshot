@@ -33,5 +33,4 @@ Built as S-08 Manual food search, following [the prototype](../UX_UI/Prototype/s
 - **Portion sheet:**
   - The portion is in grams when the weight is known: ±10 g, presets of 100 g, the serving or last portion, and 150 or 200 g. Without a weight it is in servings: ±0.5, presets of 1 or 2.
   - It shows the calories for the portion, "Today after saving", and the macros. Each macro has a share of its goal when a goal is set.
-  - For a recent meal, "Save to My foods" keeps that portion as a food.
   - **Save to log** saves a manual entry (source Quick add, no AI) at the current time. The meal type follows the time. The save goes through the shared save path, so Health Connect sync and the Home confirmation work as for Quick add.

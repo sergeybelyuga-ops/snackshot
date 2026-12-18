@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import app.snackshot.datalocal.DeviceDataEraser
+import app.snackshot.datalocal.food.FileFoodPhotoStore
 import app.snackshot.datalocal.images.AndroidPhotoPreprocessor
 import app.snackshot.datalocal.images.FileMealImageStore
 import app.snackshot.datalocal.images.ImageDirectories
@@ -52,6 +53,7 @@ abstract class MealFlowModule {
         fun imageDirectories(@ApplicationContext context: Context) = ImageDirectories(
             processed = File(context.filesDir, FileMealImageStore.PROCESSED_DIR),
             captures = File(context.cacheDir, "captures"),
+            foods = File(context.filesDir, FileFoodPhotoStore.DIR),
         )
 
         /** App-private and excluded from backup (data_extraction_rules.xml), like the other stores. */

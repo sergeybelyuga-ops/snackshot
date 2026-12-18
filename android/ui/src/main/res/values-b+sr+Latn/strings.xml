@@ -162,7 +162,7 @@
     <string name="quick_add_default_name">Ručni unos</string>
     <string name="quick_add_intro">Unesite kalorije i makronutrijente koje znate ili namirnicu sačuvanu u „Mojim namirnicama”. Fotografija nije potrebna.</string>
     <string name="quick_add_name">Naziv</string>
-    <string name="quick_add_name_hint">Nije obavezno. Ako ostane prazno, prikazuje se „Ručni unos”.</string>
+    <string name="quick_add_name_hint">Nije obavezno. Unos sa nazivom se čuva i u Moje namirnice.</string>
     <string name="quick_add_meal_type">Obrok</string>
     <string name="quick_add_today">Danas, %1$s</string>
     <string name="quick_add_yesterday">Juče, %1$s</string>
@@ -677,15 +677,14 @@
     <!-- My foods (F-13) -->
     <string name="foods_title">Moje namirnice</string>
     <string name="foods_settings_support">Namirnice sačuvane za ručni unos</string>
-    <string name="foods_intro">Namirnice koje ste sačuvali pri ručnom unosu. Izaberite jednu tamo da popunite njene vrednosti.</string>
+    <string name="foods_intro">Ručni unosi sa nazivom i namirnice sačuvane iz obroka. Dodirnite namirnicu da je izmenite ili dodate fotografiju.</string>
     <string name="foods_choose">Izaberi iz „Mojih namirnica”</string>
     <string name="foods_search">Pretraži moje namirnice</string>
     <string name="foods_clear_search">Obriši pretragu</string>
-    <string name="foods_empty">Još nema sačuvanih namirnica. Uključite „Sačuvaj u Moje namirnice” pri ručnom unosu.</string>
+    <string name="foods_empty">Još nema sačuvanih namirnica. Dajte naziv ručnom unosu ili dodirnite obeleživač na obroku.</string>
     <string name="foods_no_match">Nijedna sačuvana namirnica ne odgovara.</string>
     <string name="foods_one_serving">jedna porcija</string>
     <string name="foods_save">Sačuvaj u Moje namirnice</string>
-    <string name="foods_save_support">Čuva naziv, veličinu porcije i vrednosti za ponovnu upotrebu</string>
     <string name="foods_scales">Vrednosti prate veličinu porcije</string>
     <string name="foods_error_name">Unesite naziv da biste sačuvali namirnicu</string>
     <string name="foods_delete">Obriši %1$s</string>
@@ -703,7 +702,7 @@
     <string name="search_recent">Nedavno</string>
     <string name="search_recent_meta">Vaša poslednja porcija</string>
     <string name="search_saved_meta">Po porciji</string>
-    <string name="search_saved_empty">Ovde se pojavljuju namirnice koje sačuvate. Uključite „Sačuvaj u Moje namirnice“ kada beležite obrok.</string>
+    <string name="search_saved_empty">Ovde se pojavljuju sačuvane namirnice: dajte naziv ručnom unosu ili dodirnite obeleživač na obroku.</string>
     <string name="search_recent_empty">Ovde se pojavljuju obroci koje zabeležite, da ih ponovite u dva dodira.</string>
     <string name="search_cant_find">Ne nalazite svoju hranu?</string>
     <string name="search_quick_add_calories">Brzo dodaj kalorije</string>
@@ -746,4 +745,17 @@
         <item quantity="few">%1$d rezultata za „%2$s“</item>
         <item quantity="other">%1$d rezultata za „%2$s“</item>
     </plurals>
+
+    <!-- My foods: edit, photo; S-15 save to My foods -->
+    <string name="review_food_saved">„%1$s“ sačuvano u Moje namirnice</string>
+    <string name="review_food_save_failed">Čuvanje „%1$s“ u Moje namirnice nije uspelo</string>
+    <string name="foods_edit_title">Izmeni namirnicu</string>
+    <string name="foods_edit_save">Sačuvaj</string>
+    <string name="foods_photo">Fotografija namirnice</string>
+    <string name="foods_photo_take">Fotografiši</string>
+    <string name="foods_photo_choose">Izaberi iz galerije</string>
+    <string name="foods_photo_remove">Ukloni fotografiju</string>
+    <string name="foods_photo_failed">Ova fotografija ne može da se koristi. Probajte drugu.</string>
+    <string name="foods_error_name_taken">Druga namirnica već ima ovaj naziv</string>
+    <string name="foods_edit_per_serving">Kalorije i makroi su za jednu porciju. Ostavite veličinu porcije praznu ako namirnica nema težinu.</string>
 </resources>

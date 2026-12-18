@@ -60,7 +60,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -346,38 +345,38 @@ private const val CROP_MARGIN = 0.15f
 private const val VIEWPORT_WAIT_MS = 1_000L
 private const val FRAME_MS = 16L
 
-/** The framing guide: four rounded corners in the primary color. */
+/**
+ * The framing guide, in the style of Google Lens: four thin, light corner arcs with a large
+ * radius and short straight ends, so the food stays visible and the frame reads as a guide.
+ */
 @Composable
 private fun Viewfinder(modifier: Modifier = Modifier) {
-    val color = CameraAccent
     Box(
         modifier.size(VIEWFINDER).drawBehind {
-            val stroke = 4.dp.toPx()
-            val arm = 32.dp.toPx()
-            val r = 12.dp.toPx()
+            val stroke = Stroke(FINDER_STROKE.toPx(), cap = StrokeCap.Round)
+            val r = FINDER_RADIUS.toPx()
+            val tail = FINDER_TAIL.toPx()
             val w = size.width
             val h = size.height
+
+            // One path per corner: a short straight end, the quarter arc, the other straight end.
             fun corner(x: Float, y: Float, dx: Float, dy: Float) {
-                // An L with a rounded joint: two arms meeting at (x, y).
-                drawLine(color, Offset(x + dx * r, y), Offset(x + dx * arm, y), stroke, StrokeCap.Round)
-                drawLine(color, Offset(x, y + dy * r), Offset(x, y + dy * arm), stroke, StrokeCap.Round)
-                val left = if (dx > 0) x else x - 2 * r
-                val top = if (dy > 0) y else y - 2 * r
-                val start = when {
-                    dx > 0 && dy > 0 -> 180f
-                    dx < 0 && dy > 0 -> 270f
-                    dx < 0 && dy < 0 -> 0f
-                    else -> 90f
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(x, y + dy * (r + tail))
+                    lineTo(x, y + dy * r)
+                    val left = if (dx > 0) x else x - 2 * r
+                    val top = if (dy > 0) y else y - 2 * r
+                    val startAngle = when {
+                        dx > 0 && dy > 0 -> 180f
+                        dx < 0 && dy > 0 -> 0f
+                        dx < 0 && dy < 0 -> 0f
+                        else -> 180f
+                    }
+                    val sweep = if (dx * dy > 0) 90f else -90f
+                    arcTo(Rect(left, top, left + 2 * r, top + 2 * r), startAngle, sweep, false)
+                    lineTo(x + dx * (r + tail), y)
                 }
-                drawArc(
-                    color,
-                    start,
-                    90f,
-                    false,
-                    Offset(left, top),
-                    androidx.compose.ui.geometry.Size(2 * r, 2 * r),
-                    style = Stroke(stroke),
-                )
+                drawPath(path, FinderColor, style = stroke)
             }
             corner(0f, 0f, 1f, 1f)
             corner(w, 0f, -1f, 1f)
@@ -531,6 +530,12 @@ private fun PermissionPanel(
 }
 
 private val VIEWFINDER = 280.dp
+
+/** The Lens-style frame: corner radius, the straight end beyond each arc, line width and color. */
+private val FINDER_RADIUS = 40.dp
+private val FINDER_TAIL = 4.dp
+private val FINDER_STROKE = 2.dp
+private val FinderColor = Color.White.copy(alpha = 0.8f)
 
 /** The camera is always dark: the prototype's dark-theme primary and its on-color, whatever the app theme. */
 private val CameraAccent = Color(0xFF79C8F5)

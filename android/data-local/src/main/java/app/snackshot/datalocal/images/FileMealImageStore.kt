@@ -9,10 +9,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Where images live. Both are app-private: `files/` is excluded from backup by
+ * Where images live. All are app-private: `files/` is excluded from backup by
  * data_extraction_rules.xml, and `cache/` is never backed up.
  */
-data class ImageDirectories(val processed: File, val captures: File)
+data class ImageDirectories(
+    val processed: File,
+    val captures: File,
+    /** Photos of saved foods (My foods), outside the meal photo retention policy. */
+    val foods: File = File(processed.parentFile, "food-images"),
+)
 
 /**
  * Processed photos in `files/meal-images/<uuid>.jpg`; raw captures in `cache/captures/`.

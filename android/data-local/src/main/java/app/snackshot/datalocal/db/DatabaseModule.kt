@@ -2,8 +2,10 @@ package app.snackshot.datalocal.db
 
 import android.content.Context
 import androidx.room.Room
+import app.snackshot.datalocal.food.FileFoodPhotoStore
 import app.snackshot.datalocal.food.RoomCustomFoodRepository
 import app.snackshot.domain.food.CustomFoodRepository
+import app.snackshot.domain.food.FoodPhotoStore
 import app.snackshot.domain.meal.MealRepository
 import app.snackshot.domain.meal.SyncStateRepository
 import app.snackshot.domain.metrics.MetricsStore
@@ -34,6 +36,9 @@ abstract class DatabaseModule {
 
     @Binds
     abstract fun customFoodRepository(impl: RoomCustomFoodRepository): CustomFoodRepository
+
+    @Binds
+    abstract fun foodPhotoStore(impl: FileFoodPhotoStore): FoodPhotoStore
 
     companion object {
         /**

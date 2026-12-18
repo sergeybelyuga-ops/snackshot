@@ -67,7 +67,7 @@ The following features are explicitly deferred beyond the MVP phase and are not 
 
 The primary success indicators for the MVP are the following metrics, which connect AI performance, UX quality, and long-term habit formation:
 
-* **Quality of Food Recognition:** The accuracy of both identifying the correct food items and estimating the correct volume or portion size.
+* **Quality of Food Recognition:** The accuracy of both identifying the correct food items and estimating the correct volume or portion size. Measured since December 2026 as the **average % recognition quality**: the mean LogMeal confidence over all recognized pictures in the pilot ([04](04_wbs_and_mvp_implementation_plan.md) §6.2).
 * **Speed of Food Recognition:** The latency between taking the photo and the AI returning the macro breakdown.
 * **The "Zero-Edit" Rate:** The percentage of AI food scans that users save to Health Connect without making any manual adjustments. This perfectly bridges technical metrics with the user experience—if this number is high, the AI is fast, accurate, and frictionless.
 * **Core Habit Formation:** The percentage of active users who successfully log at least two meals per day for 4 or more days a week. This proves the app is actively helping people build consistency.

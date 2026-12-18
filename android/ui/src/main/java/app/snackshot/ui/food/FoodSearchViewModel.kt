@@ -6,10 +6,12 @@ import app.snackshot.domain.food.CustomFood
 import app.snackshot.domain.food.CustomFoodRepository
 import app.snackshot.domain.food.FoodChoice
 import app.snackshot.domain.food.FoodMatch
+import app.snackshot.domain.food.FoodPhotoStore
 import app.snackshot.domain.food.FoodSearch
 import app.snackshot.domain.meal.MealDraft
 import app.snackshot.domain.meal.MealEntry
 import app.snackshot.domain.meal.MealId
+import app.snackshot.domain.meal.MealImageStore
 import app.snackshot.domain.meal.MealRepository
 import app.snackshot.domain.meal.MealType
 import app.snackshot.domain.nutrition.Atwater
@@ -18,6 +20,7 @@ import app.snackshot.domain.nutrition.NutritionGoals
 import app.snackshot.domain.nutrition.NutritionValues
 import app.snackshot.ui.meal.MealSaver
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.File
 import java.time.Clock
 import java.time.Duration
 import java.time.LocalDate
@@ -61,13 +64,10 @@ data class PortionState(
     val amount: String,
     val error: PortionError?,
     val values: NutritionValues?,
-    /** "Save to My foods", offered for a meal that is not saved as a food yet. */
-    val saveFood: Boolean,
     val now: ZonedDateTime,
     val saving: Boolean = false,
 ) {
     val byServing: Boolean get() = choice.grams == null
-    val canSaveFood: Boolean get() = choice is FoodChoice.Recent
     val parsedAmount: Double? get() = parse(amount)
 }
 
@@ -87,6 +87,8 @@ class FoodSearchViewModel @Inject constructor(
     private val goals: GoalsRepository,
     private val saver: MealSaver,
     private val clock: Clock,
+    private val photos: FoodPhotoStore,
+    private val images: MealImageStore,
     private val zone: Provider<ZoneId>,
 ) : ViewModel() {
     private val query = MutableStateFlow("")
@@ -116,6 +118,12 @@ class FoodSearchViewModel @Inject constructor(
     /** Set once the meal is saved; the screen then returns to Home. */
     val saved: StateFlow<MealId?> = _saved.asStateFlow()
 
+    /** A saved food's photo, or the photo a recent meal still has; null shows the icon. */
+    fun photoFile(choice: FoodChoice): File? = when (choice) {
+        is FoodChoice.Saved -> choice.food.photoRef?.let(photos::fileFor)
+        is FoodChoice.Recent -> choice.meal.imageRef?.let(images::fileFor)
+    }
+
     fun onQuery(value: String) {
         query.value = value
     }
@@ -123,10 +131,10 @@ class FoodSearchViewModel @Inject constructor(
     /** Opens the portion sheet: the food's serving or the meal's last portion, one serving without a weight. */
     fun choose(choice: FoodChoice) {
         val start = choice.grams?.let(::formatAmount) ?: "1"
-        _portion.value = portionOf(choice, start, saveFood = false)
+        _portion.value = portionOf(choice, start)
     }
 
-    fun onAmount(value: String) = _portion.update { p -> p?.let { portionOf(it.choice, value, it.saveFood) } }
+    fun onAmount(value: String) = _portion.update { p -> p?.let { portionOf(it.choice, value) } }
 
     /** −/+ in the sheet: 10 g, or half a serving. */
     fun step(up: Boolean) = _portion.update { p ->
@@ -134,10 +142,8 @@ class FoodSearchViewModel @Inject constructor(
         val unit = if (p.byServing) SERVING_STEP else GRAMS_STEP
         val max = if (p.byServing) MAX_SERVINGS else MealDraft.MAX_GRAMS
         val next = ((p.parsedAmount ?: 0.0) + if (up) unit else -unit).coerceIn(unit, max)
-        portionOf(p.choice, formatAmount(next), p.saveFood)
+        portionOf(p.choice, formatAmount(next))
     }
-
-    fun onSaveFood(save: Boolean) = _portion.update { it?.copy(saveFood = save) }
 
     fun closePortion() {
         if (_portion.value?.saving != true) _portion.value = null
@@ -151,7 +157,7 @@ class FoodSearchViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val meal = saver.save(draft)
-                remember(p, draft)
+                (p.choice as? FoodChoice.Saved)?.let { markUsed(it) }
                 _saved.value = meal.id
             } finally {
                 _portion.update { it?.copy(saving = false) }
@@ -159,15 +165,10 @@ class FoodSearchViewModel @Inject constructor(
         }
     }
 
-    /** A saved food moves up in My foods; a meal is saved as a food when asked, with this portion. */
-    private suspend fun remember(p: PortionState, draft: MealDraft) {
+    /** A saved food moves up in My foods. A recent meal logged again is not saved as a food (the meal screen's save does that). */
+    private suspend fun markUsed(choice: FoodChoice.Saved) {
         try {
-            when (val choice = p.choice) {
-                is FoodChoice.Saved -> foods.markUsed(choice.food.id)
-                is FoodChoice.Recent -> if (p.saveFood) {
-                    foods.markUsed(foods.save(choice.name, draft.grams, draft.values).id)
-                }
-            }
+            foods.markUsed(choice.food.id)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -187,7 +188,7 @@ class FoodSearchViewModel @Inject constructor(
             .takeIf { it.canSave }
     }
 
-    private fun portionOf(choice: FoodChoice, amount: String, saveFood: Boolean): PortionState {
+    private fun portionOf(choice: FoodChoice, amount: String): PortionState {
         val byServing = choice.grams == null
         val parsed = parse(amount)
         val error = when {
@@ -197,7 +198,7 @@ class FoodSearchViewModel @Inject constructor(
             parsed > (if (byServing) MAX_SERVINGS else MealDraft.MAX_GRAMS) -> PortionError.TOO_HIGH
             else -> null
         }
-        val base = PortionState(choice, amount, error, values = null, saveFood = saveFood, now = clock.instant().atZone(zone.get()))
+        val base = PortionState(choice, amount, error, values = null, now = clock.instant().atZone(zone.get()))
         if (error != null) return base
         // Values a meal can't hold (over 10,000 kcal, for example) are too much as well.
         return if (draftOf(base) == null) base.copy(error = PortionError.TOO_HIGH) else base.copy(values = choice.valuesFor(parsed!!))

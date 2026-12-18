@@ -11,12 +11,15 @@ import app.snackshot.domain.meal.NutritionEstimate
 import app.snackshot.domain.meal.PendingMeal
 import app.snackshot.domain.nutrition.NutrientField
 import app.snackshot.domain.nutrition.NutritionValues
+import app.snackshot.ui.FakeCustomFoods
+import app.snackshot.ui.FakeFoodPhotos
 import app.snackshot.ui.FakeImages
 import app.snackshot.ui.FakeMealRepository
 import app.snackshot.ui.FakePendingMeals
 import app.snackshot.ui.MutableClock
 import app.snackshot.ui.TEST_NOW
 import app.snackshot.ui.TEST_ZONE
+import app.snackshot.ui.food.FoodSaver
 import app.snackshot.ui.meal.MealDeleter
 import app.snackshot.ui.meal.MealSaver
 import java.time.LocalTime
@@ -46,6 +49,10 @@ class MealReviewViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val clock = MutableClock()
     private val meals = FakeMealRepository()
+    private val foods = FakeCustomFoods()
+    private val foodPhotos = FakeFoodPhotos()
+
+    private fun foodSaver() = FoodSaver(foods, foodPhotos, FakeImages(tmp.root))
 
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
 
@@ -62,9 +69,19 @@ class MealReviewViewModelTest {
         )
 
     private fun TestScope.viewModel(pending: FakePendingMeals, handle: SavedStateHandle = SavedStateHandle()): MealReviewViewModel {
-        val vm = MealReviewViewModel(handle, meals, MealDeleter(meals), pending, FakeImages(tmp.root), MealSaver(meals, clock), clock) {
-            TEST_ZONE
-        }
+        val vm =
+            MealReviewViewModel(
+                handle,
+                meals,
+                MealDeleter(meals),
+                pending,
+                FakeImages(tmp.root),
+                MealSaver(meals, clock),
+                clock,
+                foodSaver(),
+            ) {
+                TEST_ZONE
+            }
         advanceUntilIdle()
         return vm
     }
@@ -84,6 +101,30 @@ class MealReviewViewModelTest {
         vm.stepGrams(up = false)
         assertEquals(290.0, vm.state.value.draft!!.grams)
         assertEquals("290", vm.state.value.gramsText)
+    }
+
+    @Test
+    fun `Save to My foods keeps the food as shown, with a copy of the meal photo`() = runTest(dispatcher) {
+        java.io.File(tmp.root, "meal-images").mkdirs()
+        val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 1, 2)
+        java.io.File(tmp.root, "meal-images/x.jpg").writeBytes(jpeg)
+        val vm = viewModel(FakePendingMeals(PendingMeal.Reviewing(draft())))
+        vm.onGrams("300")
+        vm.saveToMyFoods()
+        // The photo is copied on the IO dispatcher: wait for the answer.
+        vm.state.first { it.foodSaved != null }
+
+        val food = foods.foods.value.single()
+        assertEquals("Grilled chicken salad", food.name)
+        assertEquals(300.0, food.servingGrams!!, 0.0)
+        assertEquals(600.0, food.values.energyKcal!!, 0.001)
+        assertTrue(foodPhotos.photos.getValue(food.photoRef!!).contentEquals(jpeg))
+        assertEquals(FoodSaved.SAVED, vm.state.value.foodSaved)
+        assertTrue(vm.state.value.savedAsFood)
+        vm.foodSavedShown()
+        assertEquals(null, vm.state.value.foodSaved)
+        assertTrue("the icon keeps showing it", vm.state.value.savedAsFood)
+        assertEquals("the meal itself is not saved by this", 0, meals.meals.value.size)
     }
 
     @Test
@@ -262,6 +303,7 @@ class MealReviewViewModelTest {
             FakeImages(tmp.root),
             MealSaver(meals, clock),
             clock,
+            foodSaver(),
         ) { TEST_ZONE }
         advanceUntilIdle()
 
